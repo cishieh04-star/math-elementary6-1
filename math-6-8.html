@@ -3490,6 +3490,58 @@ renderClass=function(){
   if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsRace(st);else if(CLS.scene===2)clsConv(st);else clsTkw(st);
 };
 
+
+/* ================= 好方法：線段圖、雙數線、數線、畫記（共用圖形） ================= */
+const USC=['#ff8787','#74c0fc','#8ce99a','#ffd43b','#b197fc','#ffa94d'];
+/* 線段圖：rows=[{lab:'甲',seg:[{v:3,t:'3'},...],tot:'?'}]；unit=每1單位多寬 */
+function tapeFig(rows,o){o=o||{};const mx=Math.max(...rows.map(r=>r.seg.reduce((a,s)=>a+s.v,0))),L=o.L||62,w=o.w||290,u=w/mx,H=rows.length*62+10;let s='';
+  rows.forEach((r,k)=>{const y=10+k*62;let x=L;s+=tx(L-8,y+20,r.lab||'',{fs:14,col:'#1d2b3a',sw:3,a:'end'});
+    r.seg.forEach((g,i)=>{s+=`<g class="tp" data-k="${k}" data-i="${i}" opacity="${o.hide?0:1}" style="transition:opacity .35s"><rect x="${f1(x)}" y="${y}" width="${f1(g.v*u)}" height="28" rx="3" fill="${g.col||USC[k%6]}" stroke="#1d2b3a" stroke-width="1.6"${g.dash?' stroke-dasharray="5 3" fill-opacity=".25"':''}/>${tx(x+g.v*u/2,y+20,g.t==null?'':g.t,{fs:13,col:'#1d2b3a',sw:3})}</g>`;x+=g.v*u});
+    if(r.tot!=null)s+=`<g class="tpt" data-k="${k}" opacity="${o.hide?0:1}" style="transition:opacity .35s"><path d="M${L} ${y+34} v6 h${f1(x-L)} v-6" fill="none" stroke="#e03131" stroke-width="2"/>${tx(L+(x-L)/2,y+54,r.tot,{fs:13,col:'#e03131',sw:3})}</g>`});
+  return svg8(L+w+20,H,s,'tape')}
+function tapeShow(r,ms,cb){const sv=sp8(r,'tape');if(!sv)return;const L=[...sv.querySelectorAll('.tp,.tpt')];L.forEach((g,i)=>later(()=>{g.setAttribute('opacity',1);tap8()},i*(ms||500)));later(()=>cb&&cb(),L.length*(ms||500)+100)}
+/* 雙數線：上面一排、下面一排一一對應；a、b 各是陣列 */
+function dnlFig(a,b,ua,ub,o){o=o||{};const n=a.length,W=380,L=44,u=(W-L-30)/(n-1);let s=`<line x1="${L-10}" y1="40" x2="${W-18}" y2="40" stroke="#1d2b3a" stroke-width="3"/><line x1="${L-10}" y1="100" x2="${W-18}" y2="100" stroke="#1d2b3a" stroke-width="3"/>`;
+  s+=tx(4,10,ua,{fs:12,col:'#c2255c',sw:3,a:'start'})+tx(4,146,ub,{fs:12,col:'#1c7ed6',sw:3,a:'start'});
+  for(let i=0;i<n;i++){const x=L+i*u;s+=`<g class="dn" data-i="${i}" opacity="${o.hide&&i>(o.show0||0)?0:1}" style="transition:opacity .35s"><line x1="${f1(x)}" y1="32" x2="${f1(x)}" y2="48" stroke="#1d2b3a" stroke-width="2"/><line x1="${f1(x)}" y1="92" x2="${f1(x)}" y2="108" stroke="#1d2b3a" stroke-width="2"/><line x1="${f1(x)}" y1="50" x2="${f1(x)}" y2="90" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="4 3"/>${tx(x,24,String(a[i]),{fs:14,col:'#c2255c',sw:3})}${tx(x,128,String(b[i]),{fs:14,col:'#1c7ed6',sw:3})}</g>`}
+  return svg8(W,152,s,'dnl')}
+function dnlShow(r,ms,cb){const sv=sp8(r,'dnl');if(!sv)return;const L=[...sv.querySelectorAll('.dn')];L.forEach((g,i)=>later(()=>{if(g.getAttribute('opacity')!=='1'){g.setAttribute('opacity',1);tap8()}},i*(ms||500)));later(()=>cb&&cb(),L.length*(ms||500)+100)}
+/* 小數／分數數線：從 a 到 b，平分成 n 段，標記 m（文字 lab） */
+function nlxFig(a,b,n,labs,o){o=o||{};const W=380,L=26,u=(W-2*L)/n;let s=`<line x1="${L-8}" y1="60" x2="${W-L+10}" y2="60" stroke="#1d2b3a" stroke-width="3"/>`;
+  for(let i=0;i<=n;i++){const x=L+i*u,big=i===0||i===n||(o.mid&&i===n/2);s+=`<line x1="${f1(x)}" y1="${big?50:54}" x2="${f1(x)}" y2="${big?70:66}" stroke="#1d2b3a" stroke-width="${big?2.6:1.5}"/>`;
+    if(labs[i]!=null&&labs[i]!=='')s+=(String(labs[i]).includes('/')?svgTok(x,92,labs[i],{fs:12,col:'#1d2b3a'}):tx(x,90,String(labs[i]),{fs:12,col:'#1d2b3a',sw:3}))}
+  s+=`<g class="nlm"></g>`;return svg8(W,104,s,'nlx',` data-u="${f1(u)}" data-l="${L}"`)}
+function nlxMark(r,i,lab,col){const sv=sp8(r,'nlx');if(!sv)return;const u=+sv.dataset.u,L=+sv.dataset.l,x=L+i*u;sv.querySelector('.nlm').insertAdjacentHTML('beforeend',`<circle cx="${f1(x)}" cy="60" r="7" fill="${col||'#e03131'}" stroke="#1d2b3a" stroke-width="1.5"/>`+tx(x,36,lab,{fs:14,col:col||'#e03131',sw:3}));tap8()}
+function nlxHop(r,from,k,ms,cb){const sv=sp8(r,'nlx');if(!sv)return;const u=+sv.dataset.u,L=+sv.dataset.l,g=sv.querySelector('.nlm');
+  for(let j=0;j<k;j++)later(()=>{const x1=L+(from+j)*u,x2=x1+u;g.insertAdjacentHTML('beforeend',`<path d="M${f1(x1)} 56 Q${f1((x1+x2)/2)} ${f1(56-Math.min(30,u))} ${f1(x2)} 56" fill="none" stroke="#e8590c" stroke-width="2.5"/>`);tap8()},j*(ms||450));later(()=>cb&&cb(),k*(ms||450)+100)}
+/* 畫記：用「正」字記錄，每一畫一筆 */
+const ZSTROKE=['M6 4 h20','M16 4 v26','M16 16 h9','M8 14 v16','M2 30 h28'];
+function tallyFig(cats,o){o=o||{};const W=360,H=cats.length*40+10;let s='';
+  cats.forEach(([nm,n],k)=>{const y=8+k*40;s+=tx(60,y+24,nm,{fs:14,col:'#1d2b3a',sw:3,a:'end'});
+    for(let i=0;i<n;i++){const z=Math.floor(i/5),st=i%5,x=72+z*38;s+=`<path class="ty" data-k="${k}" data-i="${i}" transform="translate(${x} ${y})" d="${ZSTROKE[st]}" stroke="#e03131" stroke-width="3" stroke-linecap="round" fill="none" opacity="${o.hide?0:1}"/>`}
+    s+=tx(W-14,y+24,o.hide?'':String(n),{fs:15,col:'#1c7ed6',sw:3,a:'end',cls:'tyn',data:` data-k="${k}"`})});
+  return svg8(W,H,s,'tally')}
+function tallyGo(r,ms,cb){const sv=sp8(r,'tally');if(!sv)return;const L=[...sv.querySelectorAll('.ty')];L.forEach((e,i)=>later(()=>{e.setAttribute('opacity',1);tap8();const k=e.dataset.k,c=sv.querySelectorAll(`.ty[data-k="${k}"][opacity="1"]`).length,t=sv.querySelector(`.tyn[data-k="${k}"]`);if(t)t.textContent=c},i*(ms||260)));later(()=>cb&&cb(),L.length*(ms||260)+100)}
+/* 表格（找規律） */
+function gridTab(head,rows,o){o=o||{};const cw=o.cw||62,rh=30,W=head.length*cw+10,H=(rows.length+1)*rh+10;let s='';
+  head.forEach((h,j)=>s+=`<rect x="${5+j*cw}" y="5" width="${cw}" height="${rh}" fill="#e7f5ff" stroke="#1d2b3a" stroke-width="1.4"/>`+tx(5+j*cw+cw/2,5+rh/2+5,h,{fs:12,col:'#1d2b3a',sw:2}));
+  rows.forEach((r,i)=>r.forEach((c,j)=>s+=`<rect x="${5+j*cw}" y="${5+(i+1)*rh}" width="${cw}" height="${rh}" fill="#fff" stroke="#1d2b3a" stroke-width="1.4"/><g class="gt" data-i="${i}" opacity="${o.hide&&j>0?0:1}" style="transition:opacity .3s">${tx(5+j*cw+cw/2,5+(i+1)*rh+rh/2+5,String(c),{fs:13,col:j?'#c2255c':'#1d2b3a',sw:2})}</g>`));
+  return svg8(W,H,s,'gtab')}
+function gtabShow(r,ms,cb){const sv=sp8(r,'gtab');if(!sv)return;const n=new Set([...sv.querySelectorAll('.gt')].map(g=>g.dataset.i)).size;for(let i=0;i<n;i++)later(()=>{sv.querySelectorAll(`.gt[data-i="${i}"]`).forEach(g=>g.setAttribute('opacity',1));tap8()},i*(ms||700));later(()=>cb&&cb(),n*(ms||700)+100)}
+/* 把新的一段放在「重點整理」前面 */
+function usAdd(key,name,steps){const last=CLS_CH[CLS_CH.length-1];CLS_CH.splice(CLS_CH.length-1,0,key);LES_NAME[key]=name;LES_SET[key]=steps;steps.forEach(s=>{STEPNAME[s]=STEPNAME[s]||name})}
+
+LSTEP.us1={f:S=>{
+  S.stage(dnlFig([0,1,2,3,4],[0,60,120,180,240],'時間（小時）','距離（公里）',{hide:true}));
+  S.prob('汽車的時速是60公里，3小時走多少公里？');
+  lsRun(S,[{t:'畫兩條數線：上面是時間，下面是距離，一格一格對齊。',gap:600},
+    {t:'時速60公里，就是1小時走60公里。',gap:900,on:r=>{const sv=sp8(r,'dnl');sv&&sv.querySelector('.dn[data-i="1"]').setAttribute('opacity',1)}},
+    {t:'2小時，走2個60，是120公里；3小時，走3個60，是180公里。',gap:1400,on:r=>dnlShow(r,500)},
+    {t:'所以3小時走180公里。距離等於速率乘以時間。',on:(r,eq)=>eq('60×3＝180（公里）')},
+    {t:'反過來，走240公里，往上找，是4小時。240除以60，等於4。',on:(r,eq)=>eq('240÷60＝4（小時）')}],()=>S.ready());
+}};
+usAdd('u1','雙數線',['us1']);
+
 /* ---------- 設定 / 暫停 ---------- */
 const RATES=[[0.5,'很慢'],[0.65,'慢'],[0.8,'普通'],[1.0,'快']];
 function speedSeg(){return `<div class="seg" id="spSeg">${RATES.map(([v,t])=>`<button class="btn ${Math.abs(S.rate-v)<.01?'sel':''}" data-v="${v}">${t}</button>`).join('')}</div>`}
