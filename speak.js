@@ -1,15 +1,20 @@
 /* =====================================================================
    speak.js － 共用朗讀程式（所有遊戲與刊物共用）
-   版本：1.1（2026-11-29）
+   版本：1.3（2026-11-30）
 
    在網頁 <head> 裡加一行即可使用：
      <script src="../js/speak.js"></script>
    （路徑依網頁所在的資料夾調整）
 
+   1.2 起：舊遊戲「只要加這一行」就會自動接手原本的朗讀（不用改遊戲程式）。
+   英文等非中文的朗讀會照原樣交給手機，不受影響。
+
    可選設定（放在上面那一行「之前」）：
      <script>window.SPEAK_CONFIG = { helpButton: false };</script>
-       helpButton : 是否顯示右下角「🔇 沒聲音？」浮動按鈕（預設 true）
+       helpButton : 「🔇 沒聲音？」浮動按鈕。預設：還沒成功唸出聲音前顯示，唸成功就自動藏起來；
+                    true＝一直顯示，false＝不顯示
        redirect   : 是否自動轉到 Chrome／Safari（預設 true）
+       bridge     : 是否自動接手遊戲原本的朗讀（預設 true）
 
    遊戲常用：
      Speak.say('文字')                  唸一段話（會先停掉前一段），回傳 Promise
@@ -86,6 +91,11 @@
       .replace(/^[，。、；：\s]+/, '')
       .trim();
   }
+  function lite(t) {
+    t = String(t || '');
+    try { t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ''); } catch (e) {}
+    return t.replace(/\s+/g, ' ').trim();
+  }
   function split(t) {
     var out = [];
     t.replace(/([。！？；])/g, '$1\n').split('\n').forEach(function (s) {
@@ -160,7 +170,7 @@
     var v = curVoice(), u = new SpeechSynthesisUtterance(t);
     u.lang = v ? nl(v.lang) : 'zh-TW';
     if (v) u.voice = v;
-    u.rate = rate; u.pitch = 1; u.volume = vol;
+    u.rate = c.src.rate || rate; u.pitch = 1; u.volume = (c.src.volume != null && c.src.volume < vol) ? c.src.volume : vol;
     keep.push(u); if (keep.length > 5) keep.shift();        // 避免 Android 把語句回收，唸一句就停
     var started = false, t0 = 0;
     function again() { if (my !== token || !playing) return; token++; try { synth.cancel(); } catch (e) {} setTimeout(speakNext, 250); }
@@ -173,7 +183,7 @@
         errCount++;
         if (nextVoice()) { status('正在換一個聲音試試看…'); again(); return; }
         if (errCount >= 2) { fail(); return; }
-      } else errCount = 0;
+      } else { errCount = 0; working(); }
       ci++; setTimeout(speakNext, 180);
     };
     u.onerror = function (e) {
@@ -217,7 +227,8 @@
     chunks = []; lastItem = -1;
     (items || []).forEach(function (it, i) {
       var src = (typeof it === 'string') ? { text: it } : it;
-      split(clean(src.text)).forEach(function (t) { chunks.push({ t: t, item: i, src: src }); });
+      var txt = src.raw ? lite(src.text) : clean(src.text);
+      split(txt).forEach(function (t) { chunks.push({ t: t, item: i, src: src }); });
     });
     ci = 0;
     for (var k = 0; k < chunks.length; k++) if (chunks[k].item >= (startIndex || 0)) { ci = k; break; }
@@ -282,7 +293,7 @@
       '#spkModal .tag{display:inline-block;background:#e2674f;color:#fff;border-radius:8px;padding:0 8px;font-size:.75em;margin-left:6px;vertical-align:middle}' +
       '#spkModal .go{display:block;text-align:center;margin:10px 0;background:#1a73e8;color:#fff;border-radius:16px;padding:12px;font-weight:700;text-decoration:none}' +
       '#spkModal .close{display:block;width:100%;margin-top:18px;background:#1f6f78;color:#fff;border:none;border-radius:16px;padding:14px;font-size:1.05em;font-weight:700;font-family:inherit;cursor:pointer}' +
-      '#spkFab{position:fixed;right:12px;bottom:12px;z-index:2147482000;background:#e2674f;color:#fff;border:none;border-radius:30px;padding:10px 16px;font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}' +
+      '#spkFab{position:fixed;left:8px;bottom:8px;z-index:2147482000;background:rgba(226,103,79,.92);color:#fff;border:none;border-radius:30px;padding:7px 12px;font-size:14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}' +
       '#spkBar{position:sticky;top:0;z-index:2147482500;background:#b4432c;color:#fff;padding:10px 14px;text-align:center;font-size:17px;line-height:1.6;font-family:inherit}' +
       '#spkBar a,#spkBar button{display:inline-block;margin:6px 4px 0;background:#fff;color:#b4432c;border:none;border-radius:30px;padding:7px 16px;font-weight:700;text-decoration:none;font-size:1em;font-family:inherit;cursor:pointer}';
     document.head.appendChild(css);
@@ -324,7 +335,7 @@
     m.addEventListener('click', function (e) { if (e.target === m || (e.target.className === 'close')) hideHelp(); });
     document.body.appendChild(m);
 
-    if (cfg.helpButton !== false) {
+    if (cfg.helpButton !== false && !(isWorking && cfg.helpButton !== true)) {
       var b = document.createElement('button');
       b.id = 'spkFab'; b.type = 'button'; b.textContent = '🔇 沒聲音？';
       b.onclick = showHelp; document.body.appendChild(b);
@@ -340,7 +351,8 @@
       document.body.insertBefore(bar, document.body.firstChild);
     }
   }
-  var autoShown = false;
+  var autoShown = false, isWorking = false;
+  function working() { if (isWorking) return; isWorking = true; if (cfg.helpButton !== true) { var f = document.getElementById('spkFab'); if (f) f.style.display = 'none'; } }
   function autoHelp() { if (autoShown) return; autoShown = true; showHelp(); }
   function showHelp() { buildHelp(); var m = document.getElementById('spkModal'); if (m) { m.classList.add('show'); m.scrollTop = 0; } }
   function hideHelp() { var m = document.getElementById('spkModal'); if (m) m.classList.remove('show'); }
@@ -348,7 +360,7 @@
 
   /* ---------- 6. 對外提供的功能 ---------- */
   global.Speak = {
-    version: '1.1',
+    version: '1.3',
     supported: !!synth,
     say: say,
     play: play,
@@ -375,4 +387,78 @@
     hideHelp: hideHelp,
     device: { android: isAndroid, ios: isIOS, samsung: isSamsung, samsungBrowser: isSamsungBrowser, inApp: isInApp }
   };
+
+  /* ---------- 7. 自動接手舊遊戲的朗讀（1.2 新增） ----------
+     遊戲原本呼叫 speechSynthesis.speak(...)，現在會自動交給上面的朗讀引擎：
+     三星沒聲音時自動換聲音、顯示解決方法。非中文（例如英文）照原樣交給手機。 */
+  if (synth && cfg.bridge !== false) (function () {
+    var nat = synth, q = [], cur = null, bPaused = false, userVC = null, passing = 0;
+    function isZh(u) {
+      var l = nl(u.lang || (u.voice && u.voice.lang) || '');
+      if (u.voice && u.voice.lang && !/^(zh|cmn)/i.test(nl(u.voice.lang))) return false;
+      return !l || /^(zh|cmn)/i.test(l);
+    }
+    function fire(u, type, err) {
+      var done = false;
+      try {
+        var C = (type === 'error') ? global.SpeechSynthesisErrorEvent : global.SpeechSynthesisEvent;
+        if (C && u.dispatchEvent) {
+          var init = { utterance: u, charIndex: 0, elapsedTime: 0, name: '' };
+          if (type === 'error') init.error = err || 'interrupted';
+          u.dispatchEvent(new C(type, init)); done = true;     // 會同時觸發 onend 與 addEventListener
+        }
+      } catch (e) {}
+      if (!done) { var h = u['on' + type]; if (h) try { h.call(u, { type: type, utterance: u, error: err }); } catch (e) {} }
+    }
+    function startNext() {
+      if (cur || bPaused) return;
+      var u = q.shift(); if (!u) return;
+      if (!isZh(u)) {                               // 英文等：直接交給手機
+        cur = u; passing++;
+        var oe = u.onend, oer = u.onerror, my = passing;
+        var back = function () { if (cur === u) { cur = null; setTimeout(startNext, 0); } };
+        u.addEventListener('end', back); u.addEventListener('error', back);
+        try { nat.speak(u); } catch (e) { back(); }
+        return;
+      }
+      cur = u; var started = false;
+      play([{ text: u.text, rate: u.rate, volume: u.volume, raw: true }], 0, {
+        onItem: function () { if (!started && cur === u) { started = true; fire(u, 'start'); } },
+        onDone: function () { if (cur !== u) return; cur = null; if (!started) fire(u, 'start'); fire(u, 'end'); startNext(); },
+        onFail: function () { if (cur !== u) return; cur = null; fire(u, 'error', 'synthesis-failed'); startNext(); }
+      });
+    }
+    var fake = {
+      speak: function (u) {
+        if (!u) return;
+        // 空白或靜音的語句（遊戲用來「解鎖」iPhone 聲音）：馬上直接交給手機，不排隊
+        if (!String(u.text || '').trim() || u.volume === 0) { try { nat.speak(u); } catch (e) {} return; }
+        q.push(u); startNext();
+      },
+      cancel: function () {
+        var c = cur, pend = q; q = []; cur = null; bPaused = false;
+        try { nat.cancel(); } catch (e) {}
+        token++; clearTimeout(watchdog); playing = false; paused = false; opts = {}; changed();
+        setTimeout(function () {                    // 和手機原本一樣：稍後才通知「被中斷」，避免遊戲程式繞圈圈
+          if (c && isZh(c)) fire(c, 'error', 'interrupted');
+          pend.forEach(function (p) { fire(p, 'error', 'canceled'); });
+        }, 0);
+      },
+      pause: function () { bPaused = true; if (playing) pause(); else try { nat.pause(); } catch (e) {} },
+      resume: function () { if (!bPaused) return; bPaused = false; if (paused) resume(); else { try { nat.resume(); } catch (e) {} startNext(); } },
+      getVoices: function () { return nat.getVoices(); },
+      addEventListener: function () { return nat.addEventListener.apply(nat, arguments); },
+      removeEventListener: function () { return nat.removeEventListener.apply(nat, arguments); },
+      dispatchEvent: function () { return nat.dispatchEvent.apply(nat, arguments); }
+    };
+    Object.defineProperty(fake, 'speaking', { get: function () { return !!cur || nat.speaking; } });
+    Object.defineProperty(fake, 'pending', { get: function () { return q.length > 0; } });
+    Object.defineProperty(fake, 'paused', { get: function () { return bPaused; } });
+    Object.defineProperty(fake, 'onvoiceschanged', { get: function () { return userVC; }, set: function (f) { userVC = f; } });
+    voiceListeners.push(function () { if (userVC) try { userVC({ type: 'voiceschanged' }); } catch (e) {} });
+    try {
+      Object.defineProperty(global, 'speechSynthesis', { value: fake, configurable: true, writable: true });
+      global.Speak.bridged = (global.speechSynthesis === fake);
+    } catch (e) { global.Speak.bridged = false; }
+  })();
 })(window);
