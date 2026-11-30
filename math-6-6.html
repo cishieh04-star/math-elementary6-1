@@ -5687,6 +5687,15 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 .cfLook{display:flex;align-items:center;justify-content:center;gap:.3em;flex-wrap:wrap;font-weight:900;font-size:calc(var(--u)*1.05);background:#fff3bf;border-radius:.6em;padding:.2em .5em}
 .cfLook .arw{color:#868e96}
 .cfLook .hw{color:#1864ab;background:#d0ebff;border-radius:.4em;padding:0 .3em}
+
+/* 手機直式：上方列改兩排，標題不被擠成直排 */
+@media (max-aspect-ratio:3/4){
+ #home .bar{flex-wrap:wrap;row-gap:calc(var(--u)*.4)}
+ #home .bar>div:first-child{flex:1 1 100%;min-width:0}
+ #home .bar .ttl,#home .bar .sub{white-space:nowrap}
+ #home .bar .sp{display:none}
+ #home .bar .btn{font-size:calc(var(--u)*.85)!important;padding:calc(var(--u)*.3) calc(var(--u)*.55)!important}
+}
 </style>
 <script>
 /* ---- 圓心角對照表 ---- */
