@@ -1,6 +1,6 @@
 /* =====================================================================
    speak.js － 共用朗讀程式（所有遊戲與刊物共用）
-   版本：1.4（2026-11-30）
+   版本：1.4.1（2026-12-02）
 
    在網頁 <head> 裡加一行即可使用：
      <script src="../js/speak.js"></script>
@@ -153,7 +153,11 @@
       if (!x.replace(/[，。！？；：、,.!?;:\s]/g, '').length) { if (out.length && !out[out.length - 1].en) out[out.length - 1].t += x.trim(); return; }
       out.push({ t: x.trim(), en: false });
     }
-    while ((m = re.exec(t))) { zh(t.slice(last, m.index)); out.push({ t: m[0].trim(), en: true }); last = m.index + m[0].length; }
+    while ((m = re.exec(t))) {
+      // 只有一、兩個大寫字母（例如 A、B、AB、A B）時，英文聲音常會唸成「capital A」，所以留給中文聲音唸
+      if (/^([A-Z][\s.]*){1,2}$/.test(m[0].trim())) continue;
+      zh(t.slice(last, m.index)); out.push({ t: m[0].trim(), en: true }); last = m.index + m[0].length;
+    }
     zh(t.slice(last));
     return out.filter(function (o) { return o.t; });
   }
@@ -400,7 +404,7 @@
 
   /* ---------- 6. 對外提供的功能 ---------- */
   global.Speak = {
-    version: '1.4',
+    version: '1.4.1',
     supported: !!synth,
     say: say,
     play: play,
