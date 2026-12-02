@@ -1,6 +1,6 @@
 /* =====================================================================
    speak.js － 共用朗讀程式（所有遊戲與刊物共用）
-   版本：1.3（2026-11-30）
+   版本：1.4（2026-11-30）
 
    在網頁 <head> 裡加一行即可使用：
      <script src="../js/speak.js"></script>
@@ -15,6 +15,8 @@
                     true＝一直顯示，false＝不顯示
        redirect   : 是否自動轉到 Chrome／Safari（預設 true）
        bridge     : 是否自動接手遊戲原本的朗讀（預設 true）
+       english    : 文中的英文改用英文聲音唸（預設 false；1.4 起）
+                    也可以在單一項目加 en:true，例如 Speak.play([{text, en:true}])
 
    遊戲常用：
      Speak.say('文字')                  唸一段話（會先停掉前一段），回傳 Promise
@@ -112,6 +114,7 @@
   /* ---------- 3. 挑聲音：自然好聽優先，不能用就自動換 ---------- */
   var zhVoices = [], voice = null, chosen = ls('speakVoice') || '', userChose = !!chosen;
   var cands = [], candIdx = 0, voiceListeners = [];
+  var enVoice = null, enOK = true;                     // 英文聲音（1.4）
   function nl(l) { return String(l || '').replace(/_/g, '-'); }
   function score(v) {
     var l = nl(v.lang), n = v.name || '', s = 0;
@@ -127,6 +130,33 @@
     if (!/臺灣|台灣|Taiwan|大陸|中國|China/i.test(v.name)) n += /TW/i.test(nl(v.lang)) ? '（台灣）' : /CN/i.test(nl(v.lang)) ? '（大陸）' : '';
     return n;
   }
+  // 英文聲音：挑自然好聽的美式或英式女聲，避開怪聲音
+  function enScore(v) {
+    var l = nl(v.lang), n = v.name || '', s = 0;
+    if (/US/i.test(l)) s += 30; else if (/GB|AU|CA|IE|NZ/i.test(l)) s += 20;
+    if (/Natural|Neural|Online/i.test(n)) s += 45;
+    if (/Google/i.test(n)) s += 30;
+    if (/Samantha|Ava|Allison|Susan|Karen|Moira|Tessa|Serena|Aria|Jenny|Zira|Premium|Enhanced|Siri/i.test(n)) s += 40;
+    if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i.test(n)) s -= 100;
+    if (/eSpeak|Desktop/i.test(n)) s -= 30;
+    return s;
+  }
+  function pickEn(vs) {
+    var en = vs.filter(function (v) { return /^en/i.test(nl(v.lang)); }).sort(function (a, b) { return enScore(b) - enScore(a); });
+    return (en[0] && enScore(en[0]) > -50) ? en[0] : null;
+  }
+  // 把一句話切成「中文段」與「英文段」
+  function splitEn(t) {
+    var out = [], re = /[A-Za-z][A-Za-z0-9'\-\. ]*[A-Za-z0-9]|[A-Za-z]/g, last = 0, m;
+    function zh(x) {
+      if (!x) return;
+      if (!x.replace(/[，。！？；：、,.!?;:\s]/g, '').length) { if (out.length && !out[out.length - 1].en) out[out.length - 1].t += x.trim(); return; }
+      out.push({ t: x.trim(), en: false });
+    }
+    while ((m = re.exec(t))) { zh(t.slice(last, m.index)); out.push({ t: m[0].trim(), en: true }); last = m.index + m[0].length; }
+    zh(t.slice(last));
+    return out.filter(function (o) { return o.t; });
+  }
   function buildCands() {
     var others = zhVoices.filter(function (v) { return v !== voice; });
     if (isAndroid && !userChose) cands = [null].concat(voice ? [voice] : [], others);   // Android 先用手機預設，最穩定
@@ -138,6 +168,7 @@
     var vs = synth.getVoices() || [];
     zhVoices = vs.filter(function (v) { var l = nl(v.lang); return /^(zh|cmn)/i.test(l) && !/HK|yue/i.test(l); })
                  .sort(function (a, b) { return score(b) - score(a); });
+    enVoice = pickEn(vs);
     voice = null;
     for (var i = 0; i < zhVoices.length; i++) if (zhVoices[i].name === chosen) voice = zhVoices[i];
     if (!voice) voice = zhVoices[0] || null;
@@ -167,7 +198,8 @@
     var c = chunks[ci], my = ++token, t = c.t;
     if (c.item !== lastItem) { lastItem = c.item; if (opts.onItem) try { opts.onItem(c.src, c.item); } catch (e) {} }
     status('正在朗讀：' + t);
-    var v = curVoice(), u = new SpeechSynthesisUtterance(t);
+    var isEn = !!(c.en && enVoice && enOK);
+    var v = isEn ? enVoice : curVoice(), u = new SpeechSynthesisUtterance(t);
     u.lang = v ? nl(v.lang) : 'zh-TW';
     if (v) u.voice = v;
     u.rate = c.src.rate || rate; u.pitch = 1; u.volume = (c.src.volume != null && c.src.volume < vol) ? c.src.volume : vol;
@@ -179,18 +211,20 @@
       clearTimeout(watchdog);
       if (my !== token || !playing) return;
       var dur = Date.now() - t0, n = t.replace(/[，。！？；：、\s]/g, '').length;
-      if (n >= 4 && dur < Math.min(700, n * 60)) {          // 一瞬間就「唸完」＝其實沒聲音
+      if (isEn && n >= 4 && dur < Math.min(500, n * 40)) { enOK = false; again(); return; }   // 英文聲音不能用：改用中文聲音唸
+      if (!isEn && n >= 4 && dur < Math.min(700, n * 60)) {          // 一瞬間就「唸完」＝其實沒聲音
         errCount++;
         if (nextVoice()) { status('正在換一個聲音試試看…'); again(); return; }
         if (errCount >= 2) { fail(); return; }
       } else { errCount = 0; working(); }
-      ci++; setTimeout(speakNext, 180);
+      ci++; setTimeout(speakNext, c.join ? 40 : 180);
     };
     u.onerror = function (e) {
       clearTimeout(watchdog);
       var err = e && e.error;
       if (my !== token || err === 'interrupted' || err === 'canceled') return;
       if (err === 'not-allowed') { stop(); status('請再按一次朗讀按鈕'); return; }
+      if (isEn) { enOK = false; again(); return; }
       errCount++;
       if (nextVoice()) { again(); return; }
       fail();
@@ -200,6 +234,7 @@
     synth.speak(u);
     watchdog = setTimeout(function () {                    // 5 秒都沒開始：重試 → 換聲音 → 顯示說明
       if (started || synth.speaking || my !== token || !playing) return;
+      if (isEn) { enOK = false; again(); return; }
       retry++;
       if (retry === 1) again();
       else if (nextVoice()) again();
@@ -228,7 +263,12 @@
     (items || []).forEach(function (it, i) {
       var src = (typeof it === 'string') ? { text: it } : it;
       var txt = src.raw ? lite(src.text) : clean(src.text);
-      split(txt).forEach(function (t) { chunks.push({ t: t, item: i, src: src }); });
+      var useEn = (cfg.english || src.en) && src.en !== false && enVoice && enOK;
+      split(txt).forEach(function (t) {
+        if (!useEn || !/[A-Za-z]/.test(t)) { chunks.push({ t: t, item: i, src: src }); return; }
+        var seg = splitEn(t);
+        seg.forEach(function (g, k) { chunks.push({ t: g.t, item: i, src: src, en: g.en, join: k < seg.length - 1 }); });
+      });
     });
     ci = 0;
     for (var k = 0; k < chunks.length; k++) if (chunks[k].item >= (startIndex || 0)) { ci = k; break; }
@@ -360,7 +400,7 @@
 
   /* ---------- 6. 對外提供的功能 ---------- */
   global.Speak = {
-    version: '1.3',
+    version: '1.4',
     supported: !!synth,
     say: say,
     play: play,
