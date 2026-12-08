@@ -1,8 +1,6 @@
 /* =====================================================================
    speak.js － 共用朗讀程式（所有遊戲與刊物共用）
-   版本：1.5.0（2026-12-02）
-   1.5：電腦與 iPhone 沿用遊戲原本挑好的聲音（比較好聽）；Android／三星仍用最穩定的順序，沒聲音會自動換聲音。
-        新設定 bar:false 可關掉頂端「三星瀏覽器／App 內建瀏覽器」提醒條（遊戲自己有處理 LINE 時使用）。
+   版本：1.5（2026-12-08）
 
    在網頁 <head> 裡加一行即可使用：
      <script src="../js/speak.js"></script>
@@ -18,7 +16,7 @@
        redirect   : 是否自動轉到 Chrome／Safari（預設 true）
        bridge     : 是否自動接手遊戲原本的朗讀（預設 true）
        english    : 文中的英文改用英文聲音唸（預設 false；1.4 起）
-       bar        : 頂端提醒條（預設 true；1.5 起）
+       voice      : 'google' ＝ 優先使用 Google 的聲音（有的話）；沒有或唸不出來時，自動換別的聲音（1.5 起）
                     也可以在單一項目加 en:true，例如 Speak.play([{text, en:true}])
 
    遊戲常用：
@@ -118,12 +116,13 @@
   var zhVoices = [], voice = null, chosen = ls('speakVoice') || '', userChose = !!chosen;
   var cands = [], candIdx = 0, voiceListeners = [];
   var enVoice = null, enOK = true;                     // 英文聲音（1.4）
+  var preferGoogle = /google/i.test(cfg.voice || '');   // 1.5：優先用 Google 的聲音
   function nl(l) { return String(l || '').replace(/_/g, '-'); }
   function score(v) {
     var l = nl(v.lang), n = v.name || '', s = 0;
     if (/TW/i.test(l)) s += 50; else if (/CN|Hans|cmn/i.test(l)) s += 20;
     if (/Natural|Neural|Online/i.test(n)) s += 45;
-    if (/Google/i.test(n)) s += 30;
+    if (/Google/i.test(n)) s += preferGoogle ? 300 : 30;
     if (/Mei-?Jia|美佳|Premium|Enhanced|Siri|進階|高品質/i.test(n)) s += 40;
     if (/Hanhan|Yating|Zhiwei|Desktop|eSpeak/i.test(n)) s -= 30;
     return s;
@@ -138,7 +137,7 @@
     var l = nl(v.lang), n = v.name || '', s = 0;
     if (/US/i.test(l)) s += 30; else if (/GB|AU|CA|IE|NZ/i.test(l)) s += 20;
     if (/Natural|Neural|Online/i.test(n)) s += 45;
-    if (/Google/i.test(n)) s += 30;
+    if (/Google/i.test(n)) s += preferGoogle ? 300 : 30;
     if (/Samantha|Ava|Allison|Susan|Karen|Moira|Tessa|Serena|Aria|Jenny|Zira|Premium|Enhanced|Siri/i.test(n)) s += 40;
     if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i.test(n)) s -= 100;
     if (/eSpeak|Desktop/i.test(n)) s -= 30;
@@ -166,7 +165,9 @@
   }
   function buildCands() {
     var others = zhVoices.filter(function (v) { return v !== voice; });
-    if (isAndroid && !userChose) cands = [null].concat(voice ? [voice] : [], others);   // Android 先用手機預設，最穩定
+    var gFirst = preferGoogle && voice && /Google/i.test(voice.name || '');
+    if (isAndroid && !userChose && !gFirst) cands = [null].concat(voice ? [voice] : [], others);   // Android 先用手機預設，最穩定
+    else if (isAndroid && gFirst) cands = [voice, null].concat(others);   // 有 Google 聲音就先用；唸不出來時改用手機預設
     else cands = (voice ? [voice] : []).concat(others, [null]);
     candIdx = 0;
   }
@@ -206,10 +207,8 @@
     if (c.item !== lastItem) { lastItem = c.item; if (opts.onItem) try { opts.onItem(c.src, c.item); } catch (e) {} }
     status('正在朗讀：' + t);
     var isEn = !!(c.en && enVoice && enOK);
-    // 1.5：電腦與 iPhone 第一次先用遊戲原本挑的聲音（沒挑就用系統預設），失敗才換
-    var useGame = !isEn && c.src.game && !isAndroid && !userChose && candIdx === 0;
-    var v = isEn ? enVoice : (useGame ? (c.src.voice || null) : curVoice()), u = new SpeechSynthesisUtterance(t);
-    u.lang = v ? nl(v.lang) : (useGame && c.src.lang ? nl(c.src.lang) : 'zh-TW');
+    var v = isEn ? enVoice : curVoice(), u = new SpeechSynthesisUtterance(t);
+    u.lang = v ? nl(v.lang) : 'zh-TW';
     if (v) u.voice = v;
     u.rate = c.src.rate || rate; u.pitch = 1; u.volume = (c.src.volume != null && c.src.volume < vol) ? c.src.volume : vol;
     keep.push(u); if (keep.length > 5) keep.shift();        // 避免 Android 把語句回收，唸一句就停
@@ -390,7 +389,7 @@
       b.onclick = showHelp; document.body.appendChild(b);
     }
     // 仍然在三星瀏覽器或 App 內建瀏覽器裡（自動轉換沒成功）：頂端顯示提醒
-    if ((isSamsungBrowser || isInApp || !synth) && cfg.bar !== false) {
+    if (isSamsungBrowser || isInApp || !synth) {
       var bar = document.createElement('div');
       bar.id = 'spkBar';
       bar.innerHTML = (!synth ? '這個瀏覽器不能朗讀。' : isSamsungBrowser ? '您正在使用三星瀏覽器，朗讀可能沒有聲音。' : '您正在 App 內建的瀏覽器裡，朗讀可能沒有聲音。') + '<br>' +
@@ -409,7 +408,7 @@
 
   /* ---------- 6. 對外提供的功能 ---------- */
   global.Speak = {
-    version: '1.5.0',
+    version: '1.5',
     supported: !!synth,
     say: say,
     play: play,
@@ -471,7 +470,7 @@
         return;
       }
       cur = u; var started = false;
-      play([{ text: u.text, rate: u.rate, volume: u.volume, raw: true, game: true, voice: (u.voice && /^(zh|cmn)/i.test(nl(u.voice.lang))) ? u.voice : null, lang: u.lang }], 0, {
+      play([{ text: u.text, rate: u.rate, volume: u.volume, raw: true }], 0, {
         onItem: function () { if (!started && cur === u) { started = true; fire(u, 'start'); } },
         onDone: function () { if (cur !== u) return; cur = null; if (!started) fire(u, 'start'); fire(u, 'end'); startNext(); },
         onFail: function () { if (cur !== u) return; cur = null; fire(u, 'error', 'synthesis-failed'); startNext(); }
