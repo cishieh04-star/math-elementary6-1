@@ -1,6 +1,6 @@
 /* =====================================================================
    speak.js － 共用朗讀程式（所有遊戲與刊物共用）
-   版本：1.5（2026-12-08）
+   版本：1.6（2026-12-08）
 
    在網頁 <head> 裡加一行即可使用：
      <script src="../js/speak.js"></script>
@@ -17,6 +17,8 @@
        bridge     : 是否自動接手遊戲原本的朗讀（預設 true）
        english    : 文中的英文改用英文聲音唸（預設 false；1.4 起）
        voice      : 'google' ＝ 優先使用 Google 的聲音（有的話）；沒有或唸不出來時，自動換別的聲音（1.5 起）
+       audio      : 事先錄好的聲音檔資料夾，例如 'audio/thermos-clean/'（1.6 起）
+                    裡面要有 list.json；每一段 .rd 文字對應一個 mp3。文字改過的段落，或聲音檔播不出來時，自動改用手機朗讀
                     也可以在單一項目加 en:true，例如 Speak.play([{text, en:true}])
 
    遊戲常用：
@@ -250,6 +252,7 @@
     }, 5000);
   }
   function finish() {
+    aMode = false;
     playing = false; paused = false; token++; clearTimeout(watchdog);
     changed(); status('');
     var d = opts.onDone; opts = {}; if (d) try { d(); } catch (e) {}
@@ -261,7 +264,57 @@
     var f = opts.onFail; opts = {}; if (f) try { f(); } catch (e) {}
     autoHelp();
   }
-  function play(items, startIndex, o) {
+  /* ---------- 1.6：播放事先錄好的聲音檔（例如 Google WaveNet） ---------- */
+  var audioMap = null, audioBroken = false, aMode = false, aList = [], aIdx = 0, aud = null, aTok = 0;
+  if (cfg.audio) {
+    try {
+      fetch(cfg.audio + 'list.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.files) audioMap = j; }).catch(function () {});
+    } catch (e) {}
+  }
+  function hashText(t) {
+    t = String(t || '').replace(/\s+/g, '');
+    var h = 5381; for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  function audioFile(it) {
+    if (!audioMap || audioBroken || !it || !it.el) return null;
+    var all = document.querySelectorAll(cfg.audioSelector || '.rd');
+    var k = Array.prototype.indexOf.call(all, it.el);
+    if (k < 0 || !audioMap.files[k]) return null;
+    if (audioMap.hash && audioMap.hash[k] && audioMap.hash[k] !== hashText(it.text)) return null;   // 文字改過了：改用手機朗讀
+    return cfg.audio + audioMap.files[k];
+  }
+  function audNext() {
+    if (!playing || !aMode) return;
+    if (aIdx >= aList.length) { aMode = false; finish(); return; }
+    var it = aList[aIdx], f = audioFile(it), my = ++aTok;
+    if (!f) { aMode = false; playing = false; play(aList, aIdx, opts, true); return; }   // 這一段沒有聲音檔：接著用手機朗讀
+    if (opts.onItem) try { opts.onItem(it, aIdx); } catch (e) {}
+    status('正在朗讀：' + String(it.text || '').slice(0, 30));
+    if (!aud) { aud = new Audio(); aud.preload = 'auto'; }
+    aud.onended = function () { if (my !== aTok || !aMode || !playing) return; aIdx++; setTimeout(audNext, 250); };
+    aud.onerror = function () { if (my !== aTok || !aMode) return; audioBroken = true; aMode = false; playing = false; play(aList, aIdx, opts, true); };
+    aud.src = f; aud.playbackRate = rate / 0.9; aud.volume = vol;
+    var pr = aud.play();
+    if (pr && pr.catch) pr.catch(function (e) {
+      if (my !== aTok || !aMode) return;
+      if (e && e.name === 'NotAllowedError') { aMode = false; playing = false; paused = false; changed(); status('請再按一次朗讀按鈕'); return; }
+      audioBroken = true; aMode = false; playing = false; play(aList, aIdx, opts, true);
+    });
+    working();
+  }
+  function playAudio(items, startIndex, o) {
+    var prev = opts; opts = o || {};
+    if (prev && prev !== opts && prev.onDone && prev._say) try { prev.onDone(); } catch (e) {}
+    token++; clearTimeout(watchdog); try { if (synth) synth.cancel(); } catch (e) {}
+    aList = items; aIdx = startIndex || 0; aMode = true; playing = true; paused = false; changed();
+    audNext();                                            // 在按下的當下直接開始（iPhone 需要）
+  }
+
+  function play(items, startIndex, o, noAudio) {
+    if (!noAudio && audioMap && !audioBroken && items && items.length && audioFile(items[startIndex || 0])) { playAudio(items, startIndex, o); return; }
+    aMode = false; aTok++; if (aud) try { aud.pause(); } catch (e) {}
     if (!synth) { autoHelp(); var nf = (o || {}).onFail || (o || {}).onDone; if (nf) try { nf(); } catch (e) {} return; }
     if (!zhVoices.length) loadVoices();
     if (!cands.length) buildCands();
@@ -293,6 +346,7 @@
   }
   function stop() {
     token++; clearTimeout(watchdog);
+    aMode = false; aTok++; if (aud) try { aud.pause(); } catch (e) {}
     var wasSay = opts._say ? opts.onDone : null;
     playing = false; paused = false; opts = wasSay ? {} : opts;
     try { if (synth) synth.cancel(); } catch (e) {}
@@ -301,12 +355,14 @@
   }
   function pause() {
     if (!playing) return;
+    if (aMode) { playing = false; paused = true; try { aud.pause(); } catch (e) {} changed(); status('已暫停，按「繼續」接著唸'); return; }
     playing = false; paused = true; token++; clearTimeout(watchdog);
     try { synth.cancel(); } catch (e) {}
     changed(); status('已暫停，按「繼續」接著唸');
   }
   function resume() {
     if (!paused) return;
+    if (aMode) { playing = true; paused = false; changed(); var pr = aud.play(); if (pr && pr.catch) pr.catch(function () { audNext(); }); return; }
     token++; playing = true; paused = false; errCount = 0; retry = 0; changed();
     try { synth.cancel(); } catch (e) {}
     speakNext();                                          // 從暫停的那一句重新唸
@@ -408,7 +464,7 @@
 
   /* ---------- 6. 對外提供的功能 ---------- */
   global.Speak = {
-    version: '1.5',
+    version: '1.6',
     supported: !!synth,
     say: say,
     play: play,
@@ -417,8 +473,8 @@
     resume: resume,
     isPlaying: function () { return playing; },
     isPaused: function () { return paused; },
-    setRate: function (r) { rate = +r || 0.9; if (playing) { token++; try { synth.cancel(); } catch (e) {} setTimeout(speakNext, 150); } },
-    setVolume: function (v) { vol = Math.max(0, Math.min(1, +v)); if (playing) { token++; try { synth.cancel(); } catch (e) {} setTimeout(speakNext, 150); } },
+    setRate: function (r) { rate = +r || 0.9; if (aMode) { if (aud) aud.playbackRate = rate / 0.9; return; } if (playing) { token++; try { synth.cancel(); } catch (e) {} setTimeout(speakNext, 150); } },
+    setVolume: function (v) { vol = Math.max(0, Math.min(1, +v)); if (aMode) { if (aud) aud.volume = vol; return; } if (playing) { token++; try { synth.cancel(); } catch (e) {} setTimeout(speakNext, 150); } },
     getRate: function () { return rate; },
     setFixes: function (arr) { fixes = (arr || []).slice().sort(function (a, b) { return b[0].length - a[0].length; }); },
     clean: clean,
