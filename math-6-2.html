@@ -1558,7 +1558,8 @@ const TQ=(q,fig,items)=>{q.teach=()=>({fig:typeof fig==='function'?fig():fig,ite
 const REND={mc:rMC,tf:rMC,num:rNum,match:rMatch};
 const NOTE=t=>SW(`<div class="bigq">${FRH(esc(t))}</div>`);
 const pairsTxt=n=>facs(n).filter(x=>x*x<=n).map(x=>`${x}×${n/x}`).join('＝');
-const READQ={t:'先把題目讀一遍，圈出數字。',gap:900,on:r=>hiNums(r)};
+/* 名師教室裡：把題目整句唸出來（不只說「先讀一遍」）；闖關的解說維持原樣 */
+const READQ={get t(){try{const c=document.getElementById('class');if(c&&c.classList.contains('on')&&window.__LPROB)return '題目：'+window.__LPROB}catch(e){}return '先把題目讀一遍，圈出數字。'},gap:1300,on:r=>hiNums(r)};
 const ANS=(t,e)=>({t,on:(r,eq)=>eq(e||t)});
 function listOpts(L,u,w){const J=x=>JN(x,u,w),c=J(L),o=new Set(),mx=Math.max(...L);const non=[];for(let x=2;x<mx;x++)if(!L.includes(x))non.push(x);
   if(L.length>2)o.add(J(L.filter((_,k)=>k!==rnd(1,L.length-2))));if(non.length)o.add(J([...L,pick(non)].sort((a,b)=>a-b)));if(L.length>1)o.add(J(L.slice(0,-1)));if(non.length)o.add(J([...L.slice(0,-1),pick(non)].sort((a,b)=>a-b)));o.add(J(L.slice(1)));
@@ -1943,7 +1944,7 @@ function runLesson(i){
   st.f(S2);
 }
 /* 一步：題目（可省略）＋圖＋一句一句說 */
-const LS=(name,fig,items,prob)=>({name,f:S=>{if(prob)S.prob(prob);S.stage(typeof fig==='function'?fig():fig);S.sp(typeof items==='function'?items():items,()=>S.ready())}});
+const LS=(name,fig,items,prob)=>({name,f:S=>{window.__LPROB=prob||'';if(prob)S.prob(prob);S.stage(typeof fig==='function'?fig():fig);S.sp(typeof items==='function'?items():items,()=>S.ready())}});
 /* 從題目產生器借圖和解說 */
 const LSQ=(name,gen)=>({name,f:S=>{let q=null;for(let t=0;t<8&&!q;t++)q=gen();const T0=q.teach();S.prob(q.stem);S.stage(T0.fig);S.sp(T0.items(),()=>S.ready())}});
 
