@@ -2391,5 +2391,92 @@ function init(){
 }
 init();
 </script>
+<!-- ===== 2026-12 名師教室：Google 錄好的語音（audio-math）＋首頁名師教室大按鈕 ===== -->
+<style id="gvMathCss">
+#home .mstBig{display:flex;justify-content:center;margin:calc(var(--u,10px)*.35) auto calc(var(--u,10px)*.15);width:100%;flex:0 0 auto}
+#home .mstBig #dkClass{width:min(94%,30em);min-height:auto;display:flex;flex-direction:row;gap:.45em;justify-content:center;align-items:center;
+ font-size:calc(var(--u,10px)*1.35);font-weight:900;line-height:1.15;padding:.32em .8em;border-radius:.9em;
+ background:linear-gradient(#ffe066,#fcc419);color:#5c3c00;border:0;box-shadow:0 .18em 0 #e8a200;animation:mstPulse 1.6s ease-in-out infinite}
+#home .mstBig #dkClass span{font-size:1.2em;line-height:1}
+#home .mstBig #dkClass small{font-size:.62em;font-weight:700;opacity:.85;margin-left:.3em}
+#home.hasMst #roof,#home.hasMst .pyr-top{display:none}
+@keyframes mstPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+</style>
+<script>
+(function(){
+  var NAME='math-6-3',BASE=0.51;
+  var GV={dir:'https://cishieh04-star.github.io/audio-math/audio/'+NAME+'/',man:null,bad:{},el:null,on:false,paused:false,cb:null,
+    key:function(s){var x=0x811c9dc5;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return ('0000000'+x.toString(16)).slice(-8)},
+    load:function(){if(GV.man)return;GV.man={};try{fetch(GV.dir+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.keys){j.keys.forEach(function(k){GV.man[k]=1});if(!TTS.ok)TTS.ok=true}}).catch(function(){})}catch(e){}},
+    has:function(t){var k=GV.key(String(t));return !!(GV.man&&GV.man[k]&&!GV.bad[k])},
+    rate:function(){var r=1;try{r=(S.rate*(TTS.mult||1))/BASE}catch(e){}return Math.max(.5,Math.min(2,r||1))},
+    unlock:function(){try{if(!GV.el){GV.el=new Audio();GV.el.preload='auto'}var a=GV.el;if(GV.on)return;a.muted=true;a.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';var p=a.play();if(p&&p.then)p.then(function(){if(!GV.on){a.pause();a.muted=false}}).catch(function(){a.muted=false});else a.muted=false}catch(e){}},
+    /* fire=true：像原本 cancel 一樣，結束回呼照樣通知（遊戲自己會判斷要不要接著唸） */
+    stop:function(fire){GV.on=false;GV.paused=false;var a=GV.el;if(a){try{a.onended=a.onerror=a.onplaying=a.onloadedmetadata=null;a.pause()}catch(e){}}var cb=GV.cb;GV.cb=null;if(fire&&cb)cb()}
+  };
+  window.GVmath=GV;
+  if(typeof TTS==='undefined'||!TTS.one)return;
+  var one0=TTS.one;
+  TTS.one=function(text,gen,done){
+    if(gen!==TTS.gen)return;
+    var t=String(text);
+    if(!GV.has(t))return one0.call(TTS,text,gen,done);
+    GV.stop(false);
+    var k=GV.key(t),fin=false,started=false,tm=null,tw=null;
+    var end=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);if(GV.cb===end)GV.cb=null;GV.on=false;done&&done()};
+    var fall=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);GV.bad[k]=1;if(GV.cb===end)GV.cb=null;GV.stop(false);if(gen===TTS.gen)one0.call(TTS,text,gen,done)};
+    if(!GV.el)GV.el=new Audio();
+    var a=GV.el;GV.on=true;GV.paused=false;GV.cb=end;a.muted=false;
+    a.onplaying=function(){started=true};
+    a.onloadedmetadata=function(){var d=a.duration;if(d&&isFinite(d)){clearTimeout(tm);tm=setTimeout(function(){if(!GV.paused)end()},(d/GV.rate())*1000+4000)}};
+    a.onended=end;a.onerror=fall;
+    a.src=GV.dir+k+'.mp3';
+    var r=GV.rate();try{a.defaultPlaybackRate=r}catch(e){}a.playbackRate=r;
+    try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+    try{var p=a.play();if(p&&p.catch)p.catch(fall)}catch(e){fall();return}
+    tw=setTimeout(function(){if(!started&&!fin&&!GV.paused)fall()},6000);
+  };
+  var stop0=TTS.stop;
+  TTS.stop=function(){GV.stop(true);return stop0.apply(TTS,arguments)};
+  try{
+    var ss=window.speechSynthesis;
+    if(ss){
+      var c0=ss.cancel,p0=ss.pause,r0=ss.resume;
+      ss.cancel=function(){GV.stop(true);try{return c0.apply(ss,arguments)}catch(e){}};
+      ss.pause=function(){if(GV.on&&GV.el){GV.paused=true;try{GV.el.pause()}catch(e){}}try{return p0.apply(ss,arguments)}catch(e){}};
+      ss.resume=function(){if(GV.on&&GV.paused&&GV.el){GV.paused=false;try{var p=GV.el.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}try{return r0.apply(ss,arguments)}catch(e){}};
+      ['speaking','pending'].forEach(function(nm){try{var pd=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ss),nm)||Object.getOwnPropertyDescriptor(ss,nm);Object.defineProperty(ss,nm,{configurable:true,get:function(){if(nm==='speaking'&&GV.on&&!GV.paused)return true;try{return pd&&pd.get?pd.get.call(ss):(pd?pd.value:false)}catch(e){return false}}})}catch(e){}});
+    }
+  }catch(e){}
+  GV.load();
+  var un=function(){GV.unlock();document.removeEventListener('pointerdown',un,true);document.removeEventListener('touchend',un,true);document.removeEventListener('click',un,true)};
+  document.addEventListener('pointerdown',un,true);document.addEventListener('touchend',un,true);document.addEventListener('click',un,true);
+
+  /* 首頁：名師教室放在最上面，變成大按鈕 */
+  try{
+    var home=document.getElementById('home'),b=document.getElementById('dkClass');
+    if(home&&b){
+      var w=document.createElement('div');w.className='mstBig';
+      var bar=home.querySelector(':scope>.bar');
+      if(bar&&bar.nextSibling)home.insertBefore(w,bar.nextSibling);else home.insertBefore(w,home.firstChild);
+      w.appendChild(b);
+      b.innerHTML='<span>👩‍🏫</span><b>名師教室</b><small>先聽老師講</small>';home.classList.add('hasMst');
+    }
+  }catch(e){}
+
+  /* 從目錄頁的「名師教室」進來（網址有 class=1）：點封面後直接進名師教室 */
+  var wire=function(){try{
+    if(/[?&]class=1\b/.test(location.search)&&typeof SC!=='undefined'&&SC.cover){
+      var h=SC.cover.querySelector('.hint');if(h)h.textContent='點一下，進入名師教室';
+      var c1=SC.cover.onclick;
+      SC.cover.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest('.vbtn'))return;
+        try{c1&&c1.call(this,e)}catch(x){}
+        try{TTS.stop()}catch(x){}
+        openClass()};
+    }
+  }catch(e){}};
+  if(document.readyState==='complete')setTimeout(wire,0);else window.addEventListener('load',function(){setTimeout(wire,0)});
+})();
+</script>
 </body>
 </html>

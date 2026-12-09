@@ -77,7 +77,7 @@
     <ul id="game-list"></ul>
 
     <script>
-        const version = "1";
+        const version = "2";
         const games = [
             { name: "單元一<br>最大公因數與最小公倍數", file: "math-6-1.html" },
             { name: "單元二<br>分數除法", file: "math-6-2.html" },
@@ -100,6 +100,25 @@
             li.innerHTML = `<div class="box game-link"><a href="${game.file}?v=${version}">${displayNumber}.${game.name}</a></div>`;
             listElement.appendChild(li);
         });
+    </script>
+
+    <!-- ===== 2026-12 每個單元旁邊加「名師教室」按鈕：點了直接進名師教室 ===== -->
+    <style>
+      .game-link.has-mst{display:flex !important;flex-direction:column !important;justify-content:space-between;align-items:stretch !important}
+      .mst-link{display:block;width:auto !important;flex:0 0 auto;margin-top:8px;min-width:0;line-height:1.25;padding:6px 4px;border-radius:999px;background:linear-gradient(#ffe066,#fcc419);color:#5c3c00 !important;font-weight:900;font-size:.85em;box-shadow:0 3px 0 #e8a200;text-align:center}
+      .mst-link:active{transform:translateY(2px);box-shadow:0 1px 0 #e8a200}
+    </style>
+    <script>
+      (function(){
+        document.querySelectorAll('#game-list li').forEach(function(li){
+          var a=li.querySelector('a');if(!a)return;
+          var m=(a.getAttribute('href')||'').match(/^(math-\d+-\d+\.html)(\?v=([^&]*))?/);if(!m)return;
+          var b=document.createElement('a');b.className='mst-link';
+          b.href=m[1]+'?class=1'+(m[3]?'&v='+m[3]:'');
+          b.innerHTML='<span>👩‍🏫</span> <span style="white-space:nowrap">名師教室</span>';
+          a.parentNode.appendChild(b);a.parentNode.classList.add('has-mst');
+        });
+      })();
     </script>
 </body>
 </html>
