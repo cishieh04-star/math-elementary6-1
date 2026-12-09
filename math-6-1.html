@@ -1404,10 +1404,10 @@ function dsumFig(n){const d=String(n).split('').map(Number),S=d.reduce((a,b)=>a+
   s+=T(W/2,110,d.join('＋')+'＝'+S,{fs:22,col:'#e8590c'})+T(W/2,145,S%3?`${S}不是3的倍數`:`${S}是3的倍數，所以${n}是3的倍數`,{fs:17,col:S%3?'#e03131':'#2b8a3e'});
   return SVG(W,165,s)}
 /* 方塊排成長方形（美國教法：array） */
-function arrayFig(n,r,o={}){const c=n/r,W=520,H=200,s=Math.max(8,Math.min(40,330/c,130/r)),x0=16,y0=12+(130-r*s)/2;let g='';
-  for(let i=0;i<r;i++)for(let j=0;j<c;j++)g+=`<rect class="${o.anim?'cpop':''}" style="animation-delay:${((i*c+j)*.02).toFixed(2)}s" x="${f1(x0+j*s)}" y="${f1(y0+i*s)}" width="${f1(s-2)}" height="${f1(s-2)}" rx="3" fill="${o.col||'#74c0fc'}" stroke="#1864ab" stroke-width="1"/>`;
-  g+=T(Math.max(x0+c*s/2,120),y0+r*s+26,`${r}排，每排${c}塊`,{fs:22,col:'#1864ab'});
-  if(o.found){g+=T(450,22,'排得出來的：',{fs:18,col:'#495057'});o.found.forEach(([a,b],i)=>g+=T(450,56+i*32,`${a}×${b}`,{fs:24,col:'#e8590c'}))}
+function arrayFig(n,r,o={}){const c=n/r,W=400,s=Math.max(10,Math.min(58,290/c,265/r)),x0=12,y0=10,H=Math.max(160,y0+r*s+50);let g='';
+  for(let i=0;i<r;i++)for(let j=0;j<c;j++){const k=i*c+j,d=((k)*.02).toFixed(2);g+=`<g class="${o.anim?'cpop':''}" style="animation-delay:${d}s"><rect x="${f1(x0+j*s)}" y="${f1(y0+i*s)}" width="${f1(s-2)}" height="${f1(s-2)}" rx="3" fill="${o.col||'#74c0fc'}" stroke="#1864ab" stroke-width="1"/>${T(x0+j*s+(s-2)/2,y0+i*s+(s-2)/2,String(k+1),{fs:Math.round(s*.5),col:'#0b3d6b',sw:0})}</g>`}
+  g+=T(Math.max(x0+c*s/2,120),y0+r*s+28,`${r}排，每排${c}塊`,{fs:24,col:'#1864ab'});
+  if(o.found){g+=T(352,22,'排得出來的：',{fs:18,col:'#495057'});o.found.forEach(([a,b],i)=>g+=T(352,56+i*32,`${a}×${b}`,{fs:24,col:'#e8590c'}))}
   return SVG(W,H,g)}
 /* 質因數圈圈圖（美國教法：Venn diagram） */
 function pfVennFig(a,b,o={}){const W=540,H=290,G=gcd(a,b),pg=pf(G),pa=pf(a/G),pb=pf(b/G),hl=o.hl||'';let s='';
@@ -1428,13 +1428,15 @@ function pileFig(n,k){const q=Math.floor(n/k),r=n%k,W=560,H=230,pw=Math.min(130,
   s+=T(W/2,24,`${n}顆糖果，平分成${k}堆：${r?`每堆${q}顆，還剩${r}顆 ✕`:`每堆${q}顆，剛好分完 ✓`}`,{fs:18,col:r?'#e03131':'#2b8a3e'});
   return SVG(W,H,s)}
 /* 長方形慢慢轉過來：r1排→r2排（方塊一塊一塊移動） */
-function arrayMorph(n,r1,r2,o={}){const c1=n/r1,c2=n/r2,W=520,H=220,s=Math.max(8,Math.min(38,330/Math.max(c1,c2),168/Math.max(r1,r2))),x0=16,y0=8,D=o.dur||1.2;let g='';
-  for(let k=0;k<n;k++){const ax=x0+(k%c1)*s,ay=y0+Math.floor(k/c1)*s,bx=x0+Math.floor(k/c2)*0+(k%c2)*s,by=y0+Math.floor(k/c2)*s,b=(.4+k*.35).toFixed(2);
-    g+=`<rect x="${f1(ax)}" y="${f1(ay)}" width="${f1(s-2)}" height="${f1(s-2)}" rx="3" fill="#74c0fc" stroke="#1864ab" stroke-width="1"><animate attributeName="x" from="${f1(ax)}" to="${f1(bx)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="y" from="${f1(ay)}" to="${f1(by)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="fill" from="#74c0fc" to="#ffc078" begin="${b}s" dur="${D}s" fill="freeze"/></rect>`}
-  const end=(.4+(n-1)*.35+D).toFixed(2);
-  g+=`<g opacity="1">${T(330,200,`${r1}排，每排${c1}塊`,{fs:20,col:'#1864ab'})}<animate attributeName="opacity" from="1" to="0" begin="${end}s" dur=".4s" fill="freeze"/></g>`;
-  g+=`<g opacity="0">${T(330,200,`${r2}排，每排${c2}塊`,{fs:20,col:'#e8590c'})}<animate attributeName="opacity" from="0" to="1" begin="${end}s" dur=".4s" fill="freeze"/></g>`;
-  if(o.found){g+=T(450,22,'排得出來的：',{fs:18,col:'#495057'});o.found.forEach(([a,b],i)=>g+=T(450,54+i*30,`${a}×${b}`,{fs:22,col:'#e8590c'}))}
+const MORPH_STEP=.8,MORPH_DUR=1.8;
+function arrayMorph(n,r1,r2,o={}){const c1=n/r1,c2=n/r2,W=400,s=Math.max(10,Math.min(58,290/Math.max(c1,c2),280/Math.max(r1,r2))),x0=12,y0=8,D=o.dur||MORPH_DUR,h=(s-2)/2,H=Math.max(170,y0+Math.max(r1,r2)*s+10);let g='';
+  for(let k=0;k<n;k++){const ax=x0+(k%c1)*s,ay=y0+Math.floor(k/c1)*s,bx=x0+(k%c2)*s,by=y0+Math.floor(k/c2)*s,b=(.4+k*MORPH_STEP).toFixed(2);
+    g+=`<rect x="${f1(ax)}" y="${f1(ay)}" width="${f1(s-2)}" height="${f1(s-2)}" rx="3" fill="#74c0fc" stroke="#1864ab" stroke-width="1"><animate attributeName="x" from="${f1(ax)}" to="${f1(bx)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="y" from="${f1(ay)}" to="${f1(by)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="fill" from="#74c0fc" to="#ffc078" begin="${b}s" dur="${D}s" fill="freeze"/></rect>`;
+    g+=`<text x="${f1(ax+h)}" y="${f1(ay+h)}" font-size="${Math.round(s*.5)}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#0b3d6b">${k+1}<animate attributeName="x" from="${f1(ax+h)}" to="${f1(bx+h)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="y" from="${f1(ay+h)}" to="${f1(by+h)}" begin="${b}s" dur="${D}s" fill="freeze"/></text>`}
+  const end=(.4+(n-1)*MORPH_STEP+D).toFixed(2);
+  g+=`<g opacity="1">${T(352,H-20,`${r1}排，每排${c1}塊`,{fs:17,col:'#1864ab'})}<animate attributeName="opacity" from="1" to="0" begin="${end}s" dur=".4s" fill="freeze"/></g>`;
+  g+=`<g opacity="0">${T(352,H-20,`${r2}排，每排${c2}塊`,{fs:17,col:'#e8590c'})}<animate attributeName="opacity" from="0" to="1" begin="${end}s" dur=".4s" fill="freeze"/></g>`;
+  if(o.found){g+=T(352,22,'排得出來的：',{fs:18,col:'#495057'});o.found.forEach(([a,b],i)=>g+=T(352,54+i*30,`${a}×${b}`,{fs:22,col:'#e8590c'}))}
   return SVG(W,H,g)}
 /* 全部排法放在一起 */
 function allArrFig(n){const A=[];for(let r=1;r<=n;r++)if(n%r===0)A.push([r,n/r]);const gap=26,W=560,H=230,sumC=A.reduce((t,[r,c])=>t+c,0),maxR=Math.max(...A.map(a=>a[0])),s=Math.max(6,Math.min(40,(W-30-gap*(A.length-1))/sumC,165/maxR));
@@ -1671,7 +1673,7 @@ function teachShare2(a,b,o={}){const C=cfs(a,b),g=C[C.length-1];
 const KEYS={prime:'一個大於1的整數，除了1和它自己以外，沒有別的因數，就叫做質數',comp:'一個大於1的整數，除了1和它自己以外，還有別的因數，就叫做合數',one:'1不是質數，也不是合數',
  pfac:'一個整數的因數是質數時，這個因數就叫做這個整數的質因數',pfd:'把一個數用質因數相乘的形式表示，叫做質因數分解',lad:'用短除法時，除數都要是質數',
  gcd:'兩個數的公因數中，最大的公因數叫做最大公因數',cop:'兩個數的最大公因數是1時，這兩個數互質',lcm:'兩個數的公倍數中，最小的公倍數叫做最小公倍數',
- copl:'兩個數互質時，最小公倍數就是兩數的乘積',mul:'甲數是乙數的倍數時，最大公因數是乙數，最小公倍數是甲數',three:'各位數字加起來是3的倍數，這個數就是3的倍數'};
+ copl:'兩個數互質時，最小公倍數就是兩數的乘積',mul:'甲數是乙數的倍數時，最大公因數是乙數，最小公倍數是甲數',three:'各個位數加起來，可以被3除盡，這個數就是3的倍數'};
 const keyH=k=>`<span class="keyp">🔑 ${KEYS[k]}</span>`;
 const keyLine=k=>({t:'記住這句重要的話：'+KEYS[k]+'。',gap:1500,on:(r,eq)=>{eq(keyH(k));try{SFX.ok()}catch(e){}}});
 const think=(q,ans,onQ,onA)=>[{t:'想一想：'+q,on:onQ},{t:'',gap:2200},{t:'答案是：'+ans,on:onA}];
@@ -1844,12 +1846,12 @@ function F_range(){const [a,b]=pick([[12,18],[16,24],[9,15],[10,24],[20,15]]),L=
 function teachArray(n,o={}){const P=[];for(let r=1;r*r<=n;r++)if(n%r===0)P.push([r,n/r]);const F=facs(n),R=P.filter(([r,c])=>r!==c).map(([r,c])=>[c,r]),ALL=[...P,...R];
   return {fig:SW(arrayFig(n,1)),items:()=>[...(o.pre||[]),{t:`有${n}塊正方形的方塊，要排成一個長方形，每一排的塊數都要一樣多。`,gap:2000,on:r=>swapTo(r,arrayFig(n,1,{found:[]}))},
    ...P.map(([r,c],i)=>({t:`排${r}排，每排${c}塊，剛好排完：${r}乘${c}等於${n}。`,gap:1900,on:(rt,eq)=>{swapTo(rt,arrayFig(n,r,{anim:1,found:P.slice(0,i+1)}));eq(`${r}×${c}＝${n}`)}})),
-   ...R.map(([r,c],i)=>{const t=.4+(n-1)*.35+1.2+.6;return {t:`還可以把${c}排、每排${r}塊的方塊，一塊一塊慢慢移動，變成${r}排，每排${c}塊：${r}乘${c}等於${n}。`,gap:Math.round(t*1000)+800,on:(rt,eq)=>{swapTo(rt,arrayMorph(n,c,r,{found:[...P,...R.slice(0,i+1)]}));setTimeout(()=>{const v=[...rt.querySelectorAll('svg')].pop();try{v&&v.setCurrentTime&&v.setCurrentTime(0)}catch(e){}},20);eq(`${r}×${c}＝${n}`)}}}),
+   ...R.map(([r,c],i)=>{const t=.4+(n-1)*MORPH_STEP+MORPH_DUR+.6;return {t:`還可以把${c}排、每排${r}塊的方塊，一塊一塊慢慢移動，變成${r}排，每排${c}塊：${r}乘${c}等於${n}。`,gap:Math.round(t*1000)+800,on:(rt,eq)=>{swapTo(rt,arrayMorph(n,c,r,{found:[...P,...R.slice(0,i+1)]}));setTimeout(()=>{const v=[...rt.querySelectorAll('svg')].pop();try{v&&v.setCurrentTime&&v.setCurrentTime(0)}catch(e){}},20);eq(`${r}×${c}＝${n}`)}}}),
    {t:`把${ALL.length}種排法放在一起看：`+[...ALL].sort((x,y)=>x[0]-y[0]).map(([r,c])=>`${r}排${c}塊`).join('、')+'。',gap:Math.max(2600,ALL.length*900),on:(rt,eq)=>{swapTo(rt,allArrFig(n));eq([...ALL].sort((x,y)=>x[0]-y[0]).map(([r,c])=>`${r}×${c}`).join('　'))}},
    {t:F.length===2?`${n}塊方塊，只能排成1排${n}塊，或${n}排1塊，都只用到1和${n}。`:`${n}塊方塊，一共有${ALL.length}種排法。`,gap:2000},
    {t:`長方形用到的數：${LJ(F)}，就是${n}的因數。`,gap:1900,on:(r,eq)=>eq(`${n}的因數：${LJ(F)}`)},...(o.post||[])]}}
 function teachVenn(a,b,o={}){const G=gcd(a,b),Lc=lcm(a,b),pg=pf(G),pa=pf(a/G),pb=pf(b/G);
-  return {fig:SW(pfVennFig(a,b,{st:0})),items:()=>[...(o.pre||[]),{t:`美國的老師會用兩個圈圈：左邊放${a}的質因數，右邊放${b}的質因數。`,gap:2100,on:r=>swapTo(r,pfVennFig(a,b,{st:0}))},
+  return {fig:SW(pfVennFig(a,b,{st:0})),items:()=>[...(o.pre||[]),{t:`我們可以用兩個圈圈：左邊放${a}的質因數，右邊放${b}的質因數。`,gap:2100,on:r=>swapTo(r,pfVennFig(a,b,{st:0}))},
    {t:`${a}＝${pf(a).join('乘')}，${b}＝${pf(b).join('乘')}。`,gap:2000,on:(r,eq)=>eq(`${a}＝${XJ(pf(a))}　${b}＝${XJ(pf(b))}`)},
    {t:pg.length?`兩個數都有的${pg.join('、')}，放在中間重疊的地方。`:'兩個數沒有共同的質因數，中間是空的。',gap:1900,on:r=>swapTo(r,pfVennFig(a,b))},
    {t:pg.length?`中間的數乘起來，就是最大公因數：${pg.join('乘')}＝${G}。`:'最大公因數是1。',gap:1900,on:(r,eq)=>{swapTo(r,pfVennFig(a,b,{hl:'g'}));eq(`最大公因數：${pg.length?XJ(pg)+'＝':''}${G}`)}},
@@ -2339,10 +2341,9 @@ const LESSON=[
   LS('因數是什麼',NOTE('6'),()=>[SAY('因數，就是可以整除一個數的整數。','因數＝可以整除一個數的整數'),SAY('整除，就是剛好除盡，餘數是0。','整除＝剛好除盡，餘數是0'),SAY('比如6，我們用1、2、3、4、5、6去除6，看看能不能剛好除盡。'),
    ...[1,2,3,4,5,6].map(d=>6%d?SAY(`6÷${d}＝${Math.floor(6/d)}…${6%d}，餘數是${6%d}，沒有除盡，${d}不是6的因數。`,`6÷${d}＝${Math.floor(6/d)}…${6%d}　✕`):SAY(`6÷${d}＝${6/d}，剛好除盡，${d}是6的因數。`,`6÷${d}＝${6/d}　✓`)),
    SAY('所以，6的因數是1、2、3、6。','6的因數：1、2、3、6'),SAY('簡單記法：因數，就是能把這個數剛好除盡的數。','因數＝能剛好除盡的數')],'什麼是因數？'),
-  LT('用方塊排長方形：6',teachArray(6),'美國的老師會這樣教：用6塊方塊排長方形，可以怎麼排？'),
+  LT('用方塊排長方形：6',teachArray(6),'用6塊方塊排長方形，可以怎麼排？',null,[SAY('6可以排成兩種以上的長方形，除了1和自己，還有別的因數，這樣的數叫做合數。','6：1×6、2×3　→　合數')]),
   LT('用方塊排長方形：7',teachArray(7),'7塊方塊，可以排成幾種長方形？',null,[SAY('只能排成1排或轉過來的一直排，因數只有1和自己，這樣的數叫做質數。','7：只能排1×7、7×1　→　質數')]),
-  LT('用方塊排長方形：8',teachArray(8),'8塊方塊，可以排成幾種長方形？',null,[SAY('可以排成兩種以上長方形的數，除了1和自己還有別的因數，叫做合數。','8：1×8、2×4　→　合數')]),
-  LT('因數彩虹：24',teachFac(24),'美國的老師也會畫「因數彩虹」：把相乘等於24的兩個數，用彩虹線連起來。',[SAY('從1開始找，每找到一個，另一頭也一起找到，像彩虹一樣兩兩配對，就不會漏掉。')])]},
+  LT('因數彩虹：24',teachFac(24),'也可以畫「因數彩虹」：把相乘等於24的兩個數，用彩虹線連起來。',[SAY('從1開始找，每找到一個，另一頭也一起找到，像彩虹一樣兩兩配對，就不會漏掉。')])]},
  {k:'c1',name:'質數和合數',steps:[
   LT('12的因數',teachFac(12),'12的因數有哪些？全部寫出來。'),
   LT('1～20的因數',teachSieve(20),'分別找出1～20各數的全部因數。哪個數只有一個因數？哪些數只有兩個因數？',
@@ -2366,7 +2367,7 @@ const LESSON=[
   LT('14和25',teachCop(14,25),'14和25的最大公因數是多少？'),
   LT('質因數：12和30',teachGCD([12,30],{m:'pf'}),'先做質因數分解，再找出12和30的最大公因數。'),
   LT('短除法：42和70',teachGCD([42,70],{why:1}),'用短除法找42和70的最大公因數。'),
-  LT('圈圈圖（美國教法）',teachVenn(12,30),'把12和30的質因數放進兩個圈圈裡，找最大公因數。'),
+  LT('圈圈圖',teachVenn(12,30),'把12和30的質因數放進兩個圈圈裡，找最大公因數。'),
   LT('20和40',teachGCD([20,40]),'20和40的最大公因數是多少？',null,[SAY('40是20的2倍，20的因數都是40的因數，所以最大公因數就是20。'),keyLine('gcd')])]},
  {k:'c5',name:'最小公倍數',steps:[
   LT('列舉法：30和45',teachCM(30,45),'30和45的最小公倍數是多少？'),
@@ -2696,7 +2697,7 @@ init();
 </style>
 <script>
 (function(){
-  var NAME='math-6-1',BASE=0.3923; /* 錄音預設播快一點（約1.3倍） */
+  var NAME='math-6-1',BASE=0.3643; /* 錄音預設播快一點（約1.4倍） */
   var GV={dir:'https://cishieh04-star.github.io/audio-math/audio/'+NAME+'/',man:null,bad:{},el:null,on:false,paused:false,cb:null,
     key:function(s){var x=0x811c9dc5;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return ('0000000'+x.toString(16)).slice(-8)},
     load:function(){if(GV.man)return;GV.man={};try{fetch(GV.dir+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.keys){j.keys.forEach(function(k){GV.man[k]=1});if(!TTS.ok)TTS.ok=true}}).catch(function(){})}catch(e){}},
