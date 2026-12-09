@@ -1429,15 +1429,20 @@ function pileFig(n,k){const q=Math.floor(n/k),r=n%k,W=560,H=230,pw=Math.min(130,
   return SVG(W,H,s)}
 /* 長方形慢慢轉過來：r1排→r2排（方塊一塊一塊移動） */
 const MORPH_STEP=.8,MORPH_DUR=1.8;
-function arrayMorph(n,r1,r2,o={}){const c1=n/r1,c2=n/r2,W=400,s=Math.max(10,Math.min(58,290/Math.max(c1,c2),280/Math.max(r1,r2))),x0=12,y0=8,D=o.dur||MORPH_DUR,h=(s-2)/2,H=Math.max(170,y0+Math.max(r1,r2)*s+10);let g='';
-  for(let k=0;k<n;k++){const ax=x0+(k%c1)*s,ay=y0+Math.floor(k/c1)*s,bx=x0+(k%c2)*s,by=y0+Math.floor(k/c2)*s,b=(.4+k*MORPH_STEP).toFixed(2);
-    g+=`<rect x="${f1(ax)}" y="${f1(ay)}" width="${f1(s-2)}" height="${f1(s-2)}" rx="3" fill="#74c0fc" stroke="#1864ab" stroke-width="1"><animate attributeName="x" from="${f1(ax)}" to="${f1(bx)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="y" from="${f1(ay)}" to="${f1(by)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="fill" from="#74c0fc" to="#ffc078" begin="${b}s" dur="${D}s" fill="freeze"/></rect>`;
-    g+=`<text x="${f1(ax+h)}" y="${f1(ay+h)}" font-size="${Math.round(s*.5)}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#0b3d6b">${k+1}<animate attributeName="x" from="${f1(ax+h)}" to="${f1(bx+h)}" begin="${b}s" dur="${D}s" fill="freeze"/><animate attributeName="y" from="${f1(ay+h)}" to="${f1(by+h)}" begin="${b}s" dur="${D}s" fill="freeze"/></text>`}
-  const end=(.4+(n-1)*MORPH_STEP+D).toFixed(2);
-  g+=`<g opacity="1">${T(352,H-20,`${r1}排，每排${c1}塊`,{fs:17,col:'#1864ab'})}<animate attributeName="opacity" from="1" to="0" begin="${end}s" dur=".4s" fill="freeze"/></g>`;
-  g+=`<g opacity="0">${T(352,H-20,`${r2}排，每排${c2}塊`,{fs:17,col:'#e8590c'})}<animate attributeName="opacity" from="0" to="1" begin="${end}s" dur=".4s" fill="freeze"/></g>`;
+/* 方塊移動：用 CSS 過場＋可暫停的計時（iPhone、LINE 裡也會動；SVG 內建動畫在 iPhone 不會播） */
+function arrayMorph(n,r1,r2,o={}){const c1=n/r1,c2=n/r2,W=400,s=Math.max(10,Math.min(58,290/Math.max(c1,c2),280/Math.max(r1,r2))),x0=12,y0=8,h=(s-2)/2,H=Math.max(170,y0+Math.max(r1,r2)*s+10);let g='';
+  for(let k=0;k<n;k++){const ax=x0+(k%c1)*s,ay=y0+Math.floor(k/c1)*s,bx=x0+(k%c2)*s,by=y0+Math.floor(k/c2)*s;
+    g+=`<g class="amv" data-dx="${f1(bx-ax)}" data-dy="${f1(by-ay)}" style="transition:transform ${MORPH_DUR}s ease-in-out"><rect x="${f1(ax)}" y="${f1(ay)}" width="${f1(s-2)}" height="${f1(s-2)}" rx="3" fill="#74c0fc" stroke="#1864ab" stroke-width="1" style="transition:fill ${MORPH_DUR}s"/><text x="${f1(ax+h)}" y="${f1(ay+h)}" font-size="${Math.round(s*.5)}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#0b3d6b">${k+1}</text></g>`}
+  g+=`<g class="aml1" style="transition:opacity .4s">${T(352,H-20,`${r1}排，每排${c1}塊`,{fs:20,col:'#1864ab'})}</g>`;
+  g+=`<g class="aml2" style="opacity:0;transition:opacity .4s">${T(352,H-20,`${r2}排，每排${c2}塊`,{fs:20,col:'#e8590c'})}</g>`;
   if(o.found){g+=T(352,22,'排得出來的：',{fs:18,col:'#495057'});o.found.forEach(([a,b],i)=>g+=T(352,54+i*30,`${a}×${b}`,{fs:22,col:'#e8590c'}))}
   return SVG(W,H,g)}
+function morphGo(rt,n){const tok=(window.__mgTok=(window.__mgTok||0)+1);
+  later(()=>{if(tok!==window.__mgTok)return;const v=[...rt.querySelectorAll('svg')].pop();if(!v)return;
+    const B=[...v.querySelectorAll('.amv')];
+    B.forEach((b,k)=>later(()=>{if(tok!==window.__mgTok||!b.isConnected)return;b.style.transform=`translate(${b.dataset.dx}px,${b.dataset.dy}px)`;const r=b.querySelector('rect');if(r){r.style.fill='#ffc078'}try{SFX.tap()}catch(e){}},Math.round((.4+k*MORPH_STEP)*1000)));
+    later(()=>{if(tok!==window.__mgTok)return;const a=v.querySelector('.aml1'),b=v.querySelector('.aml2');if(a)a.style.opacity='0';if(b)b.style.opacity='1'},Math.round((.4+(n-1)*MORPH_STEP+MORPH_DUR)*1000));
+  },60)}
 /* 全部排法放在一起 */
 function allArrFig(n){const A=[];for(let r=1;r<=n;r++)if(n%r===0)A.push([r,n/r]);const gap=26,W=560,H=230,sumC=A.reduce((t,[r,c])=>t+c,0),maxR=Math.max(...A.map(a=>a[0])),s=Math.max(6,Math.min(40,(W-30-gap*(A.length-1))/sumC,165/maxR));
   const cols=['#74c0fc','#8ce99a','#ffc078','#e599f7','#ffa8a8','#66d9e8'];let x=(W-(sumC*s+gap*(A.length-1)))/2,g='';
@@ -1846,7 +1851,7 @@ function F_range(){const [a,b]=pick([[12,18],[16,24],[9,15],[10,24],[20,15]]),L=
 function teachArray(n,o={}){const P=[];for(let r=1;r*r<=n;r++)if(n%r===0)P.push([r,n/r]);const F=facs(n),R=P.filter(([r,c])=>r!==c).map(([r,c])=>[c,r]),ALL=[...P,...R];
   return {fig:SW(arrayFig(n,1)),items:()=>[...(o.pre||[]),{t:`有${n}塊正方形的方塊，要排成一個長方形，每一排的塊數都要一樣多。`,gap:2000,on:r=>swapTo(r,arrayFig(n,1,{found:[]}))},
    ...P.map(([r,c],i)=>({t:`排${r}排，每排${c}塊，剛好排完：${r}乘${c}等於${n}。`,gap:1900,on:(rt,eq)=>{swapTo(rt,arrayFig(n,r,{anim:1,found:P.slice(0,i+1)}));eq(`${r}×${c}＝${n}`)}})),
-   ...R.map(([r,c],i)=>{const t=.4+(n-1)*MORPH_STEP+MORPH_DUR+.6;return {t:`還可以把${c}排、每排${r}塊的方塊，一塊一塊慢慢移動，變成${r}排，每排${c}塊：${r}乘${c}等於${n}。`,gap:Math.round(t*1000)+800,on:(rt,eq)=>{swapTo(rt,arrayMorph(n,c,r,{found:[...P,...R.slice(0,i+1)]}));setTimeout(()=>{const v=[...rt.querySelectorAll('svg')].pop();try{v&&v.setCurrentTime&&v.setCurrentTime(0)}catch(e){}},20);eq(`${r}×${c}＝${n}`)}}}),
+   ...R.map(([r,c],i)=>{const t=.4+(n-1)*MORPH_STEP+MORPH_DUR+.6;return {t:`還可以把${c}排、每排${r}塊的方塊，一塊一塊慢慢移動，變成${r}排，每排${c}塊：${r}乘${c}等於${n}。`,gap:Math.round(t*1000)+800,on:(rt,eq)=>{swapTo(rt,arrayMorph(n,c,r,{found:[...P,...R.slice(0,i+1)]}));morphGo(rt,n);eq(`${r}×${c}＝${n}`)}}}),
    {t:`把${ALL.length}種排法放在一起看：`+[...ALL].sort((x,y)=>x[0]-y[0]).map(([r,c])=>`${r}排${c}塊`).join('、')+'。',gap:Math.max(2600,ALL.length*900),on:(rt,eq)=>{swapTo(rt,allArrFig(n));eq([...ALL].sort((x,y)=>x[0]-y[0]).map(([r,c])=>`${r}×${c}`).join('　'))}},
    {t:F.length===2?`${n}塊方塊，只能排成1排${n}塊，或${n}排1塊，都只用到1和${n}。`:`${n}塊方塊，一共有${ALL.length}種排法。`,gap:2000},
    {t:`長方形用到的數：${LJ(F)}，就是${n}的因數。`,gap:1900,on:(r,eq)=>eq(`${n}的因數：${LJ(F)}`)},...(o.post||[])]}}

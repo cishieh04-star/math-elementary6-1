@@ -3890,7 +3890,7 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 </style>
 <script>
 (function(){
-  var NAME='math-6-8',BASE=0.507;
+  var NAME='math-6-8',BASE=0.3621; /* 錄音預設播快一點（約1.4倍） */
   var GV={dir:'https://cishieh04-star.github.io/audio-math/audio/'+NAME+'/',man:null,bad:{},el:null,on:false,paused:false,cb:null,
     key:function(s){var x=0x811c9dc5;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return ('0000000'+x.toString(16)).slice(-8)},
     load:function(){if(GV.man)return;GV.man={};try{fetch(GV.dir+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.keys){j.keys.forEach(function(k){GV.man[k]=1});if(!TTS.ok)TTS.ok=true}}).catch(function(){})}catch(e){}},
