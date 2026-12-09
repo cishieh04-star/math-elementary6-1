@@ -2401,15 +2401,17 @@ init();
   };
   window.GVmath=GV;
   if(typeof TTS==='undefined'||!TTS.one)return;
+  /* 手機聲音的破音字：質唸ㄓˊ（只改唸的，不改畫面上的字） */
+  var fix=function(s){return String(s).replace(/質/g,'直')};
   var one0=TTS.one;
   TTS.one=function(text,gen,done){
     if(gen!==TTS.gen)return;
     var t=String(text);
-    if(!GV.has(t))return one0.call(TTS,text,gen,done);
+    if(!GV.has(t))return one0.call(TTS,fix(t),gen,done);
     GV.stop(false);
     var k=GV.key(t),fin=false,started=false,tm=null,tw=null;
     var end=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);if(GV.cb===end)GV.cb=null;GV.on=false;done&&done()};
-    var fall=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);GV.bad[k]=1;if(GV.cb===end)GV.cb=null;GV.stop(false);if(gen===TTS.gen)one0.call(TTS,text,gen,done)};
+    var fall=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);GV.bad[k]=1;if(GV.cb===end)GV.cb=null;GV.stop(false);if(gen===TTS.gen)one0.call(TTS,fix(t),gen,done)};
     if(!GV.el)GV.el=new Audio();
     var a=GV.el;GV.on=true;GV.paused=false;GV.cb=end;a.muted=false;
     a.onplaying=function(){started=true};
