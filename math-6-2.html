@@ -1344,13 +1344,15 @@ function splitFig(a,b,k,st,o={}){const W=500,H=Math.min(170,60+k*22),x0=40,y0=30
   const lab=st>=1?`全部${b*k}小份，塗色${a*k}小份`:`全部${b}份，塗色${a}份`;s+=T(x0+W/2,y0+H+22,lab,{fs:17,col:'#1864ab'});
   return SVG(W+80,y0+H+36,s)}
 /* 約分（巧克力盒）：3排×6塊，每d塊圈成一份；圈圈用計時一個一個出現（iPhone 也看得到） */
-function chocoFig(A,B,d,st){const cols=6,rows=Math.ceil(B/cols),c=60,x0=14,y0=40,W=x0*2+cols*c,H=y0+rows*c+(st?44:16);let s='';
+function chocoFig(A,B,d,st,o={}){const cols=6,rows=Math.ceil(B/cols),c=60,x0=14,y0=40,W=x0*2+cols*c,H=y0+rows*c+(st?44:16);let s='';
   for(let i=0;i<B;i++){const x=x0+(i%cols)*c,y=y0+Math.floor(i/cols)*c,on=i<A;
     s+=`<rect x="${x+3}" y="${y+3}" width="${c-6}" height="${c-6}" rx="8" fill="${on?'#a9743a':'#f1f3f5'}" stroke="${on?'#6b4423':'#ced4da'}" stroke-width="2"/>`;
     s+=T(x+c/2,y+c/2,String(i+1),{fs:20,sw:0,col:on?'#fff':'#adb5bd'})}
   if(st&&d){const n=B/d;for(let g=0;g<n;g++){const i0=g*d,x=x0+(i0%cols)*c,y=y0+Math.floor(i0/cols)*c,w=d*c,on=i0<A;
     s+=`<g class="cgrp" style="opacity:0;transition:opacity .5s"><rect x="${x+1}" y="${y+1}" width="${w-2}" height="${c-2}" rx="12" fill="none" stroke="${on?'#e03131':'#868e96'}" stroke-width="4"/>${T(x+w/2,y+c-6,`第${g+1}份`,{fs:d>=3?15:12,col:on?'#c92a2a':'#495057',sw:3})}</g>`}}
-  s+=T(W/2,18,st&&d?`每${d}塊當作一份：全部${B/d}份，剩下${A/d}份`:`一盒${B}塊，剩下${A}塊`,{fs:19,col:'#1864ab'});
+  if(o.one)s+=`<rect class="cpop" x="${x0}" y="${y0}" width="${c}" height="${c}" rx="10" fill="none" stroke="#e03131" stroke-width="5"/>`;
+  if(o.box)s+=`<rect class="cpop" x="${x0-6}" y="${y0-6}" width="${cols*c+12}" height="${rows*c+12}" rx="16" fill="none" stroke="#e03131" stroke-width="5"/>`;
+  s+=T(W/2,18,o.title||(st&&d?`每${d}塊當作一份：全部${B/d}份，剩下${A/d}份`:`一盒${B}塊，剩下${A}塊`),{fs:19,col:o.one||o.box?'#c92a2a':'#1864ab'});
   return SVG(W,H,s)}
 function grpGo(rt){const tok=(window.__grpTok=(window.__grpTok||0)+1);
   later(()=>{if(tok!==window.__grpTok)return;const v=[...rt.querySelectorAll('svg')].pop();if(!v)return;
@@ -1989,6 +1991,11 @@ const LESSON=[
   /* 2026-12 改寫：巧克力盒（3排×6塊），一份一份圈起來 */
   LS('12塊巧克力是幾盒',SW(chocoFig(12,18,0)),()=>[QSAY('一盒巧克力有18塊，吃掉一些後，還剩下12塊，12塊巧克力是幾盒？'),
    SAY('一盒巧克力有18塊，排成3排，每排6塊。剩下的12塊，塗上顏色。','一盒18塊，剩下12塊',chocoFig(12,18,0)),
+   SAY('先認識兩個單位：「塊」和「盒」。'),
+   SAY('一塊，是一小塊巧克力，就是圈起來的這一小塊。','1塊＝一小塊巧克力',chocoFig(12,18,0,0,{one:1,title:'這是1塊'})),
+   SAY('一盒，是整整一盒巧克力。一盒裡面有18塊，18塊合起來，才是1盒。','1盒＝18塊',chocoFig(12,18,0,0,{box:1,title:'這一整盒是1盒（18塊）'})),
+   SAY('題目問的是「幾盒」，不是「幾塊」。所以要把12塊，換成用「盒」來說。',null,chocoFig(12,18,0)),
+   SAY('12塊比18塊少，還不到1盒，所以答案會是一個分數。','12塊＜18塊　→　不到1盒'),
    SAY('一盒18塊，剩下12塊，就是〔12/18〕盒。','〔12/18〕盒'),
    SAY('〔12/18〕的數字很大，可以變簡單一點嗎？'),
    SAY('我們把每一排6塊，當作一份，一份一份圈起來：第1份、第2份、第3份。一盒是3份。','每6塊當作一份：一盒＝3份',chocoFig(12,18,6,1)),
@@ -1999,7 +2006,7 @@ const LESSON=[
    SAY('巧克力一塊都沒有變，只是6塊6塊一起數，所以〔12/18〕和〔2/3〕一樣大。'),
    SAY('為什麼是除以6？因為6是12和18的最大公因數，可以一次分好。','12和18的最大公因數：6'),
    SAY('2和3的公因數只有1，不能再約分，〔2/3〕是最簡分數。'),
-   SAY('答：12塊巧克力是〔2/3〕盒。','答：〔2/3〕盒')],'一盒巧克力有18塊，吃掉一些後，還剩下12塊，12塊巧克力是幾盒？'),
+   SAY('答：12塊巧克力是〔2/3〕盒，也就是一盒的〔2/3〕。','答：〔2/3〕盒')],'一盒巧克力有18塊，吃掉一些後，還剩下12塊，12塊巧克力是幾盒？'),
   LS('約分的三種方法',SW(chocoFig(12,18,0)),()=>[QSAY('用約分的方法寫出和〔12/18〕一樣大，且不能再約分的分數。'),
    SAY('約分有三種方法，最後都要約到不能再約為止。',null,chocoFig(12,18,0)),
    SAY('第一種：先2塊2塊一起數。18塊是9份，12塊是6份：〔12/18〕＝〔6/9〕。','〔12/18〕＝〔12÷2/18÷2〕＝〔6/9〕',chocoFig(12,18,2,1)),
