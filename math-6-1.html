@@ -2739,6 +2739,8 @@ init();
   var GV={dir:'https://cishieh04-star.github.io/audio-math/audio/'+NAME+'/',man:null,bad:{},el:null,on:false,paused:false,cb:null,
     key:function(s){var x=0x811c9dc5;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return ('0000000'+x.toString(16)).slice(-8)},
     load:function(){if(GV.man)return;GV.man={};try{fetch(GV.dir+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.keys){j.keys.forEach(function(k){GV.man[k]=1});if(!TTS.ok)TTS.ok=true}}).catch(function(){})}catch(e){}},
+    /* 名師教室裡，清單（manifest）還沒更新到的新句子：先試著找錄音，找不到馬上改用手機聲音 */
+    tryAny:function(t){try{var c=document.getElementById('class');if(!(c&&c.classList.contains('on')))return false;var k=GV.key(String(t));return !GV.bad[k]}catch(e){return false}},
     has:function(t){var k=GV.key(String(t));return !!(GV.man&&GV.man[k]&&!GV.bad[k])},
     rate:function(){var r=1;try{r=(S.rate*(TTS.mult||1))/BASE}catch(e){}return Math.max(.5,Math.min(2,r||1))},
     unlock:function(){try{if(!GV.el){GV.el=new Audio();GV.el.preload='auto'}var a=GV.el;if(GV.on)return;a.muted=true;a.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';var p=a.play();if(p&&p.then)p.then(function(){if(!GV.on){a.pause();a.muted=false}}).catch(function(){a.muted=false});else a.muted=false}catch(e){}},
@@ -2753,7 +2755,7 @@ init();
   TTS.one=function(text,gen,done){
     if(gen!==TTS.gen)return;
     var t=String(text);
-    if(!GV.has(t))return one0.call(TTS,fix(t),gen,done);
+    if(!GV.has(t)&&!GV.tryAny(t))return one0.call(TTS,fix(t),gen,done);
     GV.stop(false);
     var k=GV.key(t),fin=false,started=false,tm=null,tw=null;
     var end=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);if(GV.cb===end)GV.cb=null;GV.on=false;done&&done()};
