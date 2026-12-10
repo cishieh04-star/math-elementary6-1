@@ -2350,8 +2350,8 @@ function packFig(a,b,d,st,o={}){const cols=6,c=40,gap=30,x1=6,x2=x1+cols*c+gap,y
   return SVG(W,H,s)}
 function grpGo(rt){const tok=(window.__grpTok=(window.__grpTok||0)+1);
   later(()=>{if(tok!==window.__grpTok)return;const v=[...rt.querySelectorAll('svg')].pop();if(!v)return;
-    [...v.querySelectorAll('.cgrp')].forEach((g,k)=>later(()=>{if(tok!==window.__grpTok||!g.isConnected)return;g.style.opacity='1';if(k%3===0){try{SFX.tap()}catch(e){}}},250+k*260))},60)}
-const SAY=(t,e,f)=>({t,gap:Math.max(1500,t.length*110),on:(r,eq)=>{if(f){swapTo(r,f);if(f.indexOf('cgrp')>=0)grpGo(r)}if(e)eq(e)}});
+    const G=[...v.querySelectorAll('.cgrp')],n=G.length||1;G.forEach((g,k)=>later(()=>{if(tok!==window.__grpTok||!g.isConnected)return;g.style.opacity='1';if(k<6||k%3===0){try{SFX.tap()}catch(e){}}},250+k*Math.min(260,2400/n)))},60)}
+const SAY=(t,e,f)=>({t,gap:Math.max(f&&f.indexOf('cgrp')>=0?3200:1500,t.length*110),on:(r,eq)=>{if(f){swapTo(r,f);if(f.indexOf('cgrp')>=0)grpGo(r)}if(e)eq(e)}});
 const KEYBOX=ks=>LS('重要的話',SW(`<div class="sumb3">${ks.map((k,i)=>`<div class="pop1" style="animation-delay:${i*.3}s"><span>🔑</span>${esc(KEYS[k])}</div>`).join('')}</div>`),()=>['記住這些重要的話。',...ks.map(k=>({t:KEYS[k]+'。',gap:1200}))]);
 const LESSON=[
  {k:'c0',name:'什麼是因數？',steps:[
