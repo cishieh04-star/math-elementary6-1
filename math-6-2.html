@@ -1360,8 +1360,8 @@ function grpGo(rt){const tok=(window.__grpTok=(window.__grpTok||0)+1);
     [...v.querySelectorAll('.cgrp')].forEach((g,k)=>later(()=>{if(tok!==window.__grpTok||!g.isConnected)return;g.style.opacity='1';try{SFX.tap()}catch(e){}},300+k*700))},60)}
 /* 約分：一條有B小格，每d格圈成一份 */
 function groupFig(A,B,d,st,o={}){const W=520,x0=30,y0=34,h=56,cw=W/B;let s='';
-  for(let i=0;i<B;i++){s+=`<rect x="${f1(x0+i*cw)}" y="${y0}" width="${f1(cw)}" height="${h}" fill="${i<A?'#d3f9d8':'#fff'}" stroke="#868e96" stroke-width="${B>30?.6:1.2}"/>`;
-    if(B<=40)s+=T(x0+(i+.5)*cw,y0+h/2,i+1,{fs:Math.min(15,cw*.55),sw:0,col:i<A?'#2b8a3e':'#868e96'})}
+  for(let i=0;i<B;i++){s+=`<rect x="${f1(x0+i*cw)}" y="${y0}" width="${f1(cw)}" height="${h}" fill="${i<A?'#51cf66':'#fff'}" stroke="#868e96" stroke-width="${B>30?.6:1.2}"/>`;
+    if(B<=40)s+=T(x0+(i+.5)*cw,y0+h/2,i+1,{fs:Math.min(15,cw*.55),sw:0,col:i<A?'#0b3d1f':'#868e96'})}
   if(st>=1)for(let g=0;g<=B/d;g++)s+=`<line class="cpop" x1="${f1(x0+g*d*cw)}" y1="${y0-8}" x2="${f1(x0+g*d*cw)}" y2="${y0+h+8}" stroke="#e03131" stroke-width="3.5" style="animation-delay:${(g*.15).toFixed(2)}s"/>`;
   s+=`<rect x="${x0}" y="${y0}" width="${W}" height="${h}" fill="none" stroke="#1d2b3a" stroke-width="2.5"/>`;
   if(st>=1&&B/d<=20)for(let g=0;g<B/d;g++)s+=T(x0+(g+.5)*d*cw,y0+h+24,`第${g+1}份`,{fs:Math.min(17,d*cw*.3),sw:0,col:g<A/d?'#c92a2a':'#868e96'});
@@ -1383,8 +1383,8 @@ function ansTpl(F,pre){const [a,b]=fRed(F),P=pre?[pre]:['答：'];if(b===1)retur
 function divBarFig(A,B,o={}){const L=lcm(A[1],B[1]),p=A[0]*L/A[1],q=B[0]*L/B[1],units=Math.max(1,Math.ceil(p/L),o.units||0),W=500,x0=40,bh=44,uw=W/units,cw=uw/L,cells=units*L<=60,st=o.st==null?2:o.st;let s='';
   const k=Math.floor(p/q),r=p-k*q,cols=['#ffa94d','#74c0fc'];
   for(let u=0;u<units;u++){s+=`<rect x="${f1(x0+u*uw)}" y="40" width="${f1(uw)}" height="${bh}" fill="#fff" stroke="#1d2b3a" stroke-width="2.5"/>`;s+=T(x0+u*uw+uw/2,30,'1',{fs:15,col:'#868e96'})}
-  for(let i=0;i<p;i++){const g=Math.floor(i/q),inG=g<k,fill=st>=1?(inG?cols[g%2]:'#ffc9c9'):'#ffd8a8';if(cells)s+=`<rect x="${f1(x0+i*cw)}" y="40" width="${f1(cw)}" height="${bh}" fill="${fill}" stroke="#495057" stroke-width="1"/>`}
-  if(!cells){for(let g=0;g<k+(r?1:0);g++){const len=g<k?q:r,fill=st>=1?(g<k?cols[g%2]:'#ffc9c9'):'#ffd8a8';s+=`<rect x="${f1(x0+g*q*cw)}" y="40" width="${f1(len*cw)}" height="${bh}" fill="${fill}" stroke="#495057" stroke-width="1.2"/>`}}
+  for(let i=0;i<p;i++){const g=Math.floor(i/q),inG=g<k,fill=st>=1?(inG?cols[g%2]:'#ffc9c9'):'#ff922b';if(cells)s+=`<rect x="${f1(x0+i*cw)}" y="40" width="${f1(cw)}" height="${bh}" fill="${fill}" stroke="#495057" stroke-width="1"/>`}
+  if(!cells){for(let g=0;g<k+(r?1:0);g++){const len=g<k?q:r,fill=st>=1?(g<k?cols[g%2]:'#ffc9c9'):'#ff922b';s+=`<rect x="${f1(x0+g*q*cw)}" y="40" width="${f1(len*cw)}" height="${bh}" fill="${fill}" stroke="#495057" stroke-width="1.2"/>`}}
   if(cells)for(let i=p;i<units*L;i++)s+=`<rect x="${f1(x0+i*cw)}" y="40" width="${f1(cw)}" height="${bh}" fill="#fff" stroke="#ced4da" stroke-width="1"/>`;
   for(let u=0;u<units;u++)s+=`<rect x="${f1(x0+u*uw)}" y="40" width="${f1(uw)}" height="${bh}" fill="none" stroke="#1d2b3a" stroke-width="2.5"/>`;
   s+=T(x0+p*cw/2,104,o.labA||ftx(A),{fs:15,col:'#e8590c'});
@@ -2021,12 +2021,13 @@ const LESSON=[
    SAY('2和3的公因數只有1，不能再約分，〔2/3〕是最簡分數。','答：〔2/3〕'),keyLine('simp')],'用約分的方法寫出和〔12/18〕一樣大，且不能再約分的分數。'),
   LT('帶分數的約分',teachMixRed(2,30,45),'怎麼將2〔30/45〕約分成最簡分數？',[READQ])]},
  {k:'c2',name:'同分母分數的除法',steps:[
-  LS('先想整數',SW(divBarFig([6,1],[2,1],{st:0,labA:'6公尺'})),()=>[SAY('6公尺長的繩子，每2公尺剪一段。',null,divBarFig([6,1],[2,1],{st:0,labA:'6公尺'})),SAY('每2公尺圈成一段，數一數：1、2、3，可以剪3段。','6÷2＝3',divBarFig([6,1],[2,1],{st:1,labA:'6公尺'})),SAY('除法就是問：6裡面，可以分出幾個2？'),SAY('分數的除法，也是這樣想。'),keyLine('how')],'6公尺長的繩子，每2公尺剪一段，可以剪幾段？'),
+  LS('先想整數',SW(divBarFig([6,1],[2,1],{st:0,labA:'6公尺'})),()=>[SAY('6公尺長的繩子，每2公尺剪一段。',null,divBarFig([6,1],[2,1],{st:0,labA:'6公尺'})),SAY('每2公尺圈成一段，數一數：1、2、3，可以剪3段。','6÷2＝3',divBarFig([6,1],[2,1],{st:1,labA:'6公尺'})),SAY('除法就是問：6裡面，可以分出幾個2？'),SAY('在6÷2這個算式裡，6是被除數，就是被分的6公尺繩子；2是除數，就是每一段的2公尺。','6÷2：6是被除數，2是除數'),SAY('所以「被除數裡面，可以分出幾個除數」，在這題就是問：6公尺裡面，可以分出幾個2公尺？答案是3個。','6公尺裡面，有3個2公尺'),SAY('分數的除法，也是這樣想。'),keyLine('how')],'6公尺長的繩子，每2公尺剪一段，可以剪幾段？'),
   /* 2026-12 改寫：先唸題目，再一步一步用「小格」說明 */
   LS('串珠手環',SW(divBarFig([7,8],[1,8],{st:0,labA:'7/8 公尺'})),()=>[QSAY('有一條長〔7/8〕公尺的彈性線，每〔1/8〕公尺做成一個串珠手環，一共可以做成幾個手環？'),
    SAY('先看單位：「公尺」是線的長度，「個」是做好的手環。題目給的是公尺，問的是幾個。','公尺：線有多長　個：手環有幾個'),
    SAY('題目問的是：〔7/8〕公尺的線，每〔1/8〕公尺剪一段，可以剪幾段？'),
    SAY('就像「6公尺，每2公尺剪一段」一樣，用除法：〔7/8〕÷〔1/8〕。','〔7/8〕÷〔1/8〕'),
+   SAY('在這題，〔7/8〕是被除數，〔1/8〕是除數。就是問：〔7/8〕公尺裡面，可以分出幾個〔1/8〕公尺？','〔7/8〕是被除數，〔1/8〕是除數'),
    SAY('先把1公尺平分成8小格，每一小格是〔1/8〕公尺。','1公尺＝8小格，1小格＝〔1/8〕公尺',divBarFig([7,8],[1,8],{st:0,labA:'7/8 公尺'})),
    SAY('〔7/8〕公尺，就是7小格。〔1/8〕公尺，就是1小格。','〔7/8〕公尺＝7小格　〔1/8〕公尺＝1小格'),
    SAY('7小格，每1小格做一個手環，一格一格數：1、2、3、4、5、6、7，可以做7個。','7小格，每1小格一個 → 7個',divBarFig([7,8],[1,8],{st:1,labA:'7/8 公尺'})),
@@ -2421,7 +2422,7 @@ init();
   window.GVmath=GV;
   if(typeof TTS==='undefined'||!TTS.one)return;
   /* 手機聲音的破音字：質唸ㄓˊ（只改唸的，不改畫面上的字） */
-  var fix=function(s){return String(s).replace(/質/g,'直')};
+  var fix=function(s){return String(s).replace(/質/g,'直').replace(/(好|一格一格|包起來|一起)數/g,'$1暑')};
   var one0=TTS.one;
   TTS.one=function(text,gen,done){
     if(gen!==TTS.gen)return;
