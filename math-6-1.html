@@ -2728,7 +2728,7 @@ init();
     if(!GV.el)GV.el=new Audio();
     var a=GV.el;GV.on=true;GV.paused=false;GV.cb=end;a.muted=false;
     a.onplaying=function(){started=true};
-    a.onloadedmetadata=function(){var d=a.duration;if(d&&isFinite(d)){clearTimeout(tm);tm=setTimeout(function(){if(!GV.paused)end()},(d/GV.rate())*1000+4000)}};
+    a.onloadedmetadata=function(){var d=a.duration;if(d&&isFinite(d)){clearTimeout(tm);tm=setTimeout(function(){if(!GV.paused)end()},(d/.5)*1000+4000)}};
     a.onended=end;a.onerror=fall;
     a.src=GV.dir+k+'.mp3';
     var r=GV.rate();try{a.defaultPlaybackRate=r}catch(e){}a.playbackRate=r;
@@ -2749,6 +2749,13 @@ init();
     }
   }catch(e){}
   GV.load();
+  /* 換速度時：錄音直接改播放速度，不從頭再唸、畫面也不重來 */
+  var live=function(){if(GV.on&&GV.el){try{var r=GV.rate();GV.el.defaultPlaybackRate=r;GV.el.playbackRate=r}catch(x){}}};
+  document.addEventListener('click',function(){setTimeout(live,60)},true);
+  setTimeout(function(){try{
+    if(typeof spSet==='function'&&typeof SP!=='undefined'){var sp0=spSet;
+      window.spSet=function(k){if(GV.on&&!GV.paused&&SP.cur&&!SP.paused){SP.paused=true;try{sp0(k)}finally{SP.paused=false;try{spSync()}catch(x){}}live();return}return sp0.apply(this,arguments)}}
+  }catch(x){}},0);
   var un=function(){GV.unlock();document.removeEventListener('pointerdown',un,true);document.removeEventListener('touchend',un,true);document.removeEventListener('click',un,true)};
   document.addEventListener('pointerdown',un,true);document.addEventListener('touchend',un,true);document.addEventListener('click',un,true);
 
