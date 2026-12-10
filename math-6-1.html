@@ -1614,7 +1614,8 @@ const TQ=(q,fig,items)=>{q.teach=()=>({fig:typeof fig==='function'?fig():fig,ite
 const REND={mc:rMC,tf:rMC,num:rNum,match:rMatch};
 const NOTE=t=>SW(`<div class="bigq">${esc(t)}</div>`);
 const pairsTxt=n=>facs(n).filter(x=>x*x<=n).map(x=>`${x}×${n/x}`).join('＝');
-const READQ={t:'先把題目讀一遍，圈出數字。',gap:900,on:r=>hiNums(r)};
+const READQ={get t(){try{const c=document.getElementById('class');if(c&&c.classList.contains('on')&&window.__LPROB)return '題目：'+window.__LPROB}catch(e){}return '先把題目讀一遍，圈出數字。'},gap:1300,on:r=>hiNums(r)};
+const QSAY=t=>({t:'題目：'+t,gap:1300,on:r=>{try{hiNums(r)}catch(e){}}});
 const ANS=(t,e)=>({t,on:(r,eq)=>eq(e||t)});
 function listOpts(L,u,w){const J=x=>JN(x,u,w),c=J(L),o=new Set(),mx=Math.max(...L);const non=[];for(let x=2;x<mx;x++)if(!L.includes(x))non.push(x);
   if(L.length>2)o.add(J(L.filter((_,k)=>k!==rnd(1,L.length-2))));if(non.length)o.add(J([...L,pick(non)].sort((a,b)=>a-b)));if(L.length>1)o.add(J(L.slice(0,-1)));if(non.length)o.add(J([...L.slice(0,-1),pick(non)].sort((a,b)=>a-b)));o.add(J(L.slice(1)));
@@ -2311,7 +2312,7 @@ function runLesson(i){
   st.f(S2);
 }
 /* 一步：題目（可省略）＋圖＋一句一句說 */
-const LS=(name,fig,items,prob)=>({name,f:S=>{if(prob)S.prob(prob);S.stage(typeof fig==='function'?fig():fig);S.sp(typeof items==='function'?items():items,()=>S.ready())}});
+const LS=(name,fig,items,prob)=>({name,f:S=>{window.__LPROB=prob||'';if(prob)S.prob(prob);S.stage(typeof fig==='function'?fig():fig);S.sp(typeof items==='function'?items():items,()=>S.ready())}});
 /* 從題目產生器借圖和解說 */
 const LSQ=(name,gen)=>({name,f:S=>{let q=null;for(let t=0;t<8&&!q;t++)q=gen();const T0=q.teach();S.prob(q.stem);S.stage(T0.fig);S.sp(T0.items(),()=>S.ready())}});
 
@@ -2339,7 +2340,18 @@ function scrubSet(i){const opt=LES.opt;const r=lq('#lsScrub');const n=LES.steps.
 /* ================= 名師教室：課程 ================= */
 const LT=(name,t,prob,pre,post)=>LS(name,t.fig,()=>[...(pre||[]),...t.items(),...(post||[])],prob);
 const SEQ=(fig,list)=>({fig:typeof fig==='string'?NOTE(fig):fig,items:()=>list.flatMap(t=>t.items())});
-const SAY=(t,e,f)=>({t,gap:Math.max(1500,t.length*110),on:(r,eq)=>{if(f)swapTo(r,f);if(e)eq(e)}});
+/* 包小包：12塊巧克力、18塊餅乾，每d塊包成一小包，一包一包出現 */
+function packFig(a,b,d,st,o={}){const cols=6,c=40,gap=30,x1=6,x2=x1+cols*c+gap,y0=30,W=x2+cols*c+10,H=y0+Math.ceil(Math.max(a,b)/cols)*c+6;let s='';
+  const box=(x0,n,fill,stroke,lab)=>{s+=T(x0+cols*c/2,y0-14,lab,{fs:18,col:stroke});
+    for(let i=0;i<n;i++){const x=x0+(i%cols)*c,y=y0+Math.floor(i/cols)*c;s+=`<rect x="${x+2}" y="${y+2}" width="${c-4}" height="${c-4}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;s+=T(x+c/2,y+c/2,String(i+1),{fs:14,sw:0,col:'#fff'})}
+    if(st&&d)for(let g=0;g<n/d;g++){const i0=g*d,x=x0+(i0%cols)*c,y=y0+Math.floor(i0/cols)*c,w=d*c;
+      s+=`<g class="cgrp" style="opacity:0;transition:opacity .45s"><rect x="${x}" y="${y}" width="${w}" height="${c}" rx="10" fill="none" stroke="#e03131" stroke-width="5" stroke-dasharray="8 4"/></g>`}};
+  box(x1,a,'#8d5a2b','#5c3a1a',`巧克力${a}塊`);box(x2,b,'#f59f00','#a65f00',`餅乾${b}塊`);
+  return SVG(W,H,s)}
+function grpGo(rt){const tok=(window.__grpTok=(window.__grpTok||0)+1);
+  later(()=>{if(tok!==window.__grpTok)return;const v=[...rt.querySelectorAll('svg')].pop();if(!v)return;
+    [...v.querySelectorAll('.cgrp')].forEach((g,k)=>later(()=>{if(tok!==window.__grpTok||!g.isConnected)return;g.style.opacity='1';if(k%3===0){try{SFX.tap()}catch(e){}}},250+k*260))},60)}
+const SAY=(t,e,f)=>({t,gap:Math.max(1500,t.length*110),on:(r,eq)=>{if(f){swapTo(r,f);if(f.indexOf('cgrp')>=0)grpGo(r)}if(e)eq(e)}});
 const KEYBOX=ks=>LS('重要的話',SW(`<div class="sumb3">${ks.map((k,i)=>`<div class="pop1" style="animation-delay:${i*.3}s"><span>🔑</span>${esc(KEYS[k])}</div>`).join('')}</div>`),()=>['記住這些重要的話。',...ks.map(k=>({t:KEYS[k]+'。',gap:1200}))]);
 const LESSON=[
  {k:'c0',name:'什麼是因數？',steps:[
@@ -2368,6 +2380,17 @@ const LESSON=[
   LT('短除法：14',teachLad(14),'用短除法做14的質因數分解。',[SAY('短除法：左邊寫除數，中間寫被除數，下面寫商。','除數｜被除數　→　商')]),
   LT('短除法：90',teachLad(90),'用短除法做90的質因數分解。',null,[keyLine('lad')])]},
  {k:'c4',name:'最大公因數',steps:[
+  LS('最大公因數在生活中',SW(packFig(12,18,0)),()=>[QSAY('12塊巧克力和18塊餅乾，分別包成一樣多的小包，都要剛好包完。每包最多幾塊？'),
+   SAY('我們要把巧克力和餅乾包成小包，有兩個要求。',null,packFig(12,18,0)),
+   SAY('第一，每一小包的塊數要一樣多，而且12塊巧克力和18塊餅乾，都要剛好包完，一塊都不多出來。','每包一樣多，剛好包完'),
+   SAY('1塊一包，可以剛好包完。','1塊一包 ✔',packFig(12,18,1,1)),
+   SAY('2塊一包，也可以。','2塊一包 ✔',packFig(12,18,2,1)),
+   SAY('3塊一包，也可以。','3塊一包 ✔',packFig(12,18,3,1)),
+   SAY('6塊一包，也可以。','6塊一包 ✔',packFig(12,18,6,1)),
+   SAY('1、2、3、6，這些數就是12和18的公因數。','12和18的公因數：1、2、3、6'),
+   SAY('第二，每一小包要越多越好，這樣包數最少，最省事。這幾種包法裡最大的是6塊一包，6就是12和18的最大公因數。','12和18的最大公因數：6',packFig(12,18,6,1,{big:1,title:'6塊一包：每包最多，包數最少'})),
+   SAY('想把東西分得一樣多、剛好分完，而且每一份越大越好，就是在找最大公因數。','一樣多、剛好分完、每份最大　→　最大公因數'),
+   SAY('答：每一小包最多可以裝6塊。','答：6塊')],'12塊巧克力和18塊餅乾，分別包成一樣多的小包，都要剛好包完。每包最多幾塊？'),
   LT('列舉法：50和20',teachGCD([50,20],{m:'list'}),'用列舉法找出50和20的最大公因數。'),
   LT('14和25',teachCop(14,25),'14和25的最大公因數是多少？'),
   LT('質因數：12和30',teachGCD([12,30],{m:'pf'}),'先做質因數分解，再找出12和30的最大公因數。'),
@@ -2383,7 +2406,7 @@ const LESSON=[
   LT('8和15',teachLCM([8,15]),'8和15的最小公倍數是多少？',null,[keyLine('copl'),keyLine('lcm')])]},
  {k:'c6',name:'生活中的應用',steps:[
   LT('剪正方形',teachSquare(24,16,{cnt:1}),'一張長24公分、寬16公分的方格紙，剪成一樣大的正方形，邊長是整數公分，正方形的邊長最長是幾公分？'),
-  LT('露營分組',teachGCD([48,60],{pre:[READQ,SAY('男生和女生混合分組，每組男生一樣多、女生也一樣多，組數要能整除48和60，是公因數；最多組，就是最大公因數。')],post:[SAY('分成12組，每組男生48÷12＝4人，女生60÷12＝5人。','48÷12＝4　60÷12＝5')]}),'48個男生和60個女生參加露營，混合分組，每組的男生一樣多、女生也一樣多，最多可以分成幾組？'),
+  LT('露營分組',teachGCD([48,60],{pre:[READQ,SAY('分組有兩個要求。第一，每一組的男生一樣多、女生也一樣多，48個男生和60個女生都要剛好分完，所以組數要是48和60的公因數。','組數是48和60的公因數'),SAY('第二，組數要越多越好。公因數裡最大的那一個，就是最大公因數。','最多組　→　最大公因數')],post:[SAY('分成12組，每組男生48÷12＝4人，女生60÷12＝5人。','48÷12＝4　60÷12＝5')]}),'48個男生和60個女生參加露營，混合分組，每組的男生一樣多、女生也一樣多，最多可以分成幾組？'),
   LT('包水餃',teachLCM([20,15],{pre:[READQ,SAY('每20顆或每15顆裝一袋都剛好裝完，水餃數是20和15的公倍數；最少，就是最小公倍數。')]}),'妙妙包了一些水餃，每20顆裝一袋，或每15顆裝一袋，都剛好裝完，妙妙最少包了幾顆水餃？'),
   LT('聖誕樹燈泡',teachDays(8,28,{u:'分鐘',post:[SAY('8和28的最小公倍數是56，上午9時再過56分鐘，是上午9時56分。','9時＋56分＝9時56分')]}),'小棵聖誕樹的燈泡每8分鐘閃爍一次，大棵每28分鐘閃爍一次，上午9時同時閃爍，下一次是幾時幾分？'),
   LT('拼正方形',teachTile(20,12,{post:[SAY('60÷20＝3，60÷12＝5，3×5＝15，用了15個長方形。','3×5＝15')]}),'用長20公分、寬12公分的長方形，排成一個正方形，邊長最短是幾公分？'),
@@ -2689,6 +2712,16 @@ function init(){
 }
 init();
 </script>
+<style id="lesWide">
+/* 2026-12：電腦寬螢幕時，算式移到右邊，讓左邊的圖有空間放大 */
+@media (min-aspect-ratio:13/10){
+ .les>.les-stage{grid-row:2/5!important}
+ .les>.les-eq{grid-column:2!important;grid-row:3!important;align-self:center;max-height:calc(var(--u)*10)!important}
+}
+@media (max-aspect-ratio:13/10){.les-eq.eqlog{max-height:calc(var(--u)*4.6)!important}}
+/* 算式記錄：最上面被捲掉一半的那行淡出，不會只露出半個數字 */
+.les-eq.eqlog{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em);mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em)}
+</style>
 <!-- ===== 2026-12 名師教室：Google 錄好的語音（audio-math）＋首頁名師教室大按鈕 ===== -->
 <style id="gvMathCss">
 #home .mstBig{display:flex;justify-content:center;margin:calc(var(--u,10px)*.35) auto calc(var(--u,10px)*.15);width:100%;flex:0 0 auto}
