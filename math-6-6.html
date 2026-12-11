@@ -4741,6 +4741,46 @@ const ptRow=(r,i)=>{const e=r.querySelector('.ptab .pr'+i);if(e){e.style.visibil
 const HIST=[['🏺','3500年前','古巴比倫人：圓周長大約是直徑的3倍'],['📜','中國《周髀算經》','「周三徑一」：周長是直徑的3倍'],['👴','阿基米德','圓周率大約是3.14'],['🧓','祖沖之','圓周率大約是3.1415926']];
 const histFig=()=>`<div class="hist">${HIST.map((h,i)=>`<div class="hc hc${i}"><span>${h[0]}</span><b>${h[1]}</b><i>${h[2]}</i></div>`).join('')}</div>`;
 const histOn=(r,i)=>{const e=r.querySelector('.hc'+i);if(e){e.classList.add('on');try{SFX.tap()}catch(x){}}};
+const lsWait=(S,say,opts,hint,ok,fq,fa)=>{const ans=String(ok).replace(/^對！/,'');
+  lsRun(S,[{t:'考考你！'+say,gap:2300,on:(r,eq)=>{try{S.prob('考考你：'+say)}catch(x){}if(fq){S.stage(fq.f);if(fq.go)fq.go()}}},
+    {t:hint,on:(r,eq)=>eq(hint)},
+    {t:ans,on:(r,eq)=>{if(fa){S.stage(fa.f);if(fa.go)fa.go()}eq('答：'+ans)}}],()=>S.ready())};
+
+/* ===== 2026-12：只記一句話「圓周長＝直徑×3.14」，數字填進去，計算一步一步出現 ===== */
+const PS_CSS=`<style>.psn{opacity:0;animation:psIn .7s ease-out forwards}@keyframes psIn{from{opacity:0}to{opacity:1}}.psb{animation:psBl 1s ease-in-out infinite}@keyframes psBl{50%{opacity:.25}}</style>`;
+const nfd=x=>String(Math.round(x*100)/100);
+const RB=(fig)=>`<div style="display:flex;flex-direction:column;width:100%;height:100%;gap:2%"><div style="flex:0 0 auto;text-align:center;font-weight:900;font-size:calc(var(--u)*2.3);background:#fff3bf;border:3px solid #fab005;border-radius:14px;padding:.2em .6em;color:#5c3c00;align-self:center">🔑 圓周長 ＝ 直徑 × 3.14</div><div class="rbf" style="flex:1 1 0;min-height:0;position:relative"><style>.rbf>svg{position:absolute;inset:0;width:100%;height:100%}</style>${fig}</div></div>`;
+/* 句子卡：上面是字，下面是填進去的數字；vals 中 '□' 會閃 */
+function fillFig(vals,o={}){const X=[95,200,295,390,480],W=580;let s=PS_CSS;
+  ['圓周長','＝','直徑','×','3.14'].forEach((w,i)=>s+=`<text x="${X[i]}" y="40" font-size="${i===4?28:24}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#868e96">${w}</text>`);
+  vals.forEach((v,i)=>{if(v==null)return;const box=v==='□';const d=o.anim&&o.anim.includes(i)?`class="psn" style="animation-delay:${(.4+o.anim.indexOf(i)*.6).toFixed(1)}s"`:'';
+    if(box)s+=`<rect class="psb" x="${X[i]-26}" y="82" width="52" height="52" rx="8" fill="#fff3bf" stroke="#e8590c" stroke-width="3"/>`;
+    else s+=`<text ${d} x="${X[i]}" y="108" font-size="40" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${o.col&&o.col[i]||'#1d2b3a'}">${v}</text>`});
+  s+=`<line x1="40" y1="66" x2="540" y2="66" stroke="#dee2e6" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if(o.note)s+=`<text class="psn" style="animation-delay:1.2s" x="${W/2}" y="160" font-size="20" font-weight="900" text-anchor="middle" fill="#1864ab">${o.note}</text>`;
+  return `<svg viewBox="0 0 ${W} ${o.note?180:150}" style="width:100%;height:100%">${s}</svg>`}
+/* 直式：314×d，一行一行出現，最後點小數點 */
+function mulV(d,k){const D=String(d),rows=[];[...D].reverse().forEach((c,i)=>{if(+c)rows.push([+c*10**i,314*(+c)*10**i])});
+  const tot=314*d,n=rows.length,N=Math.max(String(tot).length,3)+1,cw=46,x0=60,X=i=>x0+i*cw+cw/2,rh=44,an=i=>`class="psn" style="animation-delay:${(.3+i*.45).toFixed(2)}s"`;
+  const row=(str,y,col,anim,dot)=>{let t='',j=0;String(str).padStart(N,' ').split('').forEach((c,i)=>{if(c===' ')return;t+=`<text ${anim?an(j):''} x="${X(i)}" y="${y}" font-size="32" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${col}">${c}</text>`;j++});
+    if(dot!=null)t+=`<circle class="psn" style="animation-delay:.6s" cx="${x0+(N-dot)*cw}" cy="${y+14}" r="5" fill="#e03131"/>`;return t};
+  let y=36,s=PS_CSS;s+=row('314',y,'#1d2b3a')+`<text x="${x0+N*cw+14}" y="${y}" font-size="18" font-weight="900" dominant-baseline="central" fill="#adb5bd">← 3.14 當作 314</text>`;y+=rh;
+  s+=`<text x="${x0-18}" y="${y}" font-size="30" font-weight="900" text-anchor="middle" dominant-baseline="central">×</text>`+row(d,y,'#1d2b3a');
+  s+=`<line x1="${x0-36}" y1="${y+rh/2}" x2="${x0+N*cw}" y2="${y+rh/2}" stroke="#343a40" stroke-width="3"/>`;y+=rh+6;
+  rows.forEach(([m,v],i)=>{if(i>=k)return;const nw=i===k-1;s+=row(v,y,nw?'#c2255c':'#1864ab',nw)+`<text ${nw?an(4):''} x="${x0+N*cw+14}" y="${y}" font-size="20" font-weight="900" dominant-baseline="central" fill="#868e96">← 314×${m}</text>`;y+=rh});
+  const sumK=n>1?n+1:n;if(n>1&&k>=n+1){s+=`<line ${k===n+1?an(0):''} x1="${x0-36}" y1="${y-rh/2+4}" x2="${x0+N*cw}" y2="${y-rh/2+4}" stroke="#343a40" stroke-width="3"/>`;y+=8;s+=row(tot,y,k>sumK?'#2b8a3e':'#c2255c',k===n+1)+`<text ${k===n+1?an(4):''} x="${x0+N*cw+14}" y="${y}" font-size="20" font-weight="900" dominant-baseline="central" fill="#868e96">← 合起來</text>`;y+=rh}
+  if(k>sumK){const ans=nfd(tot/100);s+=`<circle class="psn" style="animation-delay:.5s" cx="${x0+(N-2)*cw}" cy="${(n>1?y-rh:y-rh)+14}" r="6" fill="#e03131"/>`+`<text class="psn" style="animation-delay:1.1s" x="${x0+N*cw+14}" y="${y-rh+30}" font-size="18" font-weight="900" fill="#e03131">點2位：${ans}</text>`}
+  return `<svg viewBox="0 0 ${x0+N*cw+170} ${36+rh*2+6+n*rh+(n>1?rh+8:0)+20}" style="width:100%;height:100%">${s}</svg>`}
+const mulN=d=>String(d).split('').filter(c=>+c).length;
+/* 乘3.14的旁白（一步一步） */
+function mulItems(d){const rows=[];[...String(d)].reverse().forEach((c,i)=>{if(+c)rows.push([+c*10**i,314*(+c)*10**i])});const n=rows.length,it=[];
+  it.push({t:`用直式算。先不看小數點，把3.14當作314，算314乘以${d}。`,gap:2400,on:(r,eq)=>{S_.stage(RB(mulV(d,0)));eq(`314×${d}`)}});
+  rows.forEach(([m,v],i)=>it.push({t:`314乘以${m}，等於${v}。`,gap:2600,on:(r,eq)=>{S_.stage(RB(mulV(d,i+1)));eq(`314×${m}＝${v}`)}}));
+  if(n>1)it.push({t:`${rows.map(x=>x[1]).join('加')}，等於${314*d}。`,gap:2600,on:(r,eq)=>{S_.stage(RB(mulV(d,n+1)));eq(`${rows.map(x=>x[1]).join('＋')}＝${314*d}`)}});
+  it.push({t:`3.14的小數點後面有2位，所以答案也要點2位：${nfd(3.14*d)}。`,gap:2800,on:(r,eq)=>{S_.stage(RB(mulV(d,n+2)));eq(`${d}×3.14＝<b>${nfd(3.14*d)}</b>`)}});
+  return it}
+function eqCard(lines,k){let s=PS_CSS;const H=50+lines.length*56;lines.forEach((l,i)=>{if(i>=k)return;const nw=i===k-1;s+=`<text ${nw?'class="psn" style="animation-delay:.3s"':''} x="300" y="${44+i*56}" font-size="32" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${i===lines.length-1&&k===lines.length?'#2b8a3e':'#1d2b3a'}">${l}</text>`});
+  return `<svg viewBox="0 0 600 ${H}" style="width:100%;height:100%">${s}</svg>`}
 Object.assign(LSTEP,{
 /* 1 圓的各部位 */
 o1:{q:true,f:S=>{
@@ -4798,33 +4838,37 @@ o5:{f:S=>{
 }},
 /* 5 算圓周長 */
 o6:{f:S=>{
-  S.stage(WK(circFig({d:12,show:'d'}),[['圓周長＝直徑×3.14',''],['＝12×3.14',''],['＝37.68','（公分）'],['估一估：12×3＝36','比36多一點，對了！']]));const st=stg();
-  lsRun(S,[{t:'直徑12公分的圓，圓周長是多少？',gap:2600,on:()=>cfTrace(st(),2200)},
-    {t:'圓周長，是直徑的3.14倍，所以用直徑乘以3.14。',gap:900,on:()=>wkShow(st(),0)},
-    {t:'直徑是12，12乘以3.14。',gap:900,on:()=>{cfGlow(st(),'.pd');wkShow(st(),1)}},
-    {t:'等於37.68，大約是37.68公分。',gap:900,on:()=>wkShow(st(),2)},
-    {t:'檢查一下：12的3倍是36，37.68比36多一點，對了！',on:()=>wkShow(st(),3)},
+  window.S_=S;S.stage(rollFig(4));
+  lsRun(S,[{t:'還記得嗎？把圓立起來，在地上滾一圈，滾過的紅線，就是圓周長。',gap:4200,on:r=>{S.stage(rollFig(4));rollPlay(lstg(),3400)}},
+    {t:'把藍色的直徑，排在紅線下面：1個、2個、3個，還多一點點。所以圓周長是直徑的3.14倍。',gap:3600,on:(r,eq)=>{const st=lstg();rollDiam(st,0);[1,2,3].forEach(k=>later(()=>rollDiam(st,k),k*800));eq('圓周長 ≈ 直徑的3.14倍')}},
+    {t:'所以，算圓周長只要記一句話：圓周長等於直徑乘以3.14。',gap:2000,on:(r,eq)=>{S.stage(RB(fillFig([])));eq('圓周長＝直徑×3.14')}},
+    {t:'題目：直徑12公分的圓，圓周長是多少？',gap:1600,on:(r,eq)=>{S.stage(RB(circFig({d:12,show:'d'})));eq('直徑12公分')}},
+    {t:'把題目的數字填進去：直徑是12，所以圓周長等於12乘以3.14。',gap:2600,on:(r,eq)=>{S.stage(RB(fillFig(['？','＝','12','×','3.14'],{anim:[2],col:{2:'#1864ab'}})));eq('圓周長＝12×3.14')}},
+    ...mulItems(12),
+    {t:'檢查一下：12的3倍是36，37.68比36多一點，合理！',gap:2000,on:(r,eq)=>{S.stage(RB(eqCard(['12×3＝36','37.68 比 36 多一點 ✔'],2)));eq('估一估：12×3＝36')}},
+    {t:'答：圓周長大約37.68公分。',on:(r,eq)=>{S.stage(RB(fillFig(['37.68','＝','12','×','3.14'],{anim:[0],col:{0:'#2b8a3e'}})));eq('答：約37.68公分')}},
     K0('c_c')],()=>S.ready());
 }},
 o7:{q:true,f:S=>{
-  S.stage(WK(circFig({r:8,show:'r',dHid:16}),[['直徑＝8×2＝16','半徑×2'],['圓周長＝16×3.14',''],['＝50.24','（公分）']]));const st=stg();
-  lsRun(S,[{t:'這一次，題目給的是半徑，8公分。',gap:900,on:()=>cfGlow(st(),'.pr')},
-    {t:'先把半徑變成直徑：8乘以2，等於16。',gap:900,on:()=>{cfShow(st(),'.pd');cfGlow(st(),'.pd');wkShow(st(),0)}},
-    {t:'再乘以3.14：16乘以3.14。',gap:900,on:()=>wkShow(st(),1)},
-    {t:'等於50.24公分。',gap:900,on:()=>wkShow(st(),2)},
-    {t:'也可以一次寫：半徑乘以2，再乘以3.14。',on:(r,eq)=>eq('圓周長＝半徑×2×3.14')}],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'半徑10公分的圓，圓周長大約是多少公分？',opts:['62.8公分','31.4公分','125.6公分'],hint:'先乘以2變成直徑，再乘以3.14。',good(){S.sp([{t:'對！10乘以2等於20，20乘以3.14等於62.8。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+  window.S_=S;S.stage(RB(circFig({r:8,show:'r',dHid:16})));
+  lsRun(S,[{t:'如果題目給的是半徑8公分呢？',gap:1400,on:()=>{S.stage(RB(circFig({r:8,show:'r',dHid:16})));cfGlow(lstg(),'.pr')}},
+    {t:'先把半徑變成直徑：8乘以2，等於16。',gap:1800,on:(r,eq)=>{const st=lstg();cfShow(st,'.pd');cfGlow(st,'.pd');eq('直徑＝8×2＝16')}},
+    {t:'再填進那句話：圓周長等於16乘以3.14。',gap:2400,on:(r,eq)=>{S.stage(RB(fillFig(['？','＝','16','×','3.14'],{anim:[2],col:{2:'#1864ab'}})));eq('圓周長＝16×3.14')}},
+    ...mulItems(16),
+    {t:'答：大約50.24公分。',on:(r,eq)=>{S.stage(RB(fillFig(['50.24','＝','16','×','3.14'],{anim:[0],col:{0:'#2b8a3e'}})));eq('答：約50.24公分')}}],
+    ()=>lsWait(S,'半徑10公分的圓，圓周長大約是多少公分？',['62.8公分','31.4公分','125.6公分'],'先乘以2變成直徑，再乘以3.14。','對！10乘以2等於20，20乘以3.14等於62.8。',{f:RB(fillFig(['？','＝','□','×','3.14']))},{f:RB(fillFig(['62.8','＝','20','×','3.14'],{col:{0:'#2b8a3e'}}))}));
 }},
 /* 6 倒過來算 */
 o8:{f:S=>{
-  S.stage(WK(circFig({d:'？',show:'both',u:'公分',cTxt:'圓周長 314公分'}),[['圓周長＝直徑×3.14',''],['314＝？×3.14','哪一個數乘以3.14，等於314？'],['直徑＝314÷3.14＝100','倒過來，用除法'],['半徑＝100÷2＝50','半徑是直徑的一半']]));const st=stg();
-  lsRun(S,[{t:'如果知道圓周長是314公分，要怎麼找直徑？',gap:2600,on:()=>cfTrace(st(),2200)},
-    {t:'我們知道：圓周長，等於直徑乘以3.14。',gap:900,on:()=>wkShow(st(),0)},
-    {t:'所以：哪一個數，乘以3.14，會等於314？',gap:900,on:()=>wkShow(st(),1)},
-    {t:'倒過來用除法：314除以3.14，等於100。直徑是100公分。',gap:900,on:()=>{cfGlow(st(),'.pd');wkShow(st(),2)}},
-    {t:'半徑是直徑的一半：100除以2，等於50公分。',gap:900,on:()=>{cfGlow(st(),'.pr');wkShow(st(),3)}},
+  window.S_=S;const C=['圓周長 314公分'];S.stage(RB(circFig({d:'？',show:'both',u:'公分',cTxt:'圓周長 314公分'})));
+  lsRun(S,[{t:'題目：圓周長是314公分，直徑和半徑是多少？',gap:2600,on:()=>{S.stage(RB(circFig({d:'？',show:'both',u:'公分',cTxt:'圓周長 314公分'})));cfTrace(lstg(),2200)}},
+    {t:'還是那一句話：圓周長等於直徑乘以3.14。',gap:1800,on:(r,eq)=>{S.stage(RB(fillFig([])));eq('圓周長＝直徑×3.14')}},
+    {t:'把知道的數字填進去：314等於□乘以3.14。□就是我們要找的直徑。',gap:2800,on:(r,eq)=>{S.stage(RB(fillFig(['314','＝','□','×','3.14'],{anim:[0],col:{0:'#1864ab'}})));eq('314＝□×3.14')}},
+    {t:'什麼數乘以3.14，會等於314？用乘法想除法：□等於314除以3.14。',gap:2600,on:(r,eq)=>{S.stage(RB(eqCard(['□ ＝ 314 ÷ 3.14'],1)));eq('□＝314÷3.14')}},
+    {t:'除數3.14的小數點後面有2位，就乘以100分之100，變成31400除以314。',gap:2800,on:(r,eq)=>{S.stage(RB(eqCard(['□ ＝ 314 ÷ 3.14','都乘以100','＝ 31400 ÷ 314'],3)));eq('314÷3.14＝31400÷314')}},
+    {t:'因為314乘以100等於31400，所以答案是100。直徑是100公分。',gap:2600,on:(r,eq)=>{S.stage(RB(eqCard(['□ ＝ 314 ÷ 3.14','＝ 31400 ÷ 314','＝ 100'],3)));eq('直徑＝100公分')}},
+    {t:'半徑是直徑的一半：100除以2，等於50公分。',gap:2200,on:(r,eq)=>{S.stage(RB(eqCard(['直徑 100','半徑 ＝ 100 ÷ 2 ＝ 50'],2)));eq('半徑＝100÷2＝50')}},
+    {t:'檢查一下：100的3倍是300，314比300多一點，合理！',gap:2000,on:(r,eq)=>{S.stage(RB(eqCard(['100×3＝300','314 比 300 多一點 ✔'],2)));eq('估一估：100×3＝300')}},
     K0('c_rev')],()=>S.ready());
 }},
 /* 7 扇形 */
@@ -4847,17 +4891,15 @@ o10:{f:S=>{
 }},
 /* 8 扇形周長 */
 o11:{q:true,f:S=>{
-  S.stage(WK(secFig({deg:90,r:10,fill:'#ffd8a8'}),[['弧長：10×2×3.14×[1/4]＝15.7','彎彎的線'],['2條半徑：10×2＝20','直直的線'],['周長：15.7＋20＝35.7','（公分）']]));const st=stg();
-  lsRun(S,[{t:'扇形的周長，就是沿著扇形的外圍，走一圈。',gap:3000,on:()=>cfTrace(st(),2600)},
-    {t:'走過彎彎的弧，',gap:600,on:()=>cfGlow(st(),'.pa')},
-    {t:'還有2條直直的半徑。',gap:900,on:()=>cfGlow(st(),'.ps')},
-    {t:'弧長：半徑10，乘以2，乘以3.14，再乘以四分之一，等於15.7。',gap:900,on:()=>{cfGlow(st(),'.pa');wkShow(st(),0)}},
-    {t:'2條半徑：10乘以2，等於20。',gap:900,on:()=>{cfGlow(st(),'.ps');wkShow(st(),1)}},
-    {t:'合起來：15.7加20，等於35.7公分。',gap:900,on:()=>wkShow(st(),2)},
-    K0('c_per')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'扇形的周長，要算哪些線？',opts:['弧長＋2條半徑','只有弧長','弧長＋1條半徑'],hint:'沿著扇形外圍走一圈，會走過哪些線？',good(){S.sp([{t:'對！彎彎的弧，加上2條直直的半徑。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+  window.S_=S;const F=()=>secFig({deg:90,r:10,fill:'#ffd8a8'});S.stage(RB(F()));
+  lsRun(S,[{t:'題目：半徑10公分、四分之一圓的扇形，周長是多少？',gap:1600,on:(r,eq)=>{S.stage(RB(F()));eq('半徑10公分，[1/4]圓')}},
+    {t:'扇形的周長，就是彎彎的弧，加上2條直直的半徑。',gap:2600,on:()=>{const st=lstg();cfGlow(st,'.pa');later(()=>cfGlow(st,'.ps'),1000)}},
+    {t:'先算整個圓的圓周長，還是那句話：半徑10，直徑是20，圓周長等於20乘以3.14。',gap:2800,on:(r,eq)=>{S.stage(RB(fillFig(['？','＝','20','×','3.14'],{anim:[2],col:{2:'#1864ab'}})));eq('圓周長＝20×3.14')}},
+    ...mulItems(20),
+    {t:'這個扇形是圓的四分之一，弧長就是62.8的四分之一：62.8除以4，等於15.7。',gap:2600,on:(r,eq)=>{S.stage(RB(F()));cfGlow(lstg(),'.pa');eq('弧長：62.8÷4＝15.7')}},
+    {t:'2條半徑：10加10，等於20。',gap:1800,on:(r,eq)=>{cfGlow(lstg(),'.ps');eq('2條半徑：10＋10＝20')}},
+    {t:'合起來：15.7加20，等於35.7公分。',gap:1800,on:(r,eq)=>eq('周長：15.7＋20＝<b>35.7</b>公分')},
+    K0('c_per')],()=>lsWait(S,'扇形的周長，要算哪些線？',['弧長＋2條半徑','只有弧長','弧長＋1條半徑'],'沿著扇形外圍走一圈，會走過哪些線？','對！彎彎的弧，加上2條直直的半徑。',{f:F()},{f:F()}));
 }},
 /* 9 組合圖形 */
 o12:{f:S=>{
