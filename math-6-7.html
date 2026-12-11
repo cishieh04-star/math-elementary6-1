@@ -3127,6 +3127,10 @@ function apFig(){
 }
 
 /* ---- 鋪色圖形：大的減小的、加起來、移一移 ---- */
+
+/* 太極：凸出來的小半圓，慢慢轉到凹進去的地方 */
+function yinGo(r){const sv=r&&r.querySelector('svg');if(!sv)return;const m=sv.querySelector('.ymv'),h=sv.querySelector('.yhole');if(!m)return;
+  m.style.opacity=1;later(()=>{if(h)h.style.opacity=1;m.style.transform='rotate(180deg)';try{SFX.swap()}catch(e){}},700);later(()=>{m.style.stroke='none'},4500)}
 function compArea(type,a,b,c,u){
   u=u||'公分';const L=v=>v+u;let s='',steps=[],T=0,how='',ws=[],name='';
   const sh=d=>`<path class="sh" d="${d}" fill="${SH}" fill-rule="evenodd" stroke="${CC.ink}" stroke-width="2.5"/>`;
@@ -3188,6 +3192,7 @@ function compArea(type,a,b,c,u){
     s+=`<path d="${circD(cx,cy,R)}" fill="#fff" stroke="${CC.ink}" stroke-width="2.5"/>`;
     s+=sh(`M${cx} ${cy-R} ${arcD(cx,cy,R,90,-90,false)} ${arcD(cx,cy+h,h,270,90,false)} ${arcD(cx,cy-h,h,-90,90,false)} Z`);
     s+=olP('b1',`M${cx} ${cy+R} ${arcD(cx,cy+h,h,270,90,false)} Z`,CC.line)+olP('b2',`M${cx} ${cy} ${arcD(cx,cy-h,h,-90,90,false)} Z`,CC.rad);
+    {const bd=`M${cx} ${cy+R} ${arcD(cx,cy+h,h,270,90,false)} Z`;s+=`<path class="yhole" d="${bd}" fill="#fff" style="opacity:0;transition:opacity 1s"/><path class="ymv" d="${bd}" fill="${SH}" stroke="#e03131" stroke-width="2.5" style="opacity:0;transform-origin:${cx}px ${cy}px;transition:transform 3.6s ease-in-out,opacity .6s"/>`;}
     s+=`<line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="${CC.ink}" stroke-width="1.5" stroke-dasharray="5 4"/>`+cfLab(cx-R+10,cy-R+12,'直徑 '+L(a),{fs:15,a:'start'});
     how='上面凹進去的，和下面凸出來的，一樣大。把凸出來的移過去補起來，就變成半個圓。';
     steps=[{t:'下面凸出來的小半圓，',sel:'.b1'},{t:'剛好可以補到上面凹進去的地方。',sel:'.b2'},{t:`拼好以後，是半個大圓。半徑：${a}÷2＝${nf(r)}。`,eq:`半徑：${a}÷2＝${nf(r)}`},{t:`${nf(r)}×${nf(r)}×3.14×[1/2]＝${nf(T)}。`,eq:`${nf(r)}×${nf(r)}×3.14×[1/2]＝${nf(T)}`}];
@@ -5058,7 +5063,8 @@ m12:{f:S=>{
   lsRun(S,[{t:'這個彎彎的圖形，看起來很難，其實可以移一移。',gap:1400,on:()=>cfFill(st())},
     {t:'下面凸出來的小半圓，',gap:900,on:()=>cfGlow(st(),'.b1')},
     {t:'和上面凹進去的小半圓，一樣大。',gap:900,on:()=>cfGlow(st(),'.b2')},
-    {t:'把凸出來的移上去，剛好補滿凹進去的地方，就變成半個大圓。',gap:900,on:()=>wkShow(st(),0)},
+    {t:'看紅色框起來的這一塊：把凸出來的小半圓，慢慢轉上去，',gap:4600,on:()=>yinGo(st())},
+    {t:'剛好補滿凹進去的地方，就變成半個大圓。',gap:1200,on:()=>wkShow(st(),0)},
     {t:'大圓的直徑20，半徑是20÷2＝10。',gap:900,on:()=>wkShow(st(),1)},
     {t:'半個大圓：10×10×3.14×[1/2]＝157平方公分。',gap:900,on:()=>wkShow(st(),2)},
     K0('a_cut')],()=>S.ready());
