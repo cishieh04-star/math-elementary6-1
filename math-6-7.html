@@ -869,6 +869,7 @@ svg.cf rect.gF.on{fill:#ffd43b;fill-opacity:.8}
 svg.cf rect.gP.on{fill:#f783ac;fill-opacity:.55}
 svg.cut .cw{transition:transform 1.6s cubic-bezier(.5,0,.3,1)}
 svg.cut .rl{transition:opacity .5s}
+@keyframes cnIn{to{opacity:1}}
 #crEq{background:#fff;border-radius:.6em;padding:.3em .6em;font-weight:800;font-size:calc(var(--u)*1);display:flex;flex-direction:column;gap:.15em;line-height:1.35}
 #crEq .ea{color:#1864ab}#crEq .es{color:#2b8a3e}
 .les-stage>svg.cut{position:absolute;left:3%;top:3%;width:94%;height:94%}
@@ -3098,16 +3099,20 @@ function cutFig(n,o){
     const C=`translate(${cx}px,${cy}px) rotate(${f1(ph-90)}deg)`;
     const j=up?ups.indexOf(k):dns.indexOf(k);
     const Rw=up?`translate(${f1(x0+s+j*s)}px,${f1(yT+R)}px) rotate(180deg)`:`translate(${f1(x0+s/2+j*s)}px,${f1(yT)}px) rotate(0deg)`;
-    h+=`<g class="cw" data-c="${C}" data-r="${Rw}" style="transform:${o.row?Rw:C}"><path d="${wp}" fill="${up?'#ffc078':'#a5d8ff'}" stroke="#fff" stroke-width="${n>16?1:1.5}"/><path class="${up?'ca':'cb'}" d="${ap}" fill="none" stroke="${up?'#e8590c':'#1864ab'}" stroke-width="${n>16?3.5:4.5}" stroke-linecap="round"/></g>`}
+    const ly=R*(n<=8?.62:.74),fs=n<=8?17:12,tc=`translate(0px,${f1(ly)}px) rotate(${f1(90-ph)}deg)`,tr=`translate(0px,${f1(ly)}px) rotate(${up?180:0}deg)`;
+    const lab=n<=16?`<g class="cn" data-c="${tc}" data-r="${tr}" style="opacity:0;animation:cnIn .5s .8s forwards" transform="${(o.row?tr:tc).replace(/px|deg/g,'').replace(',',' ')}"><text x="0" y="0" font-size="${fs}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#1d2b3a">${k+1}</text></g>`:'';
+    h+=`<g class="cw" data-i="${k}" data-c="${C}" data-r="${Rw}" style="transform:${o.row?Rw:C}"><path d="${wp}" fill="${up?'#ffc078':'#a5d8ff'}" stroke="#fff" stroke-width="${n>16?1:1.5}"/><path class="${up?'ca':'cb'}" d="${ap}" fill="none" stroke="${up?'#e8590c':'#1864ab'}" stroke-width="${n>16?3.5:4.5}" stroke-linecap="round"/>${lab}</g>`}
   h+=`<g class="rl" style="opacity:${o.row?1:0}"><line x1="${f1(x0)}" y1="${f1(yT+R+9)}" x2="${f1(x0+LB)}" y2="${f1(yT+R+9)}" stroke="#1864ab" stroke-width="4"/><line x1="${f1(x0)}" y1="${f1(yT+R+3)}" x2="${f1(x0)}" y2="${f1(yT+R+15)}" stroke="#1864ab" stroke-width="3"/><line x1="${f1(x0+LB)}" y1="${f1(yT+R+3)}" x2="${f1(x0+LB)}" y2="${f1(yT+R+15)}" stroke="#1864ab" stroke-width="3"/>${cfLab(x0+LB/2,yT+R+34,o.lenLab||'長方形的長＝圓周長的一半',{col:'#1864ab',fs:15})}<line x1="${f1(x0-6)}" y1="${f1(yT)}" x2="${f1(x0-6)}" y2="${f1(yT+R)}" stroke="${CC.rad}" stroke-width="4"/>${cfLab(x0-12,yT+R/2+6,o.wLab||'寬＝半徑',{col:CC.rad,fs:15,a:'end'})}</g>`;
   if(o.top)h+=cfLab(cx,20,o.top,{fs:16,col:CC.red});
   return `<svg class="ag cf cut" viewBox="-50 0 440 228">${h}</svg>`;
 }
 function cutGo(r,row){
   const sv=r&&(r.matches&&r.matches('svg.cut')?r:r.querySelector('svg.cut'));if(!sv)return;
-  sv.querySelectorAll('.cw').forEach(g=>g.style.transform=row?g.dataset.r:g.dataset.c);
+  const gs=[...sv.querySelectorAll('.cw')],n=gs.length,st=Math.min(.45,3.6/n);
+  gs.forEach((g,i)=>{g.style.transitionDuration='2s';g.style.transitionDelay=(i*st).toFixed(2)+'s';g.style.transform=row?g.dataset.r:g.dataset.c;
+    const t=g.querySelector('.cn');if(t){t.style.transition='transform 2s cubic-bezier(.5,0,.3,1)';t.style.transitionDelay=(i*st).toFixed(2)+'s';t.style.transform=row?t.dataset.r:t.dataset.c}});
   const l=sv.querySelector('.rl'),gh=sv.querySelector('.ghost');if(l)l.style.opacity=0;if(gh)gh.style.opacity=row?0:1;
-  if(row)later(()=>{if(l)l.style.opacity=1},1700);try{SFX.swap()}catch(e){}
+  if(row)later(()=>{if(l)l.style.opacity=1},(n*st+2.1)*1000);try{SFX.swap()}catch(e){}
 }
 
 /* ---- 面積和周長：裡面塗滿 vs 外圍走一圈 ---- */
@@ -3343,7 +3348,7 @@ const LV7_1={id:1,ic:'🧮',name:'面積是什麼',sub:'數一數方格，估一
 const CUTL=n=>[{t:`把圓平分成${n}塊，像切披薩。`,gap:900},
   {t:'圓的邊，像一條繩子繞了圓一圈，繩子的長度就是圓周長。',on:r=>{cfGlow(r,'.ca');later(()=>cfGlow(r,'.cb'),900)}},
   {t:'切披薩的時候，每一塊都分到一小段繩子，就是彎彎的弧。',gap:900},
-  {t:'一上一下排好，一半的弧跑到上面，一半的弧跑到下面。',gap:2600,on:r=>cutGo(r,true)},
+  {t:'一上一下排好，一半的弧跑到上面，一半的弧跑到下面。',gap:5600,on:r=>cutGo(r,true)},
   {t:'所以長方形下面的邊，就是半條繩子，也就是圓周長的一半。',on:(r,eq)=>{cfGlow(r,'.cb');eq('長方形的長＝圓周長的一半')}},
   {t:'圓切得越多塊，下面的弧越平，越像一條直線。',gap:900},
   {t:'圓周長是半徑×2×3.14，一半就是半徑×3.14。',on:(r,eq)=>eq('長方形的長＝半徑×2×3.14÷2＝半徑×3.14')},
@@ -3358,7 +3363,7 @@ function A2_long(){
 function A2_more(){
   const q=M('把圓切成越多塊，拼出來的圖形越像什麼？','長方形',['三角形','圓形','梯形'],{why:'圓切得越多塊，長方形上下的弧越平，拼出來的圖形就越接近長方形。',hint:'看看切成32塊的樣子。'});
   q.figInit=r=>later(()=>cutGo(r,true),600);
-  return TQ(q,cutFig(32),[{t:'把圓切成32塊，一上一下排好。',gap:2600,on:r=>cutGo(r,true)},'圓切得越多塊，每一塊披薩彎彎的弧就越平，','拼出來的圖形，就越接近長方形。']);
+  return TQ(q,cutFig(32),[{t:'把圓切成32塊，一上一下排好。',gap:5600,on:r=>cutGo(r,true)},'圓切得越多塊，每一塊披薩彎彎的弧就越平，','拼出來的圖形，就越接近長方形。']);
 }
 function A2_form(){
   const q=M('圓面積要怎麼算？','半徑×半徑×圓周率',['半徑×2×圓周率','直徑×圓周率','半徑×圓周率'],{why:'圓面積＝長方形的長×寬＝（半徑×圓周率）×半徑＝半徑×半徑×圓周率。半徑×2×圓周率是圓周長。',hint:'長方形的長是半徑×圓周率，寬是半徑。'});
@@ -4966,10 +4971,10 @@ m3:{f:S=>{
 /* 4 切披薩，拼成長方形 */
 m4:{f:S=>{
   S.stage(cutFig(8));
-  lsRun(S,[{t:'把圓像披薩一樣，平分成8塊。',gap:900},
-    {t:'把8塊披薩一上一下排好，變成一個歪歪的長方形。',gap:2800,on:r=>cutGo(r,true)},
-    {t:'切成16塊，再排一次。',gap:2800,on:()=>{S.stage(cutFig(16));later(()=>cutGo(lstg(),true),500)}},
-    {t:'切成32塊，再排一次。',gap:2800,on:()=>{S.stage(cutFig(32));later(()=>cutGo(lstg(),true),500)}},
+  lsRun(S,[{t:'把圓像披薩一樣，平分成8塊，每一塊標上數字1到8。',gap:1600},
+    {t:'把8塊披薩一塊一塊移過去，一上一下排好，變成一個歪歪的長方形。',gap:5600,on:r=>cutGo(r,true)},
+    {t:'切成16塊，再一塊一塊排一次。',gap:6000,on:()=>{S.stage(cutFig(16));later(()=>cutGo(lstg(),true),700)}},
+    {t:'切成32塊，再排一次。',gap:6000,on:()=>{S.stage(cutFig(32));later(()=>cutGo(lstg(),true),700)}},
     {t:'切得越多塊，排出來越像長方形。',gap:900},
     {t:'圓沒有變大，也沒有變小，只是換位置排好，所以：長方形的面積，就是圓的面積。',on:(r,eq)=>eq('圓的面積＝長方形的面積')}],()=>S.ready());
 }},
