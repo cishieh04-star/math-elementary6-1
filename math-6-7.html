@@ -952,7 +952,7 @@ function zh(n){
 // 把一段文字裡的數字換成中文讀法，給語音用
 function zh2(n){n=+n;if(n<=10000)return zh(n);if(n<100000000){const w=Math.floor(n/10000),r=n%10000;return zh(w)+'萬'+(r?(r<1000?'零':'')+zh(r):'')}return String(n).split('').map(c=>DG[+c]).join('')}
 function spoken(s){
-  return fracSay(String(s)).replace(/(\d+)\.(\d+)/g,(m,a,b)=>zh2(a)+'點'+b.split('').map(c=>DG[+c]).join('')).replace(/切得/g,'切德').replace(/量一量/g,'良一良').replace(/量(?=[長面出])/g,'良').replace(/°/g,'度').replace(/≈/g,'大約').replace(/數(?![字學量線])/g,(m,o,str)=>/[分整倍公因塊個單的總次質奇偶位約]/.test(str[o-1]||'')?m:'鼠').replace(/(^|[^\d第])2(?=(?:個|塊|小塊|杯|片|條|段|種|次|倍|顆|根|公|人|大|小))/g,'$1兩').replace(/\n/g,'，').replace(/cm²|cm2/g,'平方公分').replace(/cm/g,'公分').replace(/×/g,'乘以').replace(/≈/g,'大約').replace(/÷/g,'除以').replace(/[（(][\s　]*[）)]/g,'空格').replace(/＿+/g,'空格').replace(/□/g,'空格').replace(/(\d+)/g,(m)=>{
+  return fracSay(String(s)).replace(/(\d+)\.(\d+)/g,(m,a,b)=>zh2(a)+'點'+b.split('').map(c=>DG[+c]).join('')).replace(/切得/g,'切德').replace(/量一量/g,'良一良').replace(/量(?=[長面出])/g,'良').replace(/°/g,'度').replace(/≈/g,'大約').replace(/數(?![字學量線])/g,(m,o,str)=>/[分整倍公因塊個單的總次質奇偶位約小示]/.test(str[o-1]||'')?m:'鼠').replace(/(^|[^\d第])2(?=(?:個|塊|小塊|杯|片|條|段|種|次|倍|顆|根|公|人|大|小))/g,'$1兩').replace(/\n/g,'，').replace(/cm²|cm2/g,'平方公分').replace(/cm/g,'公分').replace(/×/g,'乘以').replace(/≈/g,'大約').replace(/÷/g,'除以').replace(/[（(][\s　]*[）)]/g,'空格').replace(/＿+/g,'空格').replace(/□/g,'空格').replace(/(\d+)/g,(m)=>{
     if(m.length>1&&m[0]==='0') return m.split('').map(c=>DG[+c]).join('');
     const n=+m; return zh2(n);
   }).replace(/[＋+]/g,'加').replace(/[－−]/g,'減').replace(/＝/g,'等於').replace(/＞/g,'大於').replace(/＜/g,'小於').replace(/[（）()]/g,'，').replace(/\s+/g,' ');
