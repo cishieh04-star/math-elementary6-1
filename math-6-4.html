@@ -1378,7 +1378,7 @@ function longDiv(A,B,p){A=String(A);B=String(B);const k=dp(B),Bi=toInt(B,k),A2=m
   const Rorig=fromInt(R.rem,n-R.op);
   return Object.assign(R,{n,Bi,A2,B2:String(Bi),k,Q,Qs:R.e?(Qi/10**R.e).toFixed(R.e):String(Qi),Rorig,Rshift:fromInt(R.rem,R.e),exact:R.rem===0})}
 /* 直式的圖：k＝顯示到第幾步（null全部）；o.rem 顯示餘數；o.round 商後面寫…… */
-function ldFig(A,B,o={}){const L=longDiv(A,B,o.p),n=L.n,cw=27,rh=28,bw=String(L.Bi).length*14+16,x0=26+bw,W=Math.max(330,x0+n*cw+70);
+function ldFig(A,B,o={}){const L=longDiv(A,B,o.p),n=L.n,cw=27,rh=28,bw=String(L.Bi).length*14+16,x0=26+bw,W=Math.max(170,x0+n*cw+(o.rem?96:o.round?44:34));
   const k=o.k==null?99:o.k;let s='';
   const s0=Math.min(L.D.findIndex(d=>d>0)<0?L.np-1:L.D.findIndex(d=>d>0),L.np-1);/* 被除數從哪一位開始寫 */
   const q0=Math.min(L.qd.findIndex(q=>q>0)<0?L.np-1:L.qd.findIndex(q=>q>0),L.np-1);
@@ -1411,7 +1411,7 @@ function shiftFig(A,B,k,o={}){const A2=mulPow(A,k),B2=mulPow(B,k),m=10**k,W=560;
   s+=T(130,84,`被除數 ${A}`,{fs:14,col:'#495057',sw:0})+T(430,84,`除數變成整數 ${B2}`,{fs:14,col:'#495057',sw:0});
   s+=T(W/2,114,o.lab||`小數點都往右移${k}位，商不變`,{fs:17,col:'#1864ab'});return SVG(W,132,s)}
 /* 數線上跳：A裡面有幾個B */
-function hopFig(A,B,o={}){const a=Number(A),b=Number(B),n=Math.floor(a/b+1e-9),W=560,x0=30,x1=W-30,top=Math.max(a,b),sc=(x1-x0)/top,y=96,k=o.k==null?n:o.k;
+function hopFig(A,B,o={}){const a=Number(A),b=Number(B),n=Math.floor(a/b+1e-9),W=o.W||560,x0=30,x1=W-30,top=Math.max(a,b),sc=(x1-x0)/top,y=96,k=o.k==null?n:o.k;
   let s=`<line x1="${x0}" y1="${y}" x2="${f1(x0+a*sc)}" y2="${y}" stroke="#495057" stroke-width="3"/>`;
   const tk=a<=1?0.1:a<=3?0.5:a<=12?1:a<=30?5:Math.ceil(a/10);
   for(let t=0;t<=a+1e-9;t=Math.round((t+tk)*1000)/1000)s+=`<line x1="${f1(x0+t*sc)}" y1="${y-6}" x2="${f1(x0+t*sc)}" y2="${y+6}" stroke="#495057" stroke-width="2"/>`+T(x0+t*sc,y+22,fmtN(t),{fs:13,sw:0});
@@ -1420,6 +1420,7 @@ function hopFig(A,B,o={}){const a=Number(A),b=Number(B),n=Math.floor(a/b+1e-9),W
   for(let i=0;i<Math.min(k,n,60);i++){const xa=x0+i*b*sc,xb=x0+(i+1)*b*sc;s+=`<path class="cpop" style="animation-delay:${(i*Math.min(.25,4/n)).toFixed(2)}s" d="M${f1(xa)} ${y}Q${f1((xa+xb)/2)} ${f1(y-hh)} ${f1(xb)} ${y}" fill="none" stroke="${i%2?'#1c7ed6':'#e8590c'}" stroke-width="2.5"/>`;
     if(n<=16)s+=T((xa+xb)/2,y-hh/2-10,i+1,{fs:12,col:'#c2255c',sw:0})}
   const left=a-n*b;if(left>1e-9&&k>=n)s+=`<rect x="${f1(x0+n*b*sc)}" y="${y-5}" width="${f1(left*sc)}" height="10" fill="#ff8787"/>`+T(x0+(n*b+left/2)*sc,y-18,'剩下',{fs:12,col:'#e03131',sw:0});
+  if(o.grp)for(let g=0;g<Math.floor(a+1e-9);g++){const xa=x0+g*sc,xb=x0+(g+1)*sc,per=Math.round(1/b);s+=`<path class="cpop" style="animation-delay:${(1+g*.8).toFixed(1)}s" d="M${f1(xa+3)} ${y-hh-4}V${y-hh-12}H${f1(xb-3)}V${y-hh-4}" fill="none" stroke="#e8590c" stroke-width="2.4"/>`+T((xa+xb)/2,y-hh-24,`第${g+1}公升：${per}杯`,{fs:14,col:'#e8590c',cls:'cpop',st:`animation-delay:${(1+g*.8).toFixed(1)}s`})}
   s+=T(W/2,18,o.lab||`每跳一次是${B}，${A}裡面可以跳${n}次`,{fs:16,col:'#1864ab'});return SVG(W,y+36,s)}
 /* 用0.1（或0.01）當作1個單位的格子 */
 function tenthFig(A,B,o={}){const u=o.u||(dp(A)>1||dp(B)>1?0.01:0.1),na=Math.round(Number(A)/u),nb=Math.round(Number(B)/u),W=560;let s='';
@@ -1677,7 +1678,7 @@ function teachShare2(a,b,o={}){const C=cfs(a,b),g=C[C.length-1];
    ...(o.post||[])]}}
 
 /* ================= 小數除法：講解 ================= */
-const KEYS={what:'除法是在問：被除數裡面，有幾個除數',unit:'把0.1當作1個單位：3是30個0.1，0.5是5個0.1，所以3÷0.5＝30÷5',
+const KEYS={what:'除法是在問：被除數裡面，有幾個除數',unit:'除數是小數，先乘10分之10或100分之100，把除數變成整數再算',
  move:'被除數和除數同時乘10、乘100，商不變；小數點一起往右移一樣多位',dot:'先把除數變成整數，商的小數點要對齊被除數新的小數點',zero:'被除數的位數不夠時，在後面補0再除',
  round:'要四捨五入到哪一位，商就要多算一位，再看多算的那一位',rem:'餘數的小數點，要對齊被除數原來的小數點',check:'驗算：除數×商＋餘數＝被除數',
  lt1:'除數小於1，商比被除數大；除數等於1，商等於被除數；除數大於1，商比被除數小',est:'先估一估答案大約多少，算完再檢查合不合理',per:'求1份是多少：用總量÷份數，例如1公斤多少元＝總價÷公斤數'};
@@ -1697,7 +1698,31 @@ function ldSteps(A,B,o={}){const L=longDiv(A,B,o.p),its=[],S=L.steps,B2=L.Bi,man
     its.push(SAY(`${zero}${j?`把下一位拿下來，變成${st.part}。`:''}${st.part}裡面有幾個${B2}？有${q}個，${q}×${B2}＝${st.prod}${after?`，還剩${after}`:'，剛好分完'}。`,`${q}×${B2}＝${st.prod}`,fig))});
   return its}
 /* 為什麼小數點可以一起移（第一次才講） */
-const WHY_MOVE=()=>[SAY('先看整數：6÷2＝3，60÷20＝3，600÷200＝3。','6÷2＝60÷20＝600÷200＝3'),SAY('被除數和除數一起乘10，商都一樣。就像6公升分成每杯2公升，和60個0.1公升分成每杯20個0.1公升，杯數一樣。')];
+const WHY_MOVE=()=>[SAY('前面學過：乘以10分之10，就是乘以1，大小不會變。','乘以10分之10＝乘以1',frFig('3','0.5','tt')),SAY('所以被除數和除數一起乘10，小數點一起往右移1位，商不會變。','3÷0.5＝30÷5',frFig('3','0.5','mul'))];
+
+/* ===== 2026-12：乘以10分之10，把除數變成整數 ===== */
+function frT(x,y,num,den,o={}){const fs=o.fs||30,w=Math.max(String(num).length,String(den).length)*fs*.62+14,c=o.col||'#1d2b3a';
+  return T(x,y-fs*.62,num,{fs,col:o.nc||c,sw:0,cls:o.cls,st:o.st})+`<line x1="${f1(x-w/2)}" y1="${y}" x2="${f1(x+w/2)}" y2="${y}" stroke="${c}" stroke-width="3"${o.cls?` class="${o.cls}"`:''}${o.st?` style="${o.st}"`:''}/>`+T(x,y+fs*.62,den,{fs,col:o.dc||c,sw:0,cls:o.cls,st:o.st})}
+const dl=d=>`animation-delay:${d}s`;
+function frFig(A,B,step){const m=10**dp(B),A2=mulPow(A,dp(B)),B2=mulPow(B,dp(B)),Q=fmtN(Number(A)/Number(B)),W=560,y=80;let s='';
+  if(step==='w')s=T(150,y,`${A} ÷ ${B}`,{fs:34})+T(280,y,'＝',{fs:32})+frT(390,y,A,B,{fs:36,col:'#c2255c',cls:'cpop',st:dl(.4)})+T(W/2,150,`寫成分數：${B}分之${A}`,{fs:17,col:'#1864ab',cls:'cpop',st:dl(.8)});
+  if(step==='one')s=frT(120,y,A,B,{fs:34})+T(205,y,'×',{fs:32})+T(260,y,'1',{fs:36,col:'#e8590c',cls:'cpop',st:dl(.3)})+T(320,y,'＝',{fs:32})+frT(420,y,A,B,{fs:34,cls:'cpop',st:dl(.8)})+T(W/2,150,'乘以1，大小不會變',{fs:17,col:'#1864ab',cls:'cpop',st:dl(1.1)});
+  if(step==='int')s=frT(W/2,y,A,B,{fs:38,dc:'#e8590c'})+T(W/2+70,y+26,'← 變成整數？',{fs:18,col:'#e8590c',anc:'start',cls:'cpop',st:dl(.5)});
+  if(step==='dot'){const sB=String(B),i=sB.indexOf('.');s+=T(150,y,sB,{fs:46,col:'#1d2b3a'})+T(280,y-4,`×${m}`,{fs:26,col:'#e8590c',cls:'cpop',st:dl(.4)})+`<path class="cpop" style="${dl(.4)}" d="M240 ${y+14}H330" stroke="#e8590c" stroke-width="3"/><path class="cpop" style="${dl(.4)}" d="M330 ${y+8}L342 ${y+14}L330 ${y+20}Z" fill="#e8590c"/>`+T(420,y,B2,{fs:50,col:'#2b8a3e',cls:'cpop',st:dl(1.4)})+T(W/2,150,`小數點後面有${dp(B)}位，乘${m}，小數點往右移${dp(B)}位，變成整數`,{fs:16,col:'#1864ab',cls:'cpop',st:dl(1.8)})}
+  if(step==='why'){const R=[[`${B}×2＝${fmtN(Number(B)*2)}`,'還是小數','✕','#e03131'],[`${B}×${m*10}＝${fmtN(Number(B)*m*10)}`,'可以，但是太大','△','#e8590c'],[`${B}×${m}＝${B2}`,'剛剛好！','✓','#2b8a3e']];
+    R.forEach((r,i)=>{const yy=36+i*48,d=.3+i*1.2;s+=T(170,yy,r[0],{fs:26,cls:'cpop',st:dl(d)})+T(330,yy,r[2],{fs:28,col:r[3],cls:'cpop',st:dl(d+.4)})+T(370,yy,r[1],{fs:18,col:r[3],anc:'start',cls:'cpop',st:dl(d+.4)})});return SVG(W,168,s)}
+  if(step==='tt')s=T(170,y,'1',{fs:44,col:'#e8590c'})+T(250,y,'＝',{fs:32})+frT(340,y,m,m,{fs:38,col:'#e8590c',cls:'cpop',st:dl(.4)})+T(W/2,150,`上面和下面一樣，${m}分之${m}就是1`,{fs:17,col:'#1864ab',cls:'cpop',st:dl(.9)});
+  if(step==='mul'){s=frT(95,y,A,B,{fs:32})+T(160,y,'×',{fs:30})+frT(225,y,m,m,{fs:32,col:'#e8590c'})+T(295,y,'＝',{fs:30})+frT(395,y,A2,B2,{fs:36,col:'#2b8a3e',cls:'cpop',st:dl(2.2)});
+    s+=T(395,y-58,`${A}×${m}`,{fs:14,col:'#868e96',cls:'cpop',st:dl(.8)})+T(395,y+60,`${B}×${m}`,{fs:14,col:'#868e96',cls:'cpop',st:dl(1.5)});return SVG(W,160,s)}
+  if(step==='div')s=frT(120,y,A2,B2,{fs:36,col:'#2b8a3e'})+T(205,y,'＝',{fs:32})+T(300,y,`${A2}÷${B2}`,{fs:34,cls:'cpop',st:dl(.4)})+T(400,y,'＝',{fs:32,cls:'cpop',st:dl(1)})+T(470,y,Q,{fs:40,col:'#c2255c',cls:'cpop',st:dl(1.3)});
+  return SVG(W,168,s)}
+function cmp2Fig(){const W=560;let s=`<rect x="10" y="8" width="262" height="170" rx="14" fill="#e7f5ff" stroke="#74c0fc" stroke-width="2"/><rect x="288" y="8" width="262" height="170" rx="14" fill="#ebfbee" stroke="#8ce99a" stroke-width="2"/>`;
+  s+=T(141,32,'美國小學：先想1',{fs:18,col:'#1864ab'})+T(141,80,'1公升 → 5杯',{fs:22,sw:0})+T(141,120,'3公升 → 5×3',{fs:22,sw:0})+T(141,156,'＝15杯',{fs:24,col:'#c2255c',sw:0});
+  s+=T(419,32,'課本：乘以10分之10',{fs:18,col:'#2b8a3e'})+frT(360,96,'3','0.2',{fs:22})+T(398,96,'＝',{fs:20,sw:0})+frT(440,96,'30','2',{fs:22})+T(419,156,'＝30÷2＝15杯',{fs:22,col:'#c2255c',sw:0});
+  return SVG(W,186,s)}
+const LS2=(name,fig,its,prob)=>LS(name,SW(fig),()=>its.map(x=>Array.isArray(x)?SAY(x[0],x[1],x[2]):x),prob);
+/* 條理化的「乘以10分之10」（後面的題目用） */
+const mulTT=(A,B)=>{const m=10**dp(B),A2=mulPow(A,dp(B)),B2=mulPow(B,dp(B));return [`${B}的小數點後面有${dp(B)}位，就乘以${m}分之${m}：上面${A}乘以${m}，等於${A2}；下面${B}乘以${m}，等於${B2}。`,`${A}÷${B}＝${A2}÷${B2}`,frFig(A,B,'mul')]};
 /* 1. 除法在問什麼：用數線跳 */
 function teachWhat(a,b,o={}){const q=Math.floor(Number(a)/Number(b)+1e-9);return {fig:SW(hopFig(a,b,{k:0,lab:`${a}裡面有幾個${b}？`})),items:()=>[...(o.pre||[]),
   SAY(`${a}÷${b}是在問：${a}裡面，有幾個${b}？`,`${a}÷${b}`,hopFig(a,b,{k:0,lab:`${a}裡面有幾個${b}？`})),
@@ -1716,9 +1741,7 @@ function teachUnit(A,B,o={}){const u=dp(B)>1?0.01:0.1,k=dp(B),na=Math.round(Numb
 function teachShift(A,B,o={}){const L=longDiv(A,B,o.p),k=L.k,m=P10(k),A2=L.A2,B2=L.B2,Q=L.Q,pad=dp(A)<k;
   const it=[...(o.pre||[]),...(o.why?WHY_MOVE():[])];
   if(o.est)it.push(SAY(`先估一估：${A}大約是${Math.round(Number(A))}，${B}大約是${Math.max(1,Math.round(Number(B)))||B}，答案大約是${fmtN(Math.round(Number(A))/Math.max(1,Math.round(Number(B))))}左右。`));
-  if(k){it.push(SAY(`除數${B}是${k===1?'一':k===2?'二':'三'}位小數，乘${m}變成整數${B2}。`,`${B}×${m}＝${B2}`,shiftFig(A,B,k)));
-   it.push(SAY(`被除數也要乘${m}：${A}×${m}＝${A2}。${pad?`${A}的位數不夠，在後面補0。`:''}`,`${A}×${m}＝${A2}`));
-   it.push(SAY(`小數點一起往右移${k}位，${A}÷${B}和${A2}÷${B2}的答案一樣。`,`${A}÷${B}＝${A2}÷${B2}`))}
+  if(k)it.push(SAY(`${B}的小數點後面有${k}位，兩個數一起乘以${m}分之${m}：${A}變成${A2}，${B}變成${B2}。${pad?`${A}的位數不夠，在後面補0。`:''}`,`${A}÷${B}＝${A2}÷${B2}`,shiftFig(A,B,k)));
   it.push(SAY(`用直式算${A2}÷${B2}。${k?'灰色的點是原來的小數點，紅色的點是新的小數點。':''}`,null,ldFig(A,B,{k:0,p:o.p})));
   it.push(...ldSteps(A,B,{p:o.p}));
   if(dp(Q)>dp(A2)||(dp(A2)===0&&dp(Q)>0))it.push(SAY('除不完的時候，在被除數後面補0，繼續除。',null,ldFig(A,B,{p:o.p})));
@@ -2196,10 +2219,34 @@ const LESSON=[
   LT('除以小數',teachWhat('3','0.5'),'3公升紅茶，每0.5公升裝一杯，可以裝幾杯？'),
   LQ('想一想','2裡面有幾個0.5？','4個，2÷0.5＝4','2÷0.5＝4',SW(hopFig('2','0.5',{lab:'2裡面有幾個0.5？'})))]},
  {k:'c1',name:'整數÷小數',steps:[
-  LT('用0.1當作單位',teachUnit('3','0.2'),'3公升紅茶，每0.2公升裝一小杯，可以裝幾小杯？'),
-  LT('36÷1.8',teachUnit('36','1.8',{key:false}),'36公斤的茶葉，每1.8公斤裝一箱，可以裝幾箱？'),
-  LT('用0.01當作單位',teachUnit('5','0.08',{key:false}),'5公斤的茶葉，每0.08公斤裝一小包，可以裝幾包？'),
-  LQ('想一想','4÷0.5，是幾個0.1除以幾個0.1？','40個0.1除以5個0.1，40÷5＝8','4÷0.5＝40÷5＝8')]},
+  LS2('3÷0.2 兩種方法',hopFig('3','0.2',{W:400,k:0,lab:'3公升裡面，有幾個0.2公升？'}),[
+   ['3÷0.2，就是在問：3公升裡面，有幾個0.2公升？','3÷0.2',hopFig('3','0.2',{W:400,k:0,lab:'3公升裡面，有幾個0.2公升？'})],
+   ['這一題，我們用兩種方法來算。第一種，是美國小學常用的「先想1」。','方法一：美國小學的「先想1」',hopFig('1','0.2',{W:400,k:0,lab:'先想1公升'})],
+   ['先想1公升就好：0.2、0.4、0.6、0.8、1，跳5次就到1。所以1公升可以裝5小杯。','1公升 → 5小杯',hopFig('1','0.2',{W:400,lab:'1公升裡面，有5個0.2公升'})],
+   ['3公升，就是3個1公升。每1公升裝5杯，3公升就是3個5：5乘以3，等於15。','5×3＝15',hopFig('3','0.2',{W:400,grp:1,lab:'3個1公升，每個1公升裝5杯'})],
+   ['第二種，是我們課本的方法：先把除數變成整數。','方法二：課本的方法',frFig('3','0.2','w')],
+   ['3÷0.2，可以寫成分數：0.2分之3。','3÷0.2＝0.2分之3',frFig('3','0.2','w')],
+   ['任何數乘以1，大小都不會變。','任何數×1，大小不變',frFig('3','0.2','one')],
+   ['要乘以什麼樣的1呢？我們想把下面的0.2變成整數，這樣才好算。','把0.2變成整數',frFig('3','0.2','int')],
+   ['0.2的小數點後面有1位。乘以10，小數點往右移1位，0.2就變成整數2。','0.2×10＝2',frFig('3','0.2','dot')],
+   ['如果乘以2：0.2乘以2，等於0.4，還是小數，不行。如果乘以100：0.2乘以100，等於20，可以，但是數字變大了，比較難算。乘以10，剛剛好。','乘10，剛剛好',frFig('3','0.2','why')],
+   ['所以把1寫成10分之10，上面和下面一起乘10，大小不會變。','1＝10分之10',frFig('3','0.2','tt')],
+   ['0.2分之3，乘以10分之10：上面3乘以10，等於30；下面0.2乘以10，等於2。變成2分之30。','0.2分之3×10分之10＝2分之30',frFig('3','0.2','mul')],
+   ['2分之30，就是30÷2，等於15。','30÷2＝15',frFig('3','0.2','div')],
+   ['記住：除數的小數點後面有1位，就乘10分之10；有2位，就乘100分之100。','1位→乘10分之10，2位→乘100分之100'],
+   ['兩種方法比一比，答案都是15，可以裝15小杯。小朋友可以兩種都試試看，看看哪一種比較適合你。','答：15小杯',cmp2Fig()],
+   keyLine('unit')],'3公升紅茶，每0.2公升裝一小杯，可以裝幾小杯？'),
+  LS2('36÷1.8',frFig('36','1.8','w'),[
+   ['36公斤的茶葉，每1.8公斤裝一箱：36÷1.8。','36÷1.8',frFig('36','1.8','w')],
+   mulTT('36','1.8'),
+   ['360÷18：因為18乘以20，等於360，所以等於20。','360÷18＝20',frFig('36','1.8','div')],
+   ['答：可以裝20箱。','答：20箱']],'36公斤的茶葉，每1.8公斤裝一箱，可以裝幾箱？'),
+  LS2('5÷0.08',frFig('5','0.08','w'),[
+   ['5公斤的茶葉，每0.08公斤裝一小包：5÷0.08。','5÷0.08',frFig('5','0.08','w')],
+   mulTT('5','0.08'),
+   ['500÷8，用直式算，等於62.5。','500÷8＝62.5',ldFig('500','8',{p:1})],
+   ['所以5÷0.08＝62.5，可以裝62包，還剩一點點。','5÷0.08＝62.5']],'5公斤的茶葉，每0.08公斤裝一小包，可以裝幾包？'),
+  LQ('想一想','4÷0.5，要乘以幾分之幾？','乘以10分之10，變成40÷5＝8','4÷0.5＝40÷5＝8')]},
  {k:'c2',name:'小數點一起移',steps:[
   LS('為什麼可以移？',SW(shiftFig('3','0.5',1)),()=>[...WHY_MOVE(),SAY('所以3÷0.5，兩個數都乘10，變成30÷5，答案一樣是6。','3÷0.5＝30÷5＝6',shiftFig('3','0.5',1)),keyLine('move')],'被除數和除數一起乘10，商會變嗎？'),
   LT('2.8÷0.4',teachShift('2.8','0.4',{key:false}),'2.8公升紅茶，每0.4公升裝一瓶，可以裝幾瓶？'),
