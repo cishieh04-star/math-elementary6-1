@@ -2096,7 +2096,7 @@ function buildQs(lv,n,seen){n=n||S.count;seen=seen||new Set();const a=Math.round
   [1,2,3].forEach((t,ti)=>{let pool=shuffle(lv.mk.filter(x=>x[0]===t).map(x=>x[1]));if(lv.first&&t===1)pool=[lv.first].concat(pool.filter(f=>f!==lv.first));for(let i=0;i<cnt[ti];i++){const q=tryMake(pool[i%pool.length],seen);if(q){q.lvlTier=t;out.push(q)}}});return out}
 function buildBoss(n,seen){n=n||8;seen=seen||new Set();const out=[];const ls=shuffle(LV.slice(0,6)).concat(shuffle(LV.slice(1,6)));
   for(const l of ls){if(out.length>=n)break;const pool=l.mk.filter(x=>x[0]>=2).map(x=>x[1]);const q=tryMake(pick(pool),seen);if(q){q.lvlTier=3;q.fromLv=l.id;out.push(q)}}return out}
-function bossTreasure(){return D_pack()}
+function bossTreasure(){return tryMake(EX_any,SEEN)||tryMake(D_int)||tryMake(D_dec)}
 
 /* ================= 遊戲流程 ================= */
 const SC={};['cover','home','level','class','result'].forEach(id=>SC[id]=$('#'+id));
@@ -2142,7 +2142,7 @@ function renderHome(){
 /* ---------- 共用 ---------- */
 function setHud(h){$('#hud').innerHTML=h||''}
 function mkQs(lv){let qs=buildQs(lv,lv.count||S.count,SEEN);if(qs.length<S.count){SEEN.clear();qs=buildQs(lv,lv.count||S.count,SEEN)}return qs}
-function mkBoss(){let qs=buildBoss(8,SEEN);if(qs.length<8){SEEN.clear();qs=buildBoss(8,SEEN)}qs.push(bossTreasure());return qs}
+function mkBoss(){let qs=buildBoss(8,SEEN);if(qs.length<8){SEEN.clear();qs=buildBoss(8,SEEN)}{const t=bossTreasure();if(t){t.lvlTier=3;qs.push(t)}}return qs}
 function introCard(ic,title,sub,then,sayT){
   const tok=RUNTOK,host=$('#qwrap');host.classList.remove('land');
   host.innerHTML=`<div class="card intro"><div class="bigic">${ic}</div><div class="ttl">${title}</div><div class="sub">${sub||''}</div></div>`;$('#prog').innerHTML='';
