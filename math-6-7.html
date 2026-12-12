@@ -3107,11 +3107,15 @@ function cutFig(n,o){
   if(o.hl){const ex=x0+s/4,ey=yT+R*Math.cos(Math.PI/n)/2;h+=`<g class="wa" style="opacity:0;transition:opacity .6s"><defs><marker id="wam" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2f9e44"/></marker></defs><path d="M${f1(x0+70)} ${f1(yT-14)} Q${f1(ex+30)} ${f1(yT-14)} ${f1(ex+3)} ${f1(ey-6)}" fill="none" stroke="#2f9e44" stroke-width="2.5" marker-end="url(#wam)"/>${cfLab(x0+74,yT-14,'這條直直的邊，就是半徑',{fs:14,col:'#2f9e44',a:'start'})}</g>`}
   return `<svg class="ag cf cut" viewBox="-50 0 440 228">${h}</svg>`;
 }
-function cutGo(r,row){
+
+/* 半個圓的圓周：先回到圓、亮起來，再排回長方形 */
+function halfArc(r,cls){const sv=r&&r.querySelector('svg.cut');if(!sv)return;sv.querySelectorAll('.ca,.cb').forEach(a=>{a.style.transition='stroke-width .5s,opacity .5s';a.style.strokeWidth='';a.style.opacity=a.classList.contains(cls)?1:.25});
+  const wa=sv.querySelector('.wa');if(wa)wa.style.opacity=0;cutGo(r,false,1);later(()=>sv.querySelectorAll('.'+cls).forEach(a=>a.style.strokeWidth='9'),1500);later(()=>cutGo(r,true,1),3000)}
+function cutGo(r,row,fast){
   const sv=r&&(r.matches&&r.matches('svg.cut')?r:r.querySelector('svg.cut'));if(!sv)return;
-  const gs=[...sv.querySelectorAll('.cw')],n=gs.length,st=Math.min(.45,3.6/n);
-  gs.forEach((g,i)=>{g.style.transitionDuration='2s';g.style.transitionDelay=(i*st).toFixed(2)+'s';g.style.transform=row?g.dataset.r:g.dataset.c;
-    const t=g.querySelector('.cn');if(t){t.style.transition='transform 2s cubic-bezier(.5,0,.3,1)';t.style.transitionDelay=(i*st).toFixed(2)+'s';t.style.transform=row?t.dataset.r:t.dataset.c}});
+  const gs=[...sv.querySelectorAll('.cw')],n=gs.length,st=fast?0:Math.min(.45,3.6/n);
+  const du=fast?'1.3s':'2s';gs.forEach((g,i)=>{g.style.transitionDuration=du;g.style.transitionDelay=(i*st).toFixed(2)+'s';g.style.transform=row?g.dataset.r:g.dataset.c;
+    const t=g.querySelector('.cn');if(t){t.style.transition=`transform ${du} cubic-bezier(.5,0,.3,1)`;t.style.transitionDelay=(i*st).toFixed(2)+'s';t.style.transform=row?t.dataset.r:t.dataset.c}});
   const l=sv.querySelector('.rl'),gh=sv.querySelector('.ghost');if(l)l.style.opacity=0;if(gh)gh.style.opacity=row?0:1;
   if(row)later(()=>{if(l)l.style.opacity=1},(n*st+2.1)*1000);try{SFX.swap()}catch(e){}
 }
@@ -4989,8 +4993,10 @@ m5:{f:S=>{
   lsRun(S,[{t:'再看一次：圓切成16塊，綠色的線是圓的半徑。把它們一塊一塊排成長方形。',gap:6400,on:()=>cutGo(st(),true)},
     {t:'長方形的面積＝長×寬。先找寬，再找長。',gap:900},
     {t:'寬：就是一塊披薩直直的邊，綠色的那一條，也就是圓的半徑。',gap:1600,on:()=>{const w=st().querySelector('.wa');if(w)w.style.opacity=1;wkShow(st(),0)}},
-    {t:'長：每塊披薩都帶著一小段圓的邊。橘色的一半排在上面，藍色的一半排在下面。',gap:900,on:()=>{cfGlow(st(),'.ca');later(()=>cfGlow(st(),'.cb'),900)}},
-    {t:'所以長方形的長，就是圓周長的一半。',gap:900,on:()=>wkShow(st(),1)},
+    {t:'長：每塊披薩都帶著一小段圓周。',gap:1200,on:()=>cfGlow(st(),'.ca')},
+    {t:'橘色的8塊合起來，是上面半個圓的圓周，排在長方形的上面。',gap:4600,on:()=>halfArc(st(),'ca')},
+    {t:'藍色的8塊合起來，是下面半個圓的圓周，排在下面。',gap:4600,on:()=>halfArc(st(),'cb')},
+    {t:'所以，長方形的長，就是圓周長的一半。',gap:1200,on:()=>{st().querySelectorAll('svg.cut .ca,svg.cut .cb').forEach(a=>{a.style.opacity=1;a.style.strokeWidth=''});wkShow(st(),1)}},
     {t:'圓周長＝直徑×3.14。',gap:900,on:()=>wkShow(st(),2)},
     {t:'圓周長的一半，就是直徑×3.14÷2。',gap:1200,on:()=>wkShow(st(),3)},
     {t:'直徑÷2，就是直徑的一半，也就是半徑。',gap:1200,on:()=>wkShow(st(),4)},
