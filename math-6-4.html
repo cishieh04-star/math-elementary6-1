@@ -967,7 +967,7 @@ svg.ff{width:100%;height:100%;max-height:100%}
   </div>
  </section>
  <section class="scr" id="level">
-  <div class="bar"><button class="btn" id="lvHome">回首頁</button><span class="sp"></span><button class="btn" id="lvPause">暫停</button><button class="btn" id="lvListen">聽一聽</button><button class="btn vbtn"></button></div>
+  <div class="bar"><button class="btn" id="lvHome">回首頁</button><span class="sp"></span><button class="btn calcbtn" onclick="calcToggle()" aria-label="計算機">🧮<span class="ct"> 計算機</span></button><button class="btn" id="lvPause">暫停</button><button class="btn" id="lvListen">聽一聽</button><button class="btn vbtn"></button></div>
   <div class="row2"><div class="prog" id="prog"></div><div class="hud" id="hud"></div></div>
   <div class="teams hide" id="teams"></div>
   <div id="qwrap"></div>
@@ -2677,5 +2677,81 @@ init();
   if(document.readyState==='complete')setTimeout(wire,0);else window.addEventListener('load',function(){setTimeout(wire,0)});
 })();
 </script>
+<!-- ===== 2026-12 計算機（過關遊戲用） ===== -->
+<style>
+#calcBox{position:fixed;z-index:60;right:calc(var(--u)*.8);top:calc(var(--u)*4.2);width:min(92vw,calc(var(--u)*15));background:#fff;border-radius:calc(var(--u)*1);box-shadow:0 .4em 1.2em #0004,0 0 0 .15em #ffb400;display:none;flex-direction:column;overflow:hidden;touch-action:none}
+#calcBox.on{display:flex}
+#calcBox .ch{display:flex;align-items:center;gap:.4em;background:#ffd54f;padding:.35em .6em;font-weight:900;font-size:calc(var(--u)*1);cursor:move;user-select:none}
+#calcBox .ch span{flex:1}
+#calcBox .ch button{background:#fff;border-radius:.5em;padding:.1em .6em;font-weight:900;font-size:calc(var(--u)*.95);box-shadow:0 .12em 0 #c9a31c}
+#calcBox .cd{padding:.3em .6em;text-align:right;background:#f4f8ff;border-bottom:.1em solid #dde6f5}
+#calcBox .ce{min-height:1.3em;font-size:calc(var(--u)*.95);color:#5b5a66;font-weight:700;word-break:break-all}
+#calcBox .cr{min-height:1.2em;font-size:calc(var(--u)*1.9);font-weight:900;color:#1d2b3a;word-break:break-all;line-height:1.15}
+#calcBox .ck{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.3);padding:calc(var(--u)*.4)}
+#calcBox .ck button{min-height:calc(var(--u)*2.5);border-radius:calc(var(--u)*.6);font-weight:900;font-size:calc(var(--u)*1.35);background:#eef2f8;box-shadow:0 .15em 0 #c3cddd;padding:0}
+#calcBox .ck button:active{transform:translateY(.12em);box-shadow:0 .05em 0 #c3cddd}
+#calcBox .ck .op{background:#9ccbff;box-shadow:0 .15em 0 #6aa2e0}
+#calcBox .ck .eq{background:#7bd389;box-shadow:0 .15em 0 #4fa95f}
+#calcBox .ck .cl{background:#ffb3b3;box-shadow:0 .15em 0 #d98080;font-size:calc(var(--u)*1.05)}
+.btn.calcbtn{white-space:nowrap}
+@media (max-width:560px){.btn.calcbtn .ct{display:none}#level .bar .btn{padding-left:calc(var(--u)*.5);padding-right:calc(var(--u)*.5)}}
+</style>
+<div id="calcBox" aria-label="計算機">
+  <div class="ch" id="calcHead"><span>🧮 計算機</span><button id="calcX">關掉 ✕</button></div>
+  <div class="cd"><div class="ce" id="calcE"></div><div class="cr" id="calcR">0</div></div>
+  <div class="ck" id="calcK">
+    <button class="cl" data-k="C">清除</button><button class="cl" data-k="B">⌫</button><button class="op" data-k="(">(</button><button class="op" data-k=")">)</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="÷">÷</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="×">×</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="－">－</button>
+    <button data-k="0">0</button><button data-k=".">.</button><button class="eq" data-k="=">＝</button><button class="op" data-k="＋">＋</button>
+  </div>
+</div>
+<script>
+(function(){
+  const box=document.getElementById('calcBox'),E=document.getElementById('calcE'),R=document.getElementById('calcR');
+  let ex='',done=false;
+  const OPS='＋－×÷';
+  const show=()=>{R.textContent=ex||'0'};
+  /* 自己算，不用 eval：先乘除、後加減，可以用括號 */
+  function calc(s){
+    const t=s.match(/\d+(?:\.\d*)?|\.\d+|[＋－×÷()]/g)||[];let i=0;
+    function num(){let x=t[i];if(x==='－'){i++;return -num()}if(x==='('){i++;const v=add();if(t[i]===')')i++;return v}i++;const v=parseFloat(x);if(isNaN(v))throw 0;return v}
+    function mul(){let v=num();while(t[i]==='×'||t[i]==='÷'){const o=t[i++],w=num();if(o==='÷'&&w===0)throw 'z';v=o==='×'?v*w:v/w}return v}
+    function add(){let v=mul();while(t[i]==='＋'||t[i]==='－'){const o=t[i++],w=mul();v=o==='＋'?v+w:v-w}return v}
+    const v=add();if(i<t.length)throw 0;return parseFloat(v.toFixed(10));
+  }
+  const fmt=v=>{let s=String(v);if(/e/.test(s))s=v.toFixed(8).replace(/\.?0+$/,'');return s};
+  function key(k){
+    try{tap8&&tap8()}catch(e){try{SFX.tap()}catch(e2){}}
+    if(k==='C'){ex='';E.textContent='';done=false;show();return}
+    if(k==='B'){if(done){ex='';E.textContent='';done=false}else ex=ex.slice(0,-1);show();return}
+    if(k==='='){
+      if(!ex)return;let v;
+      try{v=calc(ex)}catch(e){R.textContent=e==='z'?'不能除以0':'算式不完整';try{say(e==='z'?'不能除以0':'算式還沒有寫完')}catch(_){}return}
+      const r=fmt(v);E.textContent=ex+' ＝';R.textContent=r;
+      try{say(ex.replace(/÷/g,'除以')+'，等於'+r)}catch(_){}
+      ex=r;done=true;return}
+    if(done){if(OPS.includes(k));else ex='';done=false;E.textContent=''}
+    const last=ex.slice(-1);
+    if(OPS.includes(k)&&OPS.includes(last)&&!(k==='－'&&last!=='－')){ex=ex.slice(0,-1)+k;show();return}
+    if(k==='.'){const seg=ex.split(/[＋－×÷()]/).pop();if(seg.includes('.'))return;if(!seg)ex+='0'}
+    ex+=k;show();
+  }
+  document.getElementById('calcK').addEventListener('click',e=>{const b=e.target.closest('button');if(b)key(b.dataset.k)});
+  document.getElementById('calcX').onclick=()=>{box.classList.remove('on')};
+  window.calcToggle=function(){box.classList.toggle('on');if(box.classList.contains('on')){try{say('計算機打開了。按數字和符號，再按等於。')}catch(e){}}};
+  /* 拖曳標題列，可以把計算機移開，不擋住題目 */
+  const H=document.getElementById('calcHead');let dx=0,dy=0,drag=false;
+  H.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;const r=box.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;H.setPointerCapture(e.pointerId)});
+  H.addEventListener('pointermove',e=>{if(!drag)return;const W=innerWidth,Hh=innerHeight,r=box.getBoundingClientRect();
+    box.style.left=Math.max(0,Math.min(W-r.width,e.clientX-dx))+'px';box.style.top=Math.max(0,Math.min(Hh-40,e.clientY-dy))+'px';box.style.right='auto'});
+  H.addEventListener('pointerup',()=>{drag=false});
+  /* 離開關卡就收起來 */
+  const lv=document.getElementById('level');
+  if(lv)new MutationObserver(()=>{if(!lv.classList.contains('on'))box.classList.remove('on')}).observe(lv,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
 </body>
 </html>
