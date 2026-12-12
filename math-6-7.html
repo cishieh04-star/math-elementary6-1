@@ -5111,7 +5111,7 @@ function go(id){if(id!=='class'&&CURSCR==='class'&&typeof clsUnpause==='function
 }
 function showOv(id){closeOv();$('#'+id).classList.add('on')}
 function closeOv(){$$('.ov').forEach(o=>o.classList.remove('on'))}
-function syncVoice(){$$('.vbtn').forEach(b=>b.textContent=S.voice?'🔊 聲音：開':'🔇 聲音：關')}
+function syncVoice(){$$('.vbtn').forEach(b=>b.innerHTML=(S.voice?'🔊':'🔇')+' 語音：'+(S.voice?'<b style="color:#2b8a3e">開</b>／<span style="opacity:.35">關</span>':'<span style="opacity:.35">開</span>／<b style="color:#c92a2a">關</b>'))}
 function toggleVoice(){
   S.voice=!S.voice;syncVoice();
   if(!S.voice)TTS.stop();else speakSeq(['聲音開了']);
@@ -5569,7 +5569,7 @@ function bindSpeed(){
 }
 function openSettings(){
   $('#setBody').innerHTML=`<h2>⚙ 設定</h2>
-   <div class="row"><span>聲音</span><button class="btn vbtn"></button></div>
+   <div class="row"><span>語音</span><button class="btn vbtn"></button></div>
    <div class="row"><span>唸題速度</span></div>${speedSeg()}
    <div class="row"><span>每一關幾題？</span></div>
    <div class="seg" id="cntSeg">${[4,6,8].map(n=>`<button class="btn ${S.count===n?'sel':''}" data-v="${n}">${n}題</button>`).join('')}</div>
@@ -5586,7 +5586,7 @@ function openSettings(){
 function pauseGame(){
   if(CLK.paused)return;
   setPaused(true);
-  $('#pauseBody').innerHTML=`<h2>⏸ 暫停中</h2><div class="row"><span>聲音</span><button class="btn vbtn"></button></div><div class="row"><span>唸題速度</span></div>${speedSeg()}<button class="btn g big" id="pgOn">繼續玩</button>`;
+  $('#pauseBody').innerHTML=`<h2>⏸ 暫停中</h2><div class="row"><span>語音</span><button class="btn vbtn"></button></div><div class="row"><span>唸題速度</span></div>${speedSeg()}<button class="btn g big" id="pgOn">繼續玩</button>`;
   syncVoice();bindSpeed();
   $$('#pauseBody .vbtn').forEach(b=>b.onclick=toggleVoice);
   $('#pgOn').onclick=resumeGame;
@@ -6028,7 +6028,7 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 #calcBox .ck .eq{background:#7bd389;box-shadow:0 .15em 0 #4fa95f}
 #calcBox .ck .cl{background:#ffb3b3;box-shadow:0 .15em 0 #d98080;font-size:calc(var(--u)*1.05)}
 .btn.calcbtn{white-space:nowrap}
-@media (max-width:560px){.btn.calcbtn .ct{display:none}#level .bar .btn{padding-left:calc(var(--u)*.5);padding-right:calc(var(--u)*.5)}}
+@media (max-width:560px){.btn.calcbtn .ct{display:none}#level .bar{gap:calc(var(--u)*.25)}#home .bar{flex-wrap:wrap;row-gap:calc(var(--u)*.3)}#home .bar>div:first-child{min-width:9em;flex:1 1 9em}#level .bar .btn{padding-left:calc(var(--u)*.4);padding-right:calc(var(--u)*.4);font-size:calc(var(--u)*.85)}}
 </style>
 <div id="calcBox" aria-label="計算機">
   <div class="ch" id="calcHead"><span>🧮 計算機</span><button id="calcX">關掉 ✕</button></div>

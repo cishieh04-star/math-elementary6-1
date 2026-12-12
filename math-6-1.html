@@ -2445,7 +2445,7 @@ function go(id){
 }
 function showOv(id){closeOv();$('#'+id).classList.add('on')}
 function closeOv(){$$('.ov').forEach(o=>o.classList.remove('on'))}
-function syncVoice(){$$('.vbtn').forEach(b=>b.textContent=S.voice?'🔊 聲音：開':'🔇 聲音：關')}
+function syncVoice(){$$('.vbtn').forEach(b=>b.innerHTML=(S.voice?'🔊':'🔇')+' 語音：'+(S.voice?'<b style="color:#2b8a3e">開</b>／<span style="opacity:.35">關</span>':'<span style="opacity:.35">開</span>／<b style="color:#c92a2a">關</b>'))}
 function toggleVoice(){S.voice=!S.voice;syncVoice();if(!S.voice)TTS.stop();else speakSeq(['聲音開了'])}
 const USED={};
 function fresh(key,list){const u=USED[key]=USED[key]||[];let c=list.filter(x=>!u.includes(x));if(!c.length){USED[key]=[];c=list}const v=pick(c);USED[key].push(v);return v}
@@ -2635,7 +2635,7 @@ function fitSwaps(){document.querySelectorAll('.swap').forEach(sw=>{const c=sw.f
 function speedSeg(){const k=spIdx();return `<div class="seg" id="spSeg">${[0,4,8,12,15,19].map(i=>`<button class="btn ${Math.abs(S.rate-SPD[i])<.01?'sel':''}" data-v="${SPD[i]}">${spdName(SPD[i])}${i===0?'':' '+(i+1)}</button>`).join('')}</div>`}
 function bindSpeed(){$$('#spSeg .btn').forEach(b=>b.onclick=()=>{spSet(SPD.findIndex(v=>Math.abs(v-+b.dataset.v)<.01))})}
 function openSettings(){
-  $('#setBody').innerHTML=`<h2>⚙ 設定</h2><div class="row"><span>聲音</span><button class="btn vbtn"></button></div><div class="row"><span>說話速度</span></div>${speedSeg()}
+  $('#setBody').innerHTML=`<h2>⚙ 設定</h2><div class="row"><span>語音</span><button class="btn vbtn"></button></div><div class="row"><span>說話速度</span></div>${speedSeg()}
    <div class="row"><span>每一層幾題？</span></div><div class="seg" id="cntSeg">${[4,6,8].map(n=>`<button class="btn ${S.count===n?'sel':''}" data-v="${n}">${n}題</button>`).join('')}</div>
    <div class="row"><span>樓層鎖（老師用）</span></div><div class="seg" id="lockSeg"><button class="btn ${!S.unlockAll?'sel':''}" data-v="0">一層一層</button><button class="btn ${S.unlockAll?'sel':''}" data-v="1">全部打開</button></div>
    <div class="row"><span>點數（老師用）</span><button class="btn r" id="ptReset">點數歸零</button></div>
@@ -2647,7 +2647,7 @@ function openSettings(){
   $('#setOk').onclick=()=>{closeOv();renderHome()};showOv('ovSet');
 }
 function pauseGame(){if(CLK.paused)return;setPaused(true);
-  $('#pauseBody').innerHTML=`<h2>⏸ 暫停中</h2><div class="row"><span>聲音</span><button class="btn vbtn"></button></div><div class="row"><span>說話速度</span></div>${speedSeg()}<button class="btn g big" id="pgOn">繼續玩</button>`;
+  $('#pauseBody').innerHTML=`<h2>⏸ 暫停中</h2><div class="row"><span>語音</span><button class="btn vbtn"></button></div><div class="row"><span>說話速度</span></div>${speedSeg()}<button class="btn g big" id="pgOn">繼續玩</button>`;
   syncVoice();bindSpeed();$$('#pauseBody .vbtn').forEach(b=>b.onclick=toggleVoice);$('#pgOn').onclick=resumeGame;showOv('ovPause')}
 function resumeGame(){closeOv();setPaused(false);RUN&&RUN.resume&&RUN.resume();qmResume()}
 function askExit(){if(CLK.paused&&!SP.frz)return;spUnfreeze();setPaused(true);
@@ -2837,7 +2837,7 @@ init();
 #calcBox .ck .eq{background:#7bd389;box-shadow:0 .15em 0 #4fa95f}
 #calcBox .ck .cl{background:#ffb3b3;box-shadow:0 .15em 0 #d98080;font-size:calc(var(--u)*1.05)}
 .btn.calcbtn{white-space:nowrap}
-@media (max-width:560px){.btn.calcbtn .ct{display:none}#level .bar .btn{padding-left:calc(var(--u)*.5);padding-right:calc(var(--u)*.5)}}
+@media (max-width:560px){.btn.calcbtn .ct{display:none}#level .bar{gap:calc(var(--u)*.25)}#home .bar{flex-wrap:wrap;row-gap:calc(var(--u)*.3)}#home .bar>div:first-child{min-width:9em;flex:1 1 9em}#level .bar .btn{padding-left:calc(var(--u)*.4);padding-right:calc(var(--u)*.4);font-size:calc(var(--u)*.85)}}
 </style>
 <div id="calcBox" aria-label="計算機">
   <div class="ch" id="calcHead"><span>🧮 計算機</span><button id="calcX">關掉 ✕</button></div>
