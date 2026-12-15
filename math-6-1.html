@@ -1011,6 +1011,42 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .hs.sh{opacity:1}
 .blk .bl{animation:blk .5s 4 alternate}
 @keyframes blk{to{opacity:.15}}
+
+.cdw{display:flex;flex-direction:column;gap:calc(var(--u)*.45);width:100%;height:100%;min-height:0}
+.cdz{flex:none;min-height:calc(var(--u)*3.2);border:.14em dashed #74c0fc;border-radius:.7em;background:#f1f8ff;padding:.25em .4em .35em;position:relative}
+.cdzl,.cdtl{display:block;font-size:calc(var(--u)*.78);font-weight:900;color:#1864ab;margin:0 0 .15em .2em}
+.cdtl{color:#868e96}
+.cdzi,.cdti{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);align-items:center}
+.cdt{flex:1 1 auto;min-height:0;transition:opacity .5s}
+.cdt.gone{display:none}
+.cd{position:relative;background:#fff;border-radius:.5em;padding:.15em .55em .2em;font-size:calc(var(--u)*1.05);font-weight:900;color:#1d2b3a;box-shadow:0 .15em 0 #ced4da,0 0 0 .12em #dee2e6;line-height:1.35;transition:opacity .5s,box-shadow .4s}
+.cd i{display:block;font-style:normal;font-size:.62em;color:#868e96;line-height:1.1}
+.cd.on.cd-q{box-shadow:0 .15em 0 #ffa8a8,0 0 0 .16em #e03131}
+.cd.on.cd-n{box-shadow:0 .15em 0 #a5d8ff,0 0 0 .16em #1c7ed6}
+.cd.on.cd-c{box-shadow:0 .15em 0 #ffd8a8,0 0 0 .16em #f59f00}
+.cd.on.cd-r{box-shadow:0 .15em 0 #b2f2bb,0 0 0 .16em #2b8a3e}
+.cdzi .cd{font-size:calc(var(--u)*.88)}
+.cdzi .cd.big{font-size:calc(var(--u)*1.3)}
+.cdti .cd{font-size:calc(var(--u)*.95)}
+.cd.dim{opacity:.3}
+.cdw.ph2 .cd{font-size:calc(var(--u)*.68)!important;padding:.05em .4em}
+.cdw.ph2 .cd i{display:none}
+.cdw.ph2 .cdz{min-height:0;padding:.15em .3em}
+.cdw.ph2 .cdzl{display:none}
+.cdw.ph2 .cdzi{gap:calc(var(--u)*.25)}
+.cdv{display:none;flex:1 1 0;min-height:0}
+.cdv.on{display:flex;align-items:center;justify-content:center}
+.cdvx{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.cdvx svg{width:100%;height:100%}
+
+.cdst{text-align:left}
+.cdw.game{height:auto}
+.cdw.game .cd{font-family:inherit;cursor:pointer;font-size:calc(var(--u)*.95)}
+.cdw.game .cdt.cover .cd{color:transparent;background:#ced4da;box-shadow:none}
+.cd.miss{box-shadow:0 0 0 .18em #e03131!important;background:#ffe3e3;animation:ckf 1s 3}
+.cd.extra{box-shadow:0 0 0 .14em #f59f00!important;background:#fff9db}
+.cd-s.on{box-shadow:0 .15em 0 #ced4da,0 0 0 .12em #adb5bd}
+.boxside .opt.pick{outline:.16em solid #1c7ed6}
 </style>
 </head>
 <body>
@@ -2670,27 +2706,73 @@ const SCCARD=n=>{const s=SCN[n];return `<div class="kwl kwcol"><div class="kwh k
 const KWEX1={sc:1,st:'有18個肉包和30個饅頭，平分裝進盒子，每盒的肉包一樣多，饅頭也一樣多，剛好分完，最多可以裝成幾盒？',clue:['平分裝進盒子','一樣多','剛好分完'],ask:'最多可以裝成幾盒？',tail:[],tags:{'18':'全部','30':'全部'}};
 const KWEX2={sc:5,st:'有一籃番茄，每12個一堆，或每18個一堆，都剛好分完，數量在100個以內，最多有幾個番茄？',clue:['每12個一堆','或每18個一堆','100個以內'],ask:'最多有幾個番茄？',tail:[],tags:{'12':'每一堆','18':'每一堆','100':'範圍'}};
 const KQ=(t,gap,on)=>({t,gap:Math.max(gap||0,t.length*115),on});
+/* ===== 2026-12 紙牌找線索：題目拆成卡片，挑出有用的卡，再用圖試試看 ===== */
+const CDTY={q:'問題',n:'數字',c:'線索',r:'範圍',s:'故事'};
+const cardFig=cards=>`<div class="cdw"><div class="cdz"><span class="cdzl">🧩 解題區</span><div class="cdzi"></div></div><div class="cdt"><span class="cdtl">🃏 桌上的卡</span><div class="cdti">${cards.map(([k,t,ty])=>`<div class="cd cd-${ty}" data-k="${k}"><i>${CDTY[ty]}</i>${esc(t)}</div>`).join('')}</div></div><div class="cdv"></div></div>`;
+function cdMove(r,k,big){const e=r.querySelector(`.cd[data-k="${k}"]`),z=r.querySelector('.cdzi');if(!e||!z)return;
+  const a=e.getBoundingClientRect();z.appendChild(e);e.classList.add('on');if(big)e.classList.add('big');const b=e.getBoundingClientRect();
+  e.style.transition='none';e.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`;e.offsetWidth;e.style.transition='transform 1s ease-in-out';e.style.transform='';try{SFX.tap()}catch(_){}}
+const cdPick=(ks,st,big)=>r=>ks.forEach((k,i)=>later(()=>cdMove(r,k,big),i*(st||1100)));
+const cdDim=ks=>r=>ks.forEach(k=>{const e=r.querySelector(`.cd[data-k="${k}"]`);if(e){e.classList.add('dim');try{SFX.tap()}catch(_){}}});
+function cdView(r,html){const t=r.querySelector('.cdt'),v=r.querySelector('.cdv');if(t)t.classList.add('gone');if(v){v.innerHTML=html;v.classList.add('on')}r.querySelectorAll('.cd.big').forEach(e=>e.classList.remove('big'));r.querySelector('.cdw')&&r.querySelector('.cdw').classList.add('ph2')}
+
+/* 試試看：18個肉包、30個饅頭分成 n 盒 */
+function trialSVG(n,A=18,B=30){const W=600,H=230,bw=Math.min(84,(W-150)/n-8);let g='';const ea=Math.floor(A/n),eb=Math.floor(B/n),ra=A-ea*n,rb=B-eb*n,ok=!ra&&!rb;
+  g+=LEG(14,14,'#ffa94d','肉包')+LEG(110,14,'#fff','饅頭').replace('fill="#fff"','fill="#fff" stroke="#495057"');
+  for(let k=0;k<n;k++){const x=10+k*(bw+8);g+=`<rect x="${x}" y="34" width="${bw}" height="160" rx="8" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/>`+T(x+bw/2,212,`第${k+1}盒`,{fs:15,col:'#e8590c'});
+    const per=Math.max(2,Math.floor((bw-6)/13));let i=0;
+    for(let j=0;j<ea;j++,i++)g+=`<circle class="cpop" cx="${f1(x+9+(i%per)*13)}" cy="${f1(48+Math.floor(i/per)*13)}" r="5.5" fill="#ffa94d" style="animation-delay:${(j*.12).toFixed(2)}s"/>`;
+    i=Math.ceil(i/per)*per;for(let j=0;j<eb;j++,i++)g+=`<circle class="cpop" cx="${f1(x+9+(i%per)*13)}" cy="${f1(52+Math.floor(i/per)*13)}" r="5.5" fill="#fff" stroke="#495057" stroke-width="1" style="animation-delay:${((ea+j)*.12).toFixed(2)}s"/>`}
+  const rx=W-120;
+  if(ra||rb){g+=`<g class="cpop" style="animation-delay:${((ea+eb)*.12+.3).toFixed(2)}s"><rect x="${rx}" y="34" width="110" height="160" rx="10" fill="#ffe3e3" stroke="#e03131" stroke-width="2.5"/>${T(rx+55,54,'分不完',{fs:18,col:'#e03131'})}`;
+    let i=0;for(let j=0;j<ra;j++,i++)g+=`<circle cx="${rx+18+(i%5)*18}" cy="${80+Math.floor(i/5)*18}" r="7" fill="#ffa94d"/>`;
+    i=Math.ceil(i/5)*5;for(let j=0;j<rb;j++,i++)g+=`<circle cx="${rx+18+(i%5)*18}" cy="${84+Math.floor(i/5)*18}" r="7" fill="#fff" stroke="#495057"/>`;
+    g+=(ra?T(rx+55,160,`剩${ra}個肉包`,{fs:15,col:'#e03131'}):'')+(rb?T(rx+55,ra?180:170,`剩${rb}個饅頭`,{fs:15,col:'#e03131'}):'')+'</g>'}
+  else g+=`<g class="cpop" style="animation-delay:${((ea+eb)*.12+.3).toFixed(2)}s">${T(rx+55,110,'✔',{fs:64,col:'#2b8a3e'})}${T(rx+55,170,'剛好分完',{fs:18,col:'#2b8a3e'})}</g>`;
+  return SVG(W,H,g)}
+
+/* 長條：每12個一堆、每18個一堆，一堆一堆接起來 */
+function pileBarSVG(){const W=600,H=230,x0=60,sx=4.6,X=v=>x0+v*sx;let g='';
+  const row=(per,y,col,cls,nm)=>{let s=T(x0-8,y+18,nm,{fs:16,col,anc:'end'});for(let v=0,k=0;v<108;v+=per,k++)s+=`<g class="hs ${cls}"><rect x="${f1(X(v))}" y="${y}" width="${f1(per*sx-2)}" height="36" rx="5" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="2"/>${T(X(v+per),y-10,v+per,{fs:15,col})}</g>`;return s};
+  g+=row(12,40,'#1c7ed6','pa','每12個')+row(18,140,'#e8590c','pb','每18個');
+  [36,72].forEach(v=>g+=`<line class="hs pm" x1="${f1(X(v))}" y1="40" x2="${f1(X(v))}" y2="196" stroke="#e03131" stroke-width="3"/>`);
+  g+=`<g class="hs pr"><line x1="${f1(X(100))}" y1="22" x2="${f1(X(100))}" y2="200" stroke="#2b8a3e" stroke-width="3" stroke-dasharray="7 5"/>${T(X(100),216,'100個以內',{fs:15,col:'#2b8a3e'})}<rect x="${f1(X(100))}" y="22" width="${f1(X(108)-X(100)+8)}" height="178" fill="#adb5bd" fill-opacity=".35"/></g>`;
+  return SVG(W,H,g)}
+const flagView=h=>`<div class="cdvx">${h}</div>`;
+
+const CARD_EX1=[['a','文華有','s'],['b','18個肉包','n'],['c','和30個饅頭','n'],['d','要平分裝進盒子','c'],['e','每盒的肉包一樣多，饅頭也一樣多','c'],['f','剛好分完','c'],['q','最多可以裝成幾盒？','q']];
+const CARD_EX2=[['a','有一籃番茄','s'],['b','每12個一堆','n'],['c','或每18個一堆','n'],['d','都剛好分完','c'],['e','數量在100個以內','r'],['q','最多有幾個番茄？','q']];
+const tryStep=(n,t)=>AQ(t,2600,r=>{cdView(r,flagView(trialSVG(n)))});
+const LS_CARD1=LS('紙牌找線索：肉包和饅頭',()=>cardFig(CARD_EX1),()=>[
+  AQ('這一題，我們像玩紙牌一樣，把題目拆成好幾張卡。',1000),
+  AQ('先拿出問題卡：「最多可以裝成幾盒？」我們要找的，是盒子的數量。',1600,cdPick(['q'],0,1)),
+  AQ('再來，數字卡：18個肉包、30個饅頭。這兩個數字是全部的肉包和饅頭。',2400,cdPick(['b','c'])),
+  AQ('還有哪些卡有用？「平分裝進盒子」「一樣多」「剛好分完」，這三張告訴我們：全部的東西要分開。',3400,cdPick(['d','e','f'])),
+  AQ('「文華有」這張卡，不影響計算，可以放旁邊。',1200,cdDim(['a'])),
+  tryStep(4,'現在用圖試試看。先試4盒：18個肉包分成4盒，每盒4個，還剩2個，分不完。'),
+  tryStep(3,'試試3盒：肉包每盒6個，饅頭每盒10個，都剛好分完。'),
+  tryStep(6,'試試6盒：肉包每盒3個，饅頭每盒5個，也剛好分完。'),
+  tryStep(9,'試試9盒：肉包每盒2個，可以；可是30個饅頭分成9盒，每盒3個，還剩3個，分不完。'),
+  AQ('你發現了嗎？盒子的數量，要能剛好分完18，也要能剛好分完30。這種數，就叫做18和30的公因數。',1500,(r,eq)=>eq('18和30的公因數：1、2、3、6')),
+  AQ('題目問最多幾盒，所以要找最大的那一個：6，就是最大公因數。答案是最多6盒。',2600,(r,eq)=>{cdView(r,flagView(trialSVG(6)));eq('最大公因數＝6　→　最多6盒')})]);
+const LS_CARD2=LS('紙牌找線索：番茄',()=>cardFig(CARD_EX2),()=>[
+  AQ('再玩一題。先拿問題卡：「最多有幾個番茄？」這次要找的是番茄的總數，是全部。',1600,cdPick(['q'],0,1)),
+  AQ('數字卡：每12個一堆、每18個一堆。這次12和18是每一堆有幾個，不是全部。',2400,cdPick(['b','c'])),
+  AQ('「都剛好分完」告訴我們：一堆一堆合起來，剛好是全部，不會多出來。',1500,cdPick(['d'])),
+  AQ('「100個以內」是範圍，最後會用到。',1500,cdPick(['e'])),
+  AQ('「有一籃番茄」不影響計算，放旁邊。',1200,cdDim(['a'])),
+  AQ('用圖試試看：每12個一堆，一堆一堆合起來：12、24、36、48。',5200,r=>{cdView(r,flagView(pileBarSVG()));later(()=>rv(r,'.pa',520),200)}),
+  AQ('每18個一堆：18、36、54。',3600,r=>rv(r,'.pb',560)),
+  AQ('36的時候，兩種堆法都剛好，一樣長。72的時候，也一樣長。',2000,r=>rv(r,'.pm',900)),
+  AQ('全部的數量，要剛好是12的倍數，也剛好是18的倍數，這種數叫做公倍數：36、72、108。',1500,(r,eq)=>eq('12和18的公倍數：36、72、108……')),
+  AQ('再看範圍卡：100個以內，108太多了，所以最多是72個。',2000,(r,eq)=>{rv(r,'.pr',100);eq('100個以內　→　最多72個')}),
+  AQ('記住三張提問卡：題目問什麼？數字代表什麼？東西要分開，還是合起來？',1500),
+  AQ('給的是全部，要分開，就找公因數；給的是每一份，要合起來，就找公倍數。',1500),
+  keyLine('kwa')]);
+
 const LESSON_KW={k:'c8',name:'看懂題目',steps:[
- LS('三色筆：肉包和饅頭',()=>kwFig(KWEX1),()=>[
-  KQ('六年級的應用題，最難的是看懂題目。今天教你一個看題目的方法。',1200),
-  KQ('先不要急著算。我們把數字藏起來，先看這個故事在說什麼。',1200),
-  KQ('故事說：有肉包和饅頭，要平分裝進盒子裡。',1500,r=>scGo(r,1,{a:6,b:10,g:2,st:.12})),
-  KQ('這是全部的東西，要分開。',1200),
-  KQ('現在打開數字，用三種顏色的筆：藍色圈數字，橘色畫線索，紅色框問題。',1200,r=>{const a=r.querySelector('.kwa');if(a)a.innerHTML=''}),
-  KQ('藍色圈數字：18和30。',1500,r=>kwOpen(r)),
-  KQ('想一想，18和30是什麼？是全部的肉包和全部的饅頭。',1500,r=>kwTags(r)),
-  KQ('再用橘色畫線索：平分裝進盒子、一樣多、剛好分完。',3200,r=>kwMark(r,'kc')),
-  KQ('最後用紅色框問題：最多可以裝成幾盒？',1500,r=>kwMark(r,'kq')),
-  KQ('全部的東西要分開，就找最大公因數。18和30的最大公因數是6，所以最多可以裝成6盒。',5600,(r,eq)=>{scGo(r,1,{a:18,b:30,g:6,st:.1});eq('18和30的最大公因數＝6　→　最多6盒')})]),
- LS('三色筆：番茄',()=>kwFig(KWEX2),()=>[
-  KQ('再看一題，一樣先藏數字。故事說：番茄一堆一堆放，不管怎麼堆都剛好。',1500),
-  KQ('這次題目告訴我們的，是每一堆有幾個，不是全部。每一堆要合起來。',1500),
-  KQ('打開數字：12、18和100。12和18是每一堆，100是最多不能超過的數。',2000,r=>{kwOpen(r);later(()=>kwTags(r),1500)}),
-  KQ('用橘色畫線索：每12個一堆、或每18個一堆、100個以內。紅色框問題：最多有幾個番茄？',3500,r=>{kwMark(r,'kc');later(()=>kwMark(r,'kq'),2800)}),
-  KQ('每一堆合起來，就找最小公倍數。12和18的最小公倍數是36。',6500,(r,eq)=>{scGo(r,5,{a:12,b:18,hi:100,max:110});eq('12和18的最小公倍數＝36')}),
-  KQ('36、72，再下一個108就超過100了，所以最多是72個。',1800,(r,eq)=>eq('36、72、108（超過100）　→　最多72個')),
-  KQ('你發現了嗎？兩題都問「最多」，可是一題找最大公因數，一題找最小公倍數。所以不能只看「最多」兩個字，要看整個情境。',1500),
-  keyLine('kwa')]),
+ LS_CARD1,
+ LS_CARD2,
  LS('分開的三種情境',()=>SCCARD(1),()=>[
   KQ('要分開的題目，常常只有三種情境。',1000),
   ...[1,2,3].map(n=>KQ(['','第一種：分給人、裝成盒。兩種東西，每人或每盒要一樣多。','第二種：剪成正方形。一張長方形的紙，剪成一樣大的正方形。','第三種：四周種樹。在長方形的四周種樹，角落都要種，每棵樹的距離都一樣。'][n],scDur(n)*1000+600,r=>{swapTo(r,SCCARD(n));later(()=>{const rr=r.querySelector('.kwa');rr&&(rr.innerHTML=scAnim(n))},120)})),
@@ -2742,29 +2824,38 @@ REND.det=rDet;
 
 /* 自己找重點：自己框，沒框的遮起來 */
 function BXQ(){const it=kbPick(()=>true),C=kbChunks(it,pick(KINTRO));return {type:'box',stem:C.map(x=>x.t).join(''),chunks:C,kw:it,noTeach:1,hint:'把數字、線索、問題都框起來，只是故事的部分不用框。'}}
-INSTR.box='把重要的部分點一點框起來，再按「只看我框的」。';
-function rBox(q,host,ctx){buildShell(q,host,ctx);const st=$('.stem',host),C=q.chunks;
-  st.innerHTML=ckHtml(C);st.classList.add('ckq','ckt');
+INSTR.box='像玩紙牌一樣：把有用的卡點進解題區，再按「只看解題區」。';
+function rBox(q,host,ctx){buildShell(q,host,ctx);const st=$('.stem',host),C=q.chunks,it=q.kw,fam=SCN[it.sc].f;
+  const order=shuffle(C.map((c,i)=>i));
+  st.innerHTML=`<div class="cdw game"><div class="cdz"><span class="cdzl">🧩 解題區（放有用的卡）</span><div class="cdzi"></div></div><div class="cdt"><span class="cdtl">🃏 桌上的卡（點一下就移過去）</span><div class="cdti">${order.map(i=>`<button class="cd" data-i="${i}">${esc(ckClean(C[i].t))}</button>`).join('')}</div></div></div>`;
+  st.classList.add('cdst');
   const side=document.createElement('div');side.className='opts boxside';
-  side.innerHTML=`<div class="bxn" id="bxN">已經框了 0 段</div><button class="btn y big" id="bxGo">👀 只看我框的</button><div class="bxj" style="display:none"><div class="bxa">只看框起來的部分，還能解題嗎？</div><button class="opt c0" data-j="1">✅ 還能解題</button><button class="opt c1" data-j="0">❌ 不能解題</button></div>`;
+  side.innerHTML=`<div class="bxn" id="bxN">解題區有 0 張卡</div><button class="btn y big" id="bxGo">👀 只看解題區</button>
+   <div class="bxj bx1" style="display:none"><div class="bxa">只看解題區的卡，還能解題嗎？</div><button class="opt c0" data-j="1">✅ 還能解題</button><button class="opt c1" data-j="0">❌ 不能解題</button></div>
+   <div class="bxj bx2" style="display:none"><div class="bxa">東西要分開，還是合起來？</div><button class="opt c0" data-f="G">🍰 分開（公因數）</button><button class="opt c1" data-f="L">🧱 合起來（公倍數）</button></div>`;
   host.appendChild(side);fbEl(host);
-  const S2=$$('.ck',st);let stage=0,done=false;
-  const cnt=()=>{$('#bxN',side).textContent=`已經框了 ${S2.filter(e=>e.classList.contains('bx')).length} 段`};
-  S2.forEach((e,i)=>e.onclick=()=>{if(stage||done||ctx.dead())return;if(!guard(150))return;e.classList.toggle('bx');SFX.tap();cnt();TTS.stop();speakSeq([ckClean(C[i].t)])});
-  $('#bxGo',side).onclick=()=>{if(stage||done||ctx.dead()||!guard(400))return;const n=S2.filter(e=>e.classList.contains('bx')).length;
-    if(!n){ctx.hint({hint:'先點一點，把重要的部分框起來。'});return}
-    if(n===C.length){ctx.hint({hint:'全部框起來就沒有練到喔！把只是故事的部分取消。'});return}
-    stage=1;S2.forEach(e=>{if(!e.classList.contains('bx'))e.classList.add('hid')});$('#bxGo',side).style.display='none';$('.bxj',side).style.display='';SFX.tap();speakSeq(['只看框起來的部分。還能解題嗎？'])};
-  const judge=yes=>{if(done||ctx.dead()||!guard(300))return;done=true;TTS.stop();
-    const box=S2.map(e=>e.classList.contains('bx')),miss=C.map((c,i)=>i).filter(i=>C[i].need&&!box[i]),ext=C.map((c,i)=>i).filter(i=>!C[i].need&&box[i]);
-    S2.forEach((e,i)=>{e.classList.remove('hid');if(miss.includes(i))e.classList.add('miss');if(ext.includes(i))e.classList.add('extra')});
-    $$('.bxj .opt',side).forEach(b=>{b.classList.add(+b.dataset.j===(miss.length?0:1)?'ok':'off')});
-    const right=yes===!miss.length,ok=right&&!miss.length&&ext.length<=1;
+  const Z=$('.cdzi',st),TB=$('.cdti',st),K=$$('.cd',st);let stage=0,done=false,yes=null;
+  const cnt=()=>{$('#bxN',side).textContent=`解題區有 ${Z.children.length} 張卡`};
+  const flip=(e,to)=>{const a=e.getBoundingClientRect();to.appendChild(e);const b=e.getBoundingClientRect();e.style.transition='none';e.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`;e.offsetWidth;e.style.transition='transform .6s ease-in-out';e.style.transform=''};
+  K.forEach(e=>e.onclick=()=>{if(stage||done||ctx.dead())return;if(!guard(200))return;const inZ=e.parentNode===Z;flip(e,inZ?TB:Z);e.classList.toggle('on',!inZ);SFX.tap();cnt();TTS.stop();speakSeq([ckClean(C[+e.dataset.i].t)])});
+  $('#bxGo',side).onclick=()=>{if(stage||done||ctx.dead()||!guard(400))return;const n=Z.children.length;
+    if(!n){ctx.hint({hint:'先點一點，把有用的卡移到解題區。'});return}
+    if(n===C.length){ctx.hint({hint:'全部的卡都放進去就沒有練到喔！把只是故事的卡放回桌上。'});return}
+    stage=1;$('.cdt',st).classList.add('cover');$('#bxGo',side).style.display='none';$('.bx1',side).style.display='';SFX.tap();speakSeq(['只看解題區的卡。還能解題嗎？'])};
+  $$('.bx1 .opt',side).forEach(b=>b.onclick=()=>{if(stage!==1||done||ctx.dead()||!guard(300))return;yes=b.dataset.j==='1';b.classList.add('pick');$$('.bx1 .opt',side).forEach(x=>x.disabled=true);stage=2;$('.bx2',side).style.display='';TTS.stop();speakSeq(['再想一想：東西要分開，還是合起來？'])});
+  $$('.bx2 .opt',side).forEach(b=>b.onclick=()=>{if(stage!==2||done||ctx.dead()||!guard(300))return;done=true;TTS.stop();const fOk=b.dataset.f===fam;
+    $$('.bx2 .opt',side).forEach(x=>x.classList.add(x.dataset.f===fam?'ok':'off'));
+    $('.cdt',st).classList.remove('cover');
+    const inZ=i=>[...Z.children].some(e=>+e.dataset.i===i),miss=C.map((c,i)=>i).filter(i=>C[i].need&&!inZ(i)),ext=C.map((c,i)=>i).filter(i=>!C[i].need&&inZ(i));
+    K.forEach(e=>{const i=+e.dataset.i,c=C[i];e.insertAdjacentHTML('afterbegin',`<i>${({q:'問題',n:'數字',t:'尾巴',c:'線索','':'故事'})[c.k]}</i>`);e.classList.add('cd-'+({q:'q',n:'n',t:'r',c:'c','':'s'})[c.k]);if(miss.includes(i))e.classList.add('miss');if(ext.includes(i))e.classList.add('extra');if(c.need)e.classList.add('on')});
+    $$('.bx1 .opt',side).forEach(x=>x.classList.add(+x.dataset.j===(miss.length?0:1)?'ok':'off'));
+    const right=yes===!miss.length,ok=right&&!miss.length&&ext.length<=1&&fOk;
     let w='';
-    if(miss.length){const c=C[miss[0]];w=`漏掉了「${ckClean(c.t)}」${miss.length>1?`，一共漏掉${miss.length}段`:''}。${KWHY[c.k]}`+(right?'你判斷得對，少了它真的不能解。':'')}
-    else w='重要的都框到了！'+(ext.length?`「${ext.map(i=>ckClean(C[i].t)).join('、')}」只是故事，不框也可以喔。`:'框得剛剛好！')+(right?'':'只看框起來的部分，其實還能解題。');
-    q.why=w;ctx.finish(ok,q,!ok)};
-  $$('.bxj .opt',side).forEach(b=>b.onclick=()=>judge(b.dataset.j==='1'));
+    if(miss.length){const c=C[miss[0]];w=`漏掉了「${ckClean(c.t)}」${miss.length>1?`，一共漏掉${miss.length}張`:''}。${KWHY[c.k]}`}
+    else w='有用的卡都找到了！'+(ext.length?`「${ext.map(i=>ckClean(C[i].t)).join('、')}」只是故事，不放也可以。`:'');
+    w+=fOk?`東西要${fam==='G'?'分開，找最大公因數':'合起來，找最小公倍數'}，你答對了。`:`這一題的東西要${fam==='G'?'分開，找最大公因數':'合起來，找最小公倍數'}。`;
+    w+=`這是第${it.sc}種：${SCN[it.sc].name}。`;
+    q.why=w;ctx.finish(ok,q,!ok)});
   ctx.auto=()=>{};ctx.autoWrong=()=>false;ctx.speakTail=[];ctx.speakEnd=()=>{};
 }
 REND.box=rBox;
@@ -2781,7 +2872,7 @@ const LV=[
  {id:8,ic:'🔎',name:'考卷題庫',sub:'先看懂題目，再算答案',les:null,count:10,first:KB_1,mk:[[1,KB_1],[2,KB_2],[3,KB_3]]},
  {id:9,ic:'🃏',name:'這是哪一種？',sub:'不用算，認出是哪一種情境',les:null,count:10,first:SCQ,mk:[[1,SCQ],[2,SCQ],[3,SCQ]]},
  {id:10,ic:'🕵️',name:'偵探模式',sub:'遮住一段，還能解題嗎？',les:null,count:10,first:DTQ,mk:[[1,DTQ],[2,DTQ],[3,DTQ]]},
- {id:11,ic:'✏️',name:'自己找重點',sub:'框出重要的部分，沒框的會遮起來',les:null,count:8,first:BXQ,mk:[[1,BXQ],[2,BXQ],[3,BXQ]]}
+ {id:11,ic:'🃏',name:'紙牌找線索',sub:'挑出有用的卡，判斷要分開還是合起來',les:null,count:8,first:BXQ,mk:[[1,BXQ],[2,BXQ],[3,BXQ]]}
 ];
 function qKey(q){return q.stem+'|'+JSON.stringify([q.ans,q.blanks,q.opts&&q.opts.map(o=>o.t||o.say||o)])}
 function tryMake(fn,seen){for(let t=0;t<16;t++){try{const q=fn();if(!q)continue;const k=qKey(q);if(seen&&seen.has(k))continue;seen&&seen.add(k);return q}catch(e){(window.__qerr=window.__qerr||[]).push(String(e&&e.stack||e))}}return null}
