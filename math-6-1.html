@@ -1006,6 +1006,11 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .boxside .bxn{text-align:center;font-weight:900;color:#495057}
 .boxside .bxa{text-align:center;font-weight:900;font-size:calc(var(--u)*1.15);color:#1d2b3a}
 .boxside .bxj{display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+
+.hs{opacity:0;transition:opacity .5s}
+.hs.sh{opacity:1}
+.blk .bl{animation:blk .5s 4 alternate}
+@keyframes blk{to{opacity:.15}}
 </style>
 </head>
 <body>
@@ -1340,7 +1345,7 @@ function cutFig(W,H,sd,o={}){const sc=Math.min(420/W,240/H),w=W*sc,h=H*sc,x0=60,
   if(sd){const m=W/sd,n=H/sd;for(let i=1;i<m;i++)s+=`<line class="drawln" pathLength="100" x1="${f1(x0+i*sd*sc)}" y1="${y0}" x2="${f1(x0+i*sd*sc)}" y2="${f1(y0+h)}" stroke="#1c7ed6" stroke-width="${m>30?.8:1.5}"/>`;
     for(let j=1;j<n;j++)s+=`<line class="drawln" pathLength="100" x1="${x0}" y1="${f1(y0+j*sd*sc)}" x2="${f1(x0+w)}" y2="${f1(y0+j*sd*sc)}" stroke="#1c7ed6" stroke-width="${n>30?.8:1.5}"/>`;
     s+=`<rect class="cpop" x="${x0}" y="${y0}" width="${f1(sd*sc)}" height="${f1(sd*sc)}" fill="#ffa94d88" stroke="#e8590c" stroke-width="2.5"/>`}
-  s+=T(x0+w/2,y0-14,`${W}公分`,{fs:15,col:'#1864ab'})+T(x0-8,y0+h/2,`${H}公分`,{fs:15,anc:'end',col:'#1864ab'});
+  s+=T(x0+w/2,y0-14,`${W}公分`,{fs:21,col:'#1864ab'})+T(x0-8,y0+h/2,`${H}公分`,{fs:15,anc:'end',col:'#1864ab'});
   if(sd&&o.cnt)s+=T(x0+w/2,y0+h+20,`${W}÷${sd}＝${W/sd}，${H}÷${sd}＝${H/sd}，${W/sd}×${H/sd}＝${W*H/sd/sd}`,{fs:14,col:'#c2255c'});
   return SVG(x0+w+20,y0+h+(sd&&o.cnt?36:12),s)}
 /* 直式除法 */
@@ -2352,6 +2357,132 @@ function grpGo(rt){const tok=(window.__grpTok=(window.__grpTok||0)+1);
     const G=[...v.querySelectorAll('.cgrp')],n=G.length||1;G.forEach((g,k)=>later(()=>{if(tok!==window.__grpTok||!g.isConnected)return;g.style.opacity='1';if(k<6||k%3===0){try{SFX.tap()}catch(e){}}},250+k*Math.min(260,2400/n)))},60)}
 const SAY=(t,e,f)=>({t,gap:Math.max(f&&f.indexOf('cgrp')>=0?3200:1500,t.length*110),on:(r,eq)=>{if(f){swapTo(r,f);if(f.indexOf('cgrp')>=0)grpGo(r)}if(e)eq(e)}});
 const KEYBOX=ks=>LS('重要的話',SW(`<div class="sumb3">${ks.map((k,i)=>`<div class="pop1" style="animation-delay:${i*.3}s"><span>🔑</span>${esc(KEYS[k])}</div>`).join('')}</div>`),()=>['記住這些重要的話。',...ks.map(k=>({t:KEYS[k]+'。',gap:1200}))]);
+/* ===== 2026-12 生活中的應用：先看畫面，再列出來，最後才說名稱 ===== */
+function rv(r,sel,st,first){const L=[...r.querySelectorAll(sel)];L.forEach((e,i)=>later(()=>{e.classList.add('sh');try{SFX.tap()}catch(_){}},(first||0)+i*(st||600)));return (first||0)+L.length*(st||600)}
+function gsw(r,id){r.querySelectorAll('.gs').forEach(e=>e.classList.remove('sh'));const e=r.querySelector('.gs.'+id);if(e){e.classList.add('sh');try{SFX.tap()}catch(_){}}}
+const AQ=(t,gap,on)=>({t,gap:gap||900,on});
+const LEG=(x,y,col,t)=>`<circle cx="${x}" cy="${y}" r="11" fill="${col}"/>`+T(x+16,y,t,{fs:22,anc:'start'});
+
+/* 時間線：兩種東西每隔幾分鐘出現一次 */
+function tlFig(o){const{a,b,M,na,nb,ca,cb,lab}=o,W=600,H=330,x0=30,x1=W-56,sx=(x1-x0)/M,y=150,X=v=>x0+v*sx;let g='';
+  g+=LEG(30,20,ca,na+`：每${a}分鐘`)+LEG(320,20,cb,nb+`：每${b}分鐘`);
+  g+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#1d2b3a" stroke-width="3"/>`;
+  for(let v=0;v<=M;v++){const big=v%lab===0;g+=`<line x1="${f1(X(v))}" y1="${y-(big?8:4)}" x2="${f1(X(v))}" y2="${y+(big?8:4)}" stroke="#495057" stroke-width="${big?2:1}"/>`;if(big)g+=T(X(v),y+24,v,{fs:17,col:'#495057'})}
+  g+=T(x0+10,y+48,o.start,{fs:16,col:'#868e96'})+T(W-26,y+24,'分鐘',{fs:16,col:'#868e96'});
+  for(let v=a;v<=M;v+=a)g+=`<g class="hs ta"><circle class="bl" cx="${f1(X(v))}" cy="${y-38}" r="16" fill="${ca}" stroke="#fff" stroke-width="2"/>${T(X(v),y-68,v,{fs:21,col:ca})}</g>`;
+  for(let v=b;v<=M;v+=b)g+=`<g class="hs tb"><circle class="bl" cx="${f1(X(v))}" cy="${y+66}" r="16" fill="${cb}" stroke="#fff" stroke-width="2"/>${T(X(v),y+96,v,{fs:21,col:cb})}</g>`;
+  const L=lcm(a,b);g+=`<rect class="hs tm" x="${f1(X(L)-22)}" y="${y-86}" width="44" height="196" rx="10" fill="none" stroke="#e03131" stroke-width="3.5"/>`;
+  const ma=[],mb=[];for(let v=a;v<=M;v+=a)ma.push(v);for(let v=b;v<=M;v+=b)mb.push(v);
+  g+=`<g class="hs tl1">${T(x0,H-46,`${na}：${ma.join('、')}　（${a}的倍數）`,{fs:21,col:ca,anc:'start'})}</g>`;
+  g+=`<g class="hs tl2">${T(x0,H-18,`${nb}：${mb.join('、')}　（${b}的倍數）`,{fs:21,col:cb,anc:'start'})}</g>`;
+  return SW(SVG(W,H,g))}
+function tlBlink(r){r.querySelectorAll('.tm').forEach(e=>e.classList.add('sh'));const L=[...r.querySelectorAll('.ta.sh,.tb.sh')];const last=x=>x[x.length-1];[last([...r.querySelectorAll('.ta')]),last([...r.querySelectorAll('.tb')])].forEach(e=>e&&e.classList.add('blk'))}
+
+/* 紅燈藍燈 */
+const APP_LIGHT=LS('紅燈藍燈',()=>tlFig({a:6,b:10,M:30,lab:2,na:'紅燈',nb:'藍燈',ca:'#e03131',cb:'#1c7ed6',start:'上午10時'}),()=>[
+  QSAY('紅燈每6分鐘閃一次，藍燈每10分鐘閃一次，上午10時同時閃，下一次同時閃是幾時幾分？'),
+  AQ('先不要急著算。我們把時間畫成一條時間線，從上午10時開始，一格是1分鐘。',900),
+  AQ('紅燈每6分鐘閃一次：第6分鐘閃，第12分鐘閃，再來是第18、第24、第30分鐘。',3800,r=>rv(r,'.ta',750)),
+  AQ('藍燈每10分鐘閃一次：第10分鐘閃，第20分鐘閃，第30分鐘也閃。',2500,r=>rv(r,'.tb',800)),
+  AQ('你看！第30分鐘，紅燈和藍燈同時閃了。',2200,r=>tlBlink(r)),
+  AQ('紅燈閃的時間：6、12、18、24、30，都是6的倍數。藍燈閃的時間：10、20、30，都是10的倍數。',1500,r=>rv(r,'.tl1,.tl2',1500)),
+  AQ('兩種燈都閃的時間，是6和10的公倍數。第一次一起閃，就是最小公倍數，也就是30。',1500,(r,eq)=>eq('6和10的最小公倍數＝30')),
+  AQ('所以，上午10時再過30分鐘，是上午10時30分。',1500,(r,eq)=>eq('10時＋30分＝10時30分')),
+  AQ('數字小的時候，像這樣一個一個列出來就可以了。數字大的時候，列很久，就可以用短除法很快算出最小公倍數。',1200)],
+  '紅燈每6分鐘閃一次，藍燈每10分鐘閃一次，上午10時同時閃，下一次同時閃是幾時幾分？');
+
+/* 小火車和纜車 */
+const APP_TRAIN=LS('小火車和纜車',()=>tlFig({a:12,b:30,M:60,lab:6,na:'小火車',nb:'纜車',ca:'#e8590c',cb:'#2b8a3e',start:'上午8時40分'}),()=>[
+  QSAY('小火車每12分鐘開一班，纜車每30分鐘開一班，上午8時40分同時出發，下一次同時出發是幾時幾分？'),
+  AQ('先不要急著算。我們把時間畫成一條時間線，從上午8時40分開始。',900),
+  AQ('小火車每12分鐘開一班：第12、24、36、48、60分鐘開。',3800,r=>rv(r,'.ta',750)),
+  AQ('纜車每30分鐘開一班：第30、60分鐘開。',2000,r=>rv(r,'.tb',900)),
+  AQ('你看！第60分鐘，小火車和纜車同時出發了。',2200,r=>{tlBlink(r);later(()=>rv(r,'.tl1,.tl2',900),900)}),
+  AQ('兩邊都有的60，是12和30的最小公倍數。',1500,(r,eq)=>eq('12和30的最小公倍數＝60')),
+  AQ('60分鐘就是1小時。上午8時40分再過1小時，是上午9時40分。',1500,(r,eq)=>eq('8時40分＋1小時＝9時40分'))],
+  '小火車每12分鐘開一班，纜車每30分鐘開一班，上午8時40分同時出發，下一次同時出發是幾時幾分？');
+
+/* 包餛飩：兩疊盒子，高度跟顆數一樣比例，36顆時一樣高 */
+function boxStackFig(){const W=560,H=330,base=300,u=4.6;let g='';
+  const col=(x,per,n,c,name)=>{let s='';for(let k=0;k<n;k++){const h=per*u,y=base-(k+1)*h;s+=`<g class="hs ${name}"><rect x="${x}" y="${f1(y)}" width="150" height="${f1(h-3)}" rx="6" fill="${c}" stroke="#495057" stroke-width="1.5"/>${T(x+75,y+h/2,`第${k+1}盒 ${per}顆`,{fs:19})}${T(x+(name==='sa'?-30:180),y+4,per*(k+1),{fs:22,col:'#1d2b3a'})}</g>`}return s};
+  g+=T(155,22,'每12顆一盒',{fs:22,col:'#1864ab'})+T(395,22,'每18顆一盒',{fs:22,col:'#d9480f'});
+  g+=col(80,12,4,'#d0ebff','sa')+col(320,18,2,'#ffe8cc','sb');
+  g+=`<line x1="40" y1="${base}" x2="${W-40}" y2="${base}" stroke="#1d2b3a" stroke-width="3"/>`;
+  const y36=base-36*u;g+=`<g class="hs sm"><line x1="40" y1="${f1(y36)}" x2="${W-40}" y2="${f1(y36)}" stroke="#e03131" stroke-width="3" stroke-dasharray="8 5"/>${T(W-46,y36-14,'36顆',{fs:22,col:'#e03131',anc:'end'})}</g>`;
+  return SW(SVG(W,H,g))}
+const APP_WONTON=LS('包餛飩',boxStackFig,()=>[
+  QSAY('小華包了一些餛飩，每12顆裝一盒，或每18顆裝一盒，都剛好裝完，小華最少包了幾顆餛飩？'),
+  AQ('先不要急著算。我們把餛飩一盒一盒疊起來看看。',900),
+  AQ('每12顆裝一盒：一盒12顆，兩盒24顆，再來是36顆、48顆。',3600,r=>rv(r,'.sa',850)),
+  AQ('每18顆裝一盒：一盒18顆，兩盒36顆。',2000,r=>rv(r,'.sb',900)),
+  AQ('你看！36顆的時候，兩種裝法都剛好裝完。',2000,r=>rv(r,'.sm',300)),
+  AQ('12的倍數是12、24、36，18的倍數是18、36，兩邊都有的36，就是12和18的公倍數。最少，就是最小公倍數。',1500,(r,eq)=>eq('12和18的最小公倍數＝36')),
+  AQ('所以小華最少包了36顆餛飩。',1500)],
+  '小華包了一些餛飩，每12顆裝一盒，或每18顆裝一盒，都剛好裝完，小華最少包了幾顆餛飩？');
+
+/* 拼正方形：長18、寬12的卡片拼成36×36 */
+function tileFig(){const W=560,H=360,u=7,x0=150,y0=40;let g='';
+  const t=(c,r,n,cls)=>`<g class="hs ${cls}"><rect x="${x0+c*18*u}" y="${y0+r*12*u}" width="${18*u-3}" height="${12*u-3}" rx="4" fill="#ffd8a8" stroke="#e8590c" stroke-width="2"/>${T(x0+c*18*u+9*u,y0+r*12*u+6*u,n,{fs:28})}</g>`;
+  g+=t(0,0,1,'t0');g+=t(1,0,2,'t1');g+=t(0,1,3,'t2')+t(0,2,5,'t2');g+=t(1,1,4,'t3')+t(1,2,6,'t3');
+  g+=T(x0+9*u,y0-12,'18',{fs:21,col:'#1864ab'});
+  g+=`<g class="hs t1">${T(x0+27*u,y0-12,'36',{fs:21,col:'#1864ab'})}</g>`;
+  g+=T(x0-22,y0+6*u,'12',{fs:21,col:'#1864ab'});
+  g+=`<g class="hs t2">${T(x0-22,y0+18*u,'24',{fs:21,col:'#1864ab'})}${T(x0-22,y0+30*u,'36',{fs:21,col:'#1864ab'})}</g>`;
+  g+=`<rect class="hs t3" x="${x0-4}" y="${y0-4}" width="${36*u+5}" height="${36*u+5}" fill="none" stroke="#e03131" stroke-width="3.5"/>`;
+  g+=T(x0+18*u,y0+36*u+30,'一張長方形：長18公分、寬12公分',{fs:20,col:'#495057'});
+  return SW(SVG(W,H,g))}
+const APP_TILE=LS('拼正方形',()=>{const s=tileFig();return s.replace('class="hs t0"','class="hs t0 sh"')},()=>[
+  QSAY('用長18公分、寬12公分的長方形，排成一個正方形，邊長最短是幾公分？'),
+  AQ('先不要急著算。我們把長方形一張一張拼起來看看。',900),
+  AQ('橫的方向，一張一張往右拼：18、36公分。',1600,r=>rv(r,'.t1',600)),
+  AQ('直的方向，一張一張往下拼：12、24、36公分。',2000,r=>rv(r,'.t2',800)),
+  AQ('你看！橫的拼到36公分，直的也拼到36公分，長和寬一樣長，變成正方形了。',2000,r=>rv(r,'.t3',700)),
+  AQ('18的倍數和12的倍數，兩邊都有的36，是18和12的最小公倍數。',1500,(r,eq)=>eq('18和12的最小公倍數＝36')),
+  AQ('所以正方形的邊長最短是36公分，一共用了6張長方形。',1500,(r,eq)=>eq('2×3＝6張'))],
+  '用長18公分、寬12公分的長方形，排成一個正方形，邊長最短是幾公分？');
+
+/* 剪正方形：試不同的邊長 */
+function cutTryFig(){const W=600,H=340,u=11,x0=135,y0=60,L=30,Wd=18;let g='';
+  g+=`<rect x="${x0}" y="${y0}" width="${L*u}" height="${Wd*u}" fill="#e7f5ff" stroke="#1d2b3a" stroke-width="3"/>`;
+  g+=T(x0+L*u/2,y0+Wd*u+28,'長30公分',{fs:22})+T(x0-62,y0+Wd*u/2,'寬18公分',{fs:22});
+  [2,3,6,9].forEach(s=>{let q=`<g class="hs gs g${s}">`;const nx=Math.floor(L/s),ny=Math.floor(Wd/s);
+    for(let i=1;i<=nx;i++)if(i*s<L)q+=`<line x1="${x0+i*s*u}" y1="${y0}" x2="${x0+i*s*u}" y2="${y0+ny*s*u}" stroke="#e8590c" stroke-width="${s<4?1.2:2.2}"/>`;
+    for(let j=1;j<=ny;j++)if(j*s<Wd)q+=`<line x1="${x0}" y1="${y0+j*s*u}" x2="${x0+nx*s*u}" y2="${y0+j*s*u}" stroke="#e8590c" stroke-width="${s<4?1.2:2.2}"/>`;
+    if(s===6){let k=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)q+=T(x0+(i+.5)*s*u,y0+(j+.5)*s*u,++k,{fs:24,col:'#1864ab'})}
+    if(L%s)q+=`<rect x="${x0+nx*s*u}" y="${y0}" width="${(L%s)*u}" height="${Wd*u}" fill="#ffc9c9" stroke="#e03131" stroke-width="2.5"/>`+T(x0+nx*s*u+(L%s)*u/2+20,y0-14,`剩${L%s}公分`,{fs:20,col:'#e03131'});
+    q+=T(W/2,26,`邊長${s}公分：長${L%s?`剪${nx}個還剩${L%s}公分`:`剪${nx}個`}，寬剪${ny}個`,{fs:22,col:L%s?'#e03131':'#2b8a3e'})+'</g>';g+=q});
+  return SW(SVG(W,H,g))}
+const APP_CUT=LS('剪正方形',cutTryFig,()=>[
+  QSAY('一張長30公分、寬18公分的色紙，剪成一樣大的正方形，邊長是整數公分，正方形的邊長最長是幾公分？'),
+  AQ('先不要急著算。正方形要剛好剪完，邊長要能剛好把長方形的長量完，也要剛好把寬量完。',900),
+  AQ('先試試看邊長2公分的正方形：長可以剪15個，寬可以剪9個，剛好剪完。可是正方形很小。',1500,r=>gsw(r,'g2')),
+  AQ('試試看邊長3公分：長可以剪10個，寬可以剪6個，也剛好剪完。',1500,r=>gsw(r,'g3')),
+  AQ('試試看邊長6公分：長可以剪5個，寬可以剪3個，還是剛好剪完。',1500,r=>gsw(r,'g6')),
+  AQ('試試看邊長9公分：寬18公分可以剪2個，但是長30公分剪3個是27公分，剩下3公分，沒辦法剛好剪完。',1500,r=>gsw(r,'g9')),
+  AQ('能剛好剪完的邊長是1、2、3、6，這些都是30和18的公因數。最長的是6，就是最大公因數。',1500,(r,eq)=>{gsw(r,'g6');eq('30和18的公因數：1、2、3、6　最大是6')}),
+  AQ('所以正方形的邊長最長是6公分。數字大的時候，可以用短除法很快算出最大公因數。',1500)],
+  '一張長30公分、寬18公分的色紙，剪成一樣大的正方形，邊長是整數公分，正方形的邊長最長是幾公分？');
+
+/* 社團分組：男生（藍）女生（粉紅）分成幾組 */
+function groupFig(){const W=600,H=400;let g=LEG(26,20,'#4dabf7','男生')+LEG(126,20,'#f783ac','女生');
+  [[1,1,18],[2,2,9],[9,3,8],[18,6,4]].forEach(([G,cols,per])=>{const rows=Math.ceil(G/cols),gw=(W-10)/cols,gh=(H-48)/rows,bm=54/G,gm=72/G,st=Math.min(gw/(per+.6),G<=2?14:22),r=st*.36;let q=`<g class="hs gs g${G}">`;
+    for(let k=0;k<G;k++){const cx=5+(k%cols)*gw,cy=44+Math.floor(k/cols)*gh,top=cy+(G>1?24:4),br=Math.ceil(bm/per);
+      if(G>1)q+=`<rect x="${cx+3}" y="${cy+2}" width="${gw-6}" height="${gh-5}" rx="8" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5"/>`+T(cx+16,cy+14,k+1,{fs:15,col:'#868e96'});
+      for(let i=0;i<bm;i++)q+=`<circle cx="${f1(cx+10+(i%per)*st+st/2)}" cy="${f1(top+Math.floor(i/per)*st+st/2)}" r="${f1(r)}" fill="#4dabf7"/>`;
+      for(let i=0;i<gm;i++)q+=`<circle cx="${f1(cx+10+(i%per)*st+st/2)}" cy="${f1(top+(br+Math.floor(i/per))*st+st/2+3)}" r="${f1(r)}" fill="#f783ac"/>`}
+    if(G>1)q+=T(W-8,20,`分成${G}組：每組男生${bm}人、女生${gm}人`,{fs:20,col:'#2b8a3e',anc:'end'});
+    g+=q+'</g>'});
+  return SW(SVG(W,H,g))}
+const APP_GROUP=LS('社團分組',()=>groupFig().replace('class="hs gs g1"','class="hs gs g1 sh"'),()=>[
+  QSAY('54個男生和72個女生參加社團活動，混合分組，每組的男生一樣多、女生也一樣多，最多可以分成幾組？'),
+  AQ('先不要急著算。每一組的男生要一樣多，女生也要一樣多，所有人都要剛好分完。',900),
+  AQ('先試試看分成2組：男生每組27人，女生每組36人，剛好分完。',1500,r=>gsw(r,'g2')),
+  AQ('試試看分成9組：男生每組6人，女生每組8人，也剛好分完。',1500,r=>gsw(r,'g9')),
+  AQ('試試看分成18組：男生每組3人，女生每組4人，還是剛好分完。',1500,r=>gsw(r,'g18')),
+  AQ('能剛好分完的組數，都是54和72的公因數。要分最多組，就找最大公因數，是18。',1500,(r,eq)=>eq('54和72的最大公因數＝18')),
+  AQ('所以最多可以分成18組，每組有3個男生和4個女生。',1500,(r,eq)=>eq('54÷18＝3　72÷18＝4'))],
+  '54個男生和72個女生參加社團活動，混合分組，每組的男生一樣多、女生也一樣多，最多可以分成幾組？');
+
 const LESSON=[
  {k:'c0',name:'什麼是因數？',steps:[
   LS('因數是什麼',NOTE('6'),()=>[SAY('因數，就是可以整除一個數的整數。','因數＝可以整除一個數的整數'),SAY('整除，就是剛好除盡，餘數是0。','整除＝剛好除盡，餘數是0'),SAY('比如6，我們用1、2、3、4、5、6去除6，看看能不能剛好除盡。'),
@@ -2404,12 +2535,12 @@ const LESSON=[
   LT('24和12',teachLCM([24,12]),'24和12的最小公倍數是多少？',null,[SAY('24是12的2倍，24就是最小公倍數。'),keyLine('mul')]),
   LT('8和15',teachLCM([8,15]),'8和15的最小公倍數是多少？',null,[keyLine('copl'),keyLine('lcm')])]},
  {k:'c6',name:'生活中的應用',steps:[
-  LT('剪正方形',teachSquare(30,18,{cnt:1}),'一張長30公分、寬18公分的色紙，剪成一樣大的正方形，邊長是整數公分，正方形的邊長最長是幾公分？'),
-  LT('社團分組',teachGCD([54,72],{pre:[READQ,SAY('分組有兩個要求。第一，每一組的男生一樣多、女生也一樣多，54個男生和72個女生都要剛好分完，所以組數要是54和72的公因數。','組數是54和72的公因數'),SAY('第二，組數要越多越好。公因數裡最大的那一個，就是最大公因數。','最多組　→　最大公因數')],post:[SAY('分成18組，每組男生54÷18＝3人，女生72÷18＝4人。','54÷18＝3　72÷18＝4')]}),'54個男生和72個女生參加社團活動，混合分組，每組的男生一樣多、女生也一樣多，最多可以分成幾組？'),
-  LT('包餛飩',teachLCM([12,18],{pre:[READQ,SAY('每12顆或每18顆裝一盒都剛好裝完，餛飩數是12和18的公倍數；最少，就是最小公倍數。')]}),'小華包了一些餛飩，每12顆裝一盒，或每18顆裝一盒，都剛好裝完，小華最少包了幾顆餛飩？'),
-  LT('紅燈藍燈',teachDays(6,10,{u:'分鐘',post:[SAY('6和10的最小公倍數是30，上午10時再過30分鐘，是上午10時30分。','10時＋30分＝10時30分')]}),'紅燈每6分鐘閃一次，藍燈每10分鐘閃一次，上午10時同時閃，下一次同時閃是幾時幾分？'),
-  LT('拼正方形',teachTile(18,12,{post:[SAY('36÷18＝2，36÷12＝3，2×3＝6，用了6個長方形。','2×3＝6')]}),'用長18公分、寬12公分的長方形，排成一個正方形，邊長最短是幾公分？'),
-  LT('小火車和纜車',teachDays(12,30,{u:'分鐘',post:[SAY('60分鐘＝1小時。8時40分＋1小時＝9時40分。','8時40分＋1小時＝9時40分')]}),'小火車每12分鐘開一班，纜車每30分鐘開一班，上午8時40分同時出發，下一次同時出發是幾時幾分？')]},
+  APP_CUT,
+  APP_GROUP,
+  APP_WONTON,
+  APP_LIGHT,
+  APP_TILE,
+  APP_TRAIN]},
  {k:'c7',name:'重要的話',steps:[KEYBOX(['prime','comp','one','pfac','pfd','lad']),KEYBOX(['gcd','cop','lcm','copl','mul','three'])]}
 ];
 /* ===== 2026-12 看懂題目：考卷題庫、這是哪一種？、三色筆標記 ===== */
@@ -2504,7 +2635,7 @@ function scAnim(n,o={}){let g='',W=460,H=260;
  if(n===2){const c=7,r=4,s=46,x0=(W-c*s)/2,y0=20;g+=`<rect x="${x0}" y="${y0}" width="${c*s}" height="${r*s}" fill="#e7f5ff" stroke="#1d2b3a" stroke-width="2.5"/>`;
   let i=0;for(let a=1;a<c;a++)g+=`<line class="cpop" x1="${x0+a*s}" y1="${y0}" x2="${x0+a*s}" y2="${y0+r*s}" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="7 5"${DLY(i++,.25)}/>`;
   for(let b=1;b<r;b++)g+=`<line class="cpop" x1="${x0}" y1="${y0+b*s}" x2="${x0+c*s}" y2="${y0+b*s}" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="7 5"${DLY(i++,.25)}/>`;
-  let k=0;for(let b=0;b<r;b++)for(let a=0;a<c;a++)g+=`<g class="cpop"${DLY(i+k,.08)}>${T(x0+a*s+s/2,y0+b*s+s/2,++k,{fs:15,col:'#1864ab'})}</g>`;
+  let k=0;for(let b=0;b<r;b++)for(let a=0;a<c;a++)g+=`<g class="cpop"${DLY(i+k,.08)}>${T(x0+a*s+s/2,y0+b*s+s/2,++k,{fs:21,col:'#1864ab'})}</g>`;
   g+=T(W/2,y0+r*s+28,'✂️ 剪成一樣大的正方形',{fs:18,col:'#e8590c'})}
  if(n===3){const c=6,r=3,s=58,x0=(W-c*s)/2,y0=30,pts=[];for(let a=0;a<c;a++)pts.push([a,0]);for(let b=0;b<r;b++)pts.push([c,b]);for(let a=c;a>0;a--)pts.push([a,r]);for(let b=r;b>0;b--)pts.push([0,b]);
   g+=`<rect x="${x0}" y="${y0}" width="${c*s}" height="${r*s}" fill="#ebfbee" stroke="#2b8a3e" stroke-width="2.5"/>`;
