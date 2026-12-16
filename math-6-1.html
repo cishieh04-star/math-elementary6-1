@@ -1066,8 +1066,8 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .t3a{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
 .t3a>svg{width:100%;height:100%}
 .t3ch{display:flex;gap:calc(var(--u)*1.2);justify-content:center}
-.t3c{display:flex;flex-direction:column;align-items:center;font-size:calc(var(--u)*2.2);background:#fff;border-radius:.4em;padding:.15em .6em;box-shadow:0 .08em 0 #ced4da,0 0 0 .05em #dee2e6;transition:all .5s}
-.t3c b{font-size:.5em;color:#495057}
+.t3c{display:flex;flex-direction:row;align-items:center;gap:.25em;font-size:calc(var(--u)*1.7);background:#fff;border-radius:.4em;padding:.15em .6em;box-shadow:0 .08em 0 #ced4da,0 0 0 .05em #dee2e6;transition:all .5s}
+.t3c b{font-size:.62em;color:#495057;white-space:nowrap}
 .t3c.on.t3cG{background:#fff4e6;box-shadow:0 0 0 .08em #e8590c;transform:scale(1.12)}
 .t3c.on.t3cL{background:#e7f5ff;box-shadow:0 0 0 .08em #1c7ed6;transform:scale(1.12)}
 </style>
@@ -2803,7 +2803,7 @@ function t3Html(ex){const st=ex.st,mk=[];
     h+=`<span class="t3p t3-${c}" data-k="${k}">${inner}</span>`;pos=b}
   return h+num(st.slice(pos))}
 const t3Fig=ex=>`<div class="t3w"><div class="t3q kwq">${t3Html(ex)}</div><div class="t3a"></div></div>`;
-const t3Area=(r,h)=>{const a=r.querySelector('.t3a');if(a)a.innerHTML=h;const w=r.querySelector('.t3w');if(w)w.classList.toggle('small',/cdvx/.test(h))};
+const t3Area=(r,h)=>{const a=r.querySelector('.t3a');if(a)a.innerHTML=h;const w=r.querySelector('.t3w');if(w)w.classList.toggle('small',/cdvx|t3ch/.test(h))};
 function t3Zoom(r,sel,st){const L=[...r.querySelectorAll(sel)];L.forEach((e,i)=>later(()=>{e.querySelectorAll('.t3n').forEach(n=>n.textContent=n.dataset.v);e.classList.remove('z');e.offsetWidth;e.classList.add('lit','z');try{SFX.tap()}catch(_){}},i*(st||1300)))}
 function t3Read(r,on){const q=r.querySelector('.t3q');if(q)q.classList.toggle('reading',!!on)}
 const T3CH=`<div class="t3ch"><div class="t3c t3cG">🍰<b>分開</b></div><div class="t3c t3cL">🧱<b>合起來</b></div></div>`;
