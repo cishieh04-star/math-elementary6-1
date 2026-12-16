@@ -1047,6 +1047,29 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .cd.extra{box-shadow:0 0 0 .14em #f59f00!important;background:#fff9db}
 .cd-s.on{box-shadow:0 .15em 0 #ced4da,0 0 0 .12em #adb5bd}
 .boxside .opt.pick{outline:.16em solid #1c7ed6}
+
+.t3w{display:flex;flex-direction:column;gap:calc(var(--u)*.4);width:100%;height:100%;min-height:0}
+.t3q{font-size:calc(var(--u)*1.12)!important;line-height:2!important;flex:none}
+.t3w.small .t3q{font-size:calc(var(--u)*.82)!important;line-height:1.75!important;padding:.2em .5em}
+.t3q.reading{box-shadow:0 0 0 .14em #74c0fc,0 .15em 0 #c9d3e6}
+.t3n{color:#868e96;font-weight:900}
+.t3p{display:inline-block;border-radius:.3em;transition:background .4s,box-shadow .4s}
+.t3p.lit.t3-n{background:#e7f5ff;box-shadow:0 0 0 .1em #1c7ed6}
+.t3p.lit.t3-a{background:#fff4e6;box-shadow:0 0 0 .1em #f59f00}
+.t3p.lit.t3-r{background:#ebfbee;box-shadow:0 0 0 .1em #2b8a3e}
+.t3p.lit.t3-q{box-shadow:0 0 0 .14em #e03131}
+.t3p.lit .t3n{color:#1864ab}
+.t3u{display:inline-block}
+.t3u.lit{color:#c92a2a}
+.t3u.z,.t3p.z{animation:t3z 1.2s ease-in-out}
+@keyframes t3z{0%,100%{transform:scale(1)}45%{transform:scale(1.55)}}
+.t3a{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
+.t3a>svg{width:100%;height:100%}
+.t3ch{display:flex;gap:calc(var(--u)*1.2);justify-content:center}
+.t3c{display:flex;flex-direction:column;align-items:center;font-size:calc(var(--u)*2.2);background:#fff;border-radius:.4em;padding:.15em .6em;box-shadow:0 .08em 0 #ced4da,0 0 0 .05em #dee2e6;transition:all .5s}
+.t3c b{font-size:.5em;color:#495057}
+.t3c.on.t3cG{background:#fff4e6;box-shadow:0 0 0 .08em #e8590c;transform:scale(1.12)}
+.t3c.on.t3cL{background:#e7f5ff;box-shadow:0 0 0 .08em #1c7ed6;transform:scale(1.12)}
 </style>
 </head>
 <body>
@@ -2770,9 +2793,76 @@ const LS_CARD2=LS('紙牌找線索：番茄',()=>cardFig(CARD_EX2),()=>[
   AQ('給的是全部，要分開，就找公因數；給的是每一份，要合起來，就找公倍數。',1500),
   keyLine('kwa')]);
 
+/* ===== 2026-12 讀三遍：聽故事 → 找問題 → 找數字和動作 → 猜猜看 → 試試看 → 檢查 ===== */
+function t3Html(ex){const st=ex.st,mk=[];
+  const add=(p,c,k)=>{const i=st.indexOf(p);if(i>=0)mk.push([i,i+p.length,c,k])};
+  ex.ph.forEach(([p,c,k])=>add(p,c,k));mk.sort((a,b)=>a[0]-b[0]);
+  const num=t=>esc(t).replace(/\d+/g,m=>`<b class="t3n" data-v="${m}">□</b>`);
+  let h='',pos=0;for(const [a,b,c,k] of mk){if(a<pos)continue;h+=num(st.slice(pos,a));let inner=num(st.slice(a,b));
+    if(c==='q'&&ex.unit){const u=esc(ex.unit),j=inner.lastIndexOf(u);if(j>=0)inner=inner.slice(0,j)+`<span class="t3u">${u}</span>`+inner.slice(j+u.length)}
+    h+=`<span class="t3p t3-${c}" data-k="${k}">${inner}</span>`;pos=b}
+  return h+num(st.slice(pos))}
+const t3Fig=ex=>`<div class="t3w"><div class="t3q kwq">${t3Html(ex)}</div><div class="t3a"></div></div>`;
+const t3Area=(r,h)=>{const a=r.querySelector('.t3a');if(a)a.innerHTML=h;const w=r.querySelector('.t3w');if(w)w.classList.toggle('small',/cdvx/.test(h))};
+function t3Zoom(r,sel,st){const L=[...r.querySelectorAll(sel)];L.forEach((e,i)=>later(()=>{e.querySelectorAll('.t3n').forEach(n=>n.textContent=n.dataset.v);e.classList.remove('z');e.offsetWidth;e.classList.add('lit','z');try{SFX.tap()}catch(_){}},i*(st||1300)))}
+function t3Read(r,on){const q=r.querySelector('.t3q');if(q)q.classList.toggle('reading',!!on)}
+const T3CH=`<div class="t3ch"><div class="t3c t3cG">🍰<b>分開</b></div><div class="t3c t3cL">🧱<b>合起來</b></div></div>`;
+const t3Pick=(r,f)=>{const c=r.querySelector('.t3c'+f);if(c){c.classList.add('on');try{SFX.ok()}catch(_){}}};
+function storyBuns(){let g=LEG(20,20,'#ffa94d','肉包')+LEG(120,20,'#fff','饅頭').replace('fill="#fff"','fill="#fff" stroke="#495057"');
+  for(let i=0;i<10;i++)g+=`<circle class="cpop" cx="${40+(i%5)*26}" cy="${70+Math.floor(i/5)*26}" r="10" fill="${i<5?'#ffa94d':'#fff'}" stroke="#495057" stroke-width="1.2" style="animation-delay:${(i*.1).toFixed(1)}s"/>`;
+  g+=`<path class="cpop" d="M200 95 h60" stroke="#868e96" stroke-width="4" marker-end="url(#ah)" style="animation-delay:1.1s"/>`;
+  for(let k=0;k<3;k++)g+=`<g class="cpop" style="animation-delay:${(1.3+k*.3).toFixed(1)}s"><rect x="${290+k*95}" y="50" width="80" height="80" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2.5"/>${T(330+k*95,148,'盒子',{fs:16,col:'#e8590c'})}</g>`;
+  return SVG(580,170,`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#868e96"/></marker></defs>`+g)}
+function storyPiles(){let g='';for(let k=0;k<4;k++){for(let i=0;i<6;i++)g+=`<circle class="cpop" cx="${60+k*120+(i%3)*24}" cy="${120-Math.floor(i/3)*22}" r="10" fill="#fa5252" style="animation-delay:${(k*.5+i*.06).toFixed(2)}s"/>`;g+=`<g class="cpop" style="animation-delay:${(k*.5).toFixed(1)}s">${T(84+k*120,150,'一堆',{fs:16,col:'#c92a2a'})}</g>`}
+  g+=LEG(20,20,'#fa5252','番茄');return SVG(580,170,g)}
+const T3EX1={st:'有18個肉包和30個饅頭，平分裝進盒子，每盒的肉包一樣多，饅頭也一樣多，剛好分完，最多可以裝成幾盒？',unit:'盒',
+  ph:[['18個肉包','n','n1'],['30個饅頭','n','n2'],['平分','a','a1'],['裝進盒子','a','a2'],['剛好分完','a','a3'],['最多可以裝成幾盒？','q','q']]};
+const T3EX2={st:'有一籃番茄，每12個一堆，或每18個一堆，都剛好分完，番茄的數量在100個以內，最多有幾個番茄？',unit:'個',
+  ph:[['每12個一堆','n','n1'],['每18個一堆','n','n2'],['都剛好分完','a','a1'],['100個以內','r','r1'],['最多有幾個番茄？','q','q']]};
+const LS_T3A=LS('讀三遍：肉包和饅頭',()=>t3Fig(T3EX1),()=>[
+  AQ('看到題目，先不要急著算。我們把題目讀三遍，每一遍找一樣東西。',1000),
+  AQ('第一遍，先聽故事，數字先藏起來。',600,r=>t3Read(r,1)),
+  AQ('有幾個肉包和幾個饅頭，平分裝進盒子，每盒的肉包一樣多，饅頭也一樣多，剛好分完，最多可以裝成幾盒？',900),
+  AQ('這個故事在說什麼？有肉包和饅頭，要平分裝進盒子裡。',2200,r=>{t3Read(r,0);t3Area(r,storyBuns())}),
+  AQ('第二遍，找有問號的那一句，那就是題目要問的。',1500,r=>{t3Area(r,'');t3Zoom(r,'.t3-q')}),
+  AQ('最多可以裝成幾盒？',900),
+  AQ('再說一次：最多可以裝成幾盒？答案要用盒來回答，我們要找的是盒子的數量。',1600,r=>t3Zoom(r,'.t3u')),
+  AQ('第三遍，找數字和單位，還有動作。',800),
+  AQ('18個肉包。',1500,r=>t3Zoom(r,'[data-k="n1"]')),
+  AQ('30個饅頭。',1500,r=>t3Zoom(r,'[data-k="n2"]')),
+  AQ('這兩個數字，是全部的肉包和全部的饅頭。',1000),
+  AQ('動作是：平分、裝進盒子、剛好分完。',4000,r=>t3Zoom(r,'.t3-a',1300)),
+  AQ('你覺得這一題，東西是要分開，還是合起來？',2200,r=>t3Area(r,T3CH)),
+  AQ('是分開！全部的肉包和饅頭，要分開裝進盒子。',1500,r=>t3Pick(r,'G')),
+  AQ('用圖試試看：分成4盒，18個肉包還剩2個，分不完。',3000,r=>t3Area(r,`<div class="cdvx">${trialSVG(4)}</div>`)),
+  AQ('分成6盒，剛好分完。',3000,r=>t3Area(r,`<div class="cdvx">${trialSVG(6)}</div>`)),
+  AQ('盒子的數量，要能剛好分完18，也要能剛好分完30，所以是18和30的公因數。最多，就是最大公因數，是6。',1500,(r,eq)=>eq('18和30的最大公因數＝6　→　最多6盒')),
+  AQ('檢查一下：答案6盒，比18和30都小，因為我們是把東西分開。合理！',1500,(r,eq)=>eq('6比18和30都小　✔ 合理'))]);
+const LS_T3B=LS('讀三遍：番茄',()=>t3Fig(T3EX2),()=>[
+  AQ('再看一題，一樣讀三遍。第一遍，先聽故事，數字藏起來。',600,r=>t3Read(r,1)),
+  AQ('有一籃番茄，每幾個一堆，或每幾個一堆，都剛好分完，番茄的數量在幾個以內，最多有幾個番茄？',900),
+  AQ('這個故事在說什麼？有一籃番茄，一堆一堆地分，怎麼分都剛好。',2600,r=>{t3Read(r,0);t3Area(r,storyPiles())}),
+  AQ('第二遍，找有問號的那一句：最多有幾個番茄？',1500,r=>{t3Area(r,'');t3Zoom(r,'.t3-q')}),
+  AQ('再說一次：最多有幾個番茄？答案是番茄的個數，是全部的數量。',1600,r=>t3Zoom(r,'.t3u')),
+  AQ('第三遍，找數字和單位，還有動作。',800),
+  AQ('每12個一堆。',1500,r=>t3Zoom(r,'[data-k="n1"]')),
+  AQ('每18個一堆。',1500,r=>t3Zoom(r,'[data-k="n2"]')),
+  AQ('這次12和18，是每一堆有幾個，不是全部。',1000),
+  AQ('100個以內，是範圍，最後會用到。',1500,r=>t3Zoom(r,'.t3-r')),
+  AQ('動作是：一堆一堆分，都剛好分完。',1500,r=>t3Zoom(r,'.t3-a')),
+  AQ('你覺得這一題，東西是要分開，還是合起來？',2200,r=>t3Area(r,T3CH)),
+  AQ('是合起來！一堆一堆合起來，才是全部的番茄。',1500,r=>t3Pick(r,'L')),
+  AQ('用圖試試看：每12個一堆，12、24、36、48；每18個一堆，18、36、54。',6000,r=>{t3Area(r,`<div class="cdvx">${pileBarSVG()}</div>`);later(()=>rv(r,'.pa',450),200);later(()=>rv(r,'.pb',450),4400)}),
+  AQ('36的時候，兩種堆法都剛好，一樣長；72的時候也一樣長。',2000,r=>rv(r,'.pm',900)),
+  AQ('全部的數量，要剛好是12的倍數，也剛好是18的倍數，所以是公倍數：36、72、108。',1500,(r,eq)=>eq('12和18的公倍數：36、72、108……')),
+  AQ('100個以內，108太多了，所以最多是72個。',2000,(r,eq)=>{rv(r,'.pr',100);eq('100個以內　→　最多72個')}),
+  AQ('檢查一下：答案72個，比12和18都大，因為我們是把東西合起來。合理！',1500,(r,eq)=>eq('72比12和18都大　✔ 合理')),
+  AQ('記住讀三遍：第一遍聽故事，第二遍找問題，第三遍找數字和動作。然後猜猜看，是分開還是合起來。',1500),
+  keyLine('kwa')]);
+
 const LESSON_KW={k:'c8',name:'看懂題目',steps:[
- LS_CARD1,
- LS_CARD2,
+ LS_T3A,
+ LS_T3B,
  LS('分開的三種情境',()=>SCCARD(1),()=>[
   KQ('要分開的題目，常常只有三種情境。',1000),
   ...[1,2,3].map(n=>KQ(['','第一種：分給人、裝成盒。兩種東西，每人或每盒要一樣多。','第二種：剪成正方形。一張長方形的紙，剪成一樣大的正方形。','第三種：四周種樹。在長方形的四周種樹，角落都要種，每棵樹的距離都一樣。'][n],scDur(n)*1000+600,r=>{swapTo(r,SCCARD(n));later(()=>{const rr=r.querySelector('.kwa');rr&&(rr.innerHTML=scAnim(n))},120)})),
