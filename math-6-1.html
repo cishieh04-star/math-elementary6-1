@@ -987,6 +987,9 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .scc.ok{background:#d3f9d8;box-shadow:0 .15em 0 #51cf66}
 .scc.no{background:#ffe3e3}
 .scc.off:not(.ok){opacity:.45}
+.picg{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u)*8),1fr));gap:calc(var(--u)*.45)}
+.picc{padding:.3em}.picc b{font-size:.85em;text-align:center}
+.pici{display:block;width:100%;background:#fafcff;border-radius:.4em}.pici svg{width:100%;height:auto;display:block}
 .tailb{display:flex;flex-direction:column;gap:calc(var(--u)*.6);width:100%;font-size:calc(var(--u)*1.25);font-weight:800}
 .tailb .tl{display:flex;align-items:center;gap:.6em;background:#fff;border-radius:.6em;padding:.4em .8em;box-shadow:0 .12em 0 #c9d3e6;opacity:.15;transition:opacity .6s}
 .tailb .tl.on{opacity:1}
@@ -1011,6 +1014,7 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .hs.sh{opacity:1}
 .hs .pn{stroke-dasharray:var(--L);stroke-dashoffset:var(--L)}
 .hs.sh .pn{animation:pdraw .8s ease-out forwards}
+.hs.now .pn{animation:none;stroke-dashoffset:0}.hs.now .pf{animation:none;opacity:1}
 .hs .pf{opacity:0}.hs.sh .pf{animation:pfade .5s forwards}
 @keyframes pdraw{to{stroke-dashoffset:0}}@keyframes pfade{to{opacity:1}}
 .blk .bl{animation:blk .5s 4 alternate}
@@ -2621,7 +2625,8 @@ const TAGSAY={'全部':'全部的數量','每一次':'每一次隔多久','每�
 Object.assign(KEYS,{kwa:'給的是全部，要分開，找最大公因數；給的是每一份，要合起來，找最小公倍數',
  kwg:'分給人、剪成正方形、四周種樹，都是要分開，找最大公因數',
  kwl:'時間重複、一堆一堆、拼成正方形、路上每隔，都是要合起來，找最小公倍數',
- kwt:'先認情境，再找公因數或公倍數，最後看尾巴'});
+ kwt:'先認情境，再找公因數或公倍數，最後看尾巴',
+ kwd:'讀一遍，畫一層：畫有什麼、畫做什麼、畫問什麼，再用圖試試看'});
 
 /* ---- 把題目切成：數字（藍圈）、線索（橘線）、尾巴（綠線）、問題（紅框） ---- */
 function kwHtml(it,o={}){const st=it.st,mk=[];
@@ -2659,17 +2664,20 @@ function KBQ(it){const s=SCN[it.sc],T=(it.m==='G'?teachGCD:teachLCM)(it.n,{pre:[
 const kbBag={};function kbPick(f){const k=String(f);let b=kbBag[k];if(!b||!b.length)b=kbBag[k]=shuffle(KB.filter(f));return b.pop()}
 const KB_1=()=>KBQ(kbPick(x=>x.tier===1)),KB_2=()=>KBQ(kbPick(x=>x.tier<=2)),KB_3=()=>KBQ(kbPick(x=>x.tier===3));
 
-/* ---- 這是哪一種？只認情境，不用算 ---- */
+/* ---- 選對的圖：看懂題目，選哪一張圖畫對了這一題 ---- */
+const PICCAP=[null,'東西平分裝進盒子','長方形剪成正方形','長方形四周種樹','兩條數線，每隔一段時間一個點','一堆一堆接成長條','小長方形拼成大正方形','路上每隔一段放一個'];
+const PICWHY={G:'從圖上找兩個數都能剛好除盡的數，就是公因數。',L:'從圖上找兩邊又對齊的地方，就是公倍數。'};
 function SCQ(){const it=kbPick(()=>true),s=SCN[it.sc];
-  return {type:'scene',stem:it.st.replace(/\d+/g,'□'),say:it.st.replace(/\d+/g,'幾'),ans:it.sc-1,kw:it,noTeach:1,
-    why:`這是第${s.n}種，${s.name}。${FAMSAY[s.f]}`,hint:'想一想：是全部的東西要分開，還是每一份要合起來？'}}
-INSTR.scene='不用算！看懂題目，點一點，這是哪一種情境？';
+  const same=shuffle([1,2,3,4,5,6,7].filter(n=>n!==it.sc&&SCN[n].f===s.f)),other=shuffle([1,2,3,4,5,6,7].filter(n=>SCN[n].f!==s.f));
+  const opts=shuffle([it.sc,same[0]||other[1],other[0]]);
+  return {type:'scene',stem:it.st,say:it.st,opts,ans:opts.indexOf(it.sc),kw:it,noTeach:1,
+    why:`這一題要畫成「${PICCAP[it.sc]}」的圖。${PICWHY[s.f]}`,hint:'想一想：題目裡的東西發生了什麼事？再找哪一張圖一樣。'}}
+INSTR.scene='不用算！看懂題目，選一選：哪一張圖畫對了這一題？';
 function rScene(q,host,ctx){
   buildShell(q,host,ctx);
   const stEl=$('.stem',host);
-  const box=document.createElement('div');box.className='scg';
-  const card=i=>{const s=SCN[i+1];return `<button class="scc scc${s.f}" data-i="${i}"><span class="sci">${s.ic}</span><b>${s.n}. ${esc(s.name)}</b></button>`};
-  box.innerHTML=`<div class="sgr sgrG"><div class="sch">🍰 要分開（最大公因數）</div><div class="scb">${[0,1,2].map(card).join('')}</div></div><div class="sgr sgrL"><div class="sch">🧱 要合起來（最小公倍數）</div><div class="scb">${[3,4,5,6].map(card).join('')}</div></div>`;
+  const box=document.createElement('div');box.className='scg picg';
+  box.innerHTML=q.opts.map((n,i)=>`<button class="scc picc" data-i="${i}"><span class="pici">${scAnim(n)}</span><b>${esc(PICCAP[n])}</b></button>`).join('');
   host.appendChild(box);fbEl(host);
   const bs=$$('.scc',box);let tries=0,locked=false,tmr=null;
   const showAll=()=>{if(stEl){const b=stEl.querySelector('.tchb');stEl.innerHTML=kwHtml(q.kw,{show:true});stEl.classList.add('kwq','kwdone');if(b)stEl.appendChild(b)}};
@@ -2680,7 +2688,7 @@ function rScene(q,host,ctx){
   bs.forEach((b,i)=>b.onclick=()=>pick1(i));
   ctx.auto=()=>pick1(q.ans);
   ctx.autoWrong=()=>{const j=bs.findIndex((b,i)=>i!==q.ans&&!b.classList.contains('off'));if(j>=0){_lastTap=0;pick1(j);return true}return false};
-  ctx.speakTail=[{t:'情境卡有：'}].concat(bs.map((b,i)=>({t:`第${zh(i+1)}種，${SCN[i+1].name}`,on:()=>{bs.forEach(x=>x.classList.remove('hot'));b.classList.add('hot')}})));
+  ctx.speakTail=[{t:'有三張圖：'}].concat(bs.map((b,i)=>({t:`第${zh(i+1)}張，${PICCAP[q.opts[i]]}`,on:()=>{bs.forEach(x=>x.classList.remove('hot'));b.classList.add('hot')}})));
   /* 唸完 5 秒還沒選，就直接看答案 */
   ctx.speakEnd=()=>{bs.forEach(x=>x.classList.remove('hot'));clearTimeout(tmr);if(locked)return;tmr=setTimeout(()=>{if(locked||ctx.dead()||$('#ovTeach').classList.contains('on'))return;end(false,true)},5000)};
 }
@@ -2898,7 +2906,8 @@ const LS_T3A=LS('畫圖解題：肉包和饅頭',()=>t3Fig(T3EX1),()=>[
   AQ('我們用圓圈代表肉包，畫幾個就好，旁邊寫18個。',2400,r=>dShow(r,'dA1')),
   AQ('用三角形代表饅頭，旁邊寫30個。',2400,r=>dShow(r,'dA2')),
   AQ('第二遍，畫做什麼。平分、裝進盒子、剛好分完。',3800,r=>t3Zoom(r,'.t3-a',1300)),
-  AQ('就是把東西分開，放進一個一個的盒子。我們畫箭頭和盒子。',2600,r=>dShow(r,'dA3')),
+  AQ('平分裝進盒子，就像發牌一樣，一個一個輪流放進每一個盒子，每盒一樣多。',5200,r=>{t3Area(r,dView(dealSVG()));later(()=>dealGo(r),60)}),
+  AQ('在考卷上，不用畫全部，畫箭頭和盒子就好。',2600,r=>{t3Sketch(r,sketchBuns(),['dA1','dA2']);later(()=>dShow(r,'dA3'),100)}),
   AQ('第三遍，畫問什麼。最多可以裝成幾盒？',1500,r=>{t3Zoom(r,'.t3-q');later(()=>t3Zoom(r,'.t3u'),1300)}),
   AQ('問號要寫在盒子這邊，答案要用盒來回答。旁邊再寫上最多。',1800,r=>dShow(r,'dA4')),
   AQ('圖畫好了，用圖試試看。分成4盒，每盒4個肉包、7個饅頭，還剩2個肉包和2個饅頭，分不完。',4200,r=>{t3Area(r,dView(sketchTrial(4)));later(()=>trialShow(r),60)}),
@@ -2911,7 +2920,8 @@ const LS_T3B=LS('畫圖解題：番茄',()=>t3Fig(T3EX2),()=>[
   AQ('有一籃番茄，每12個一堆，或每18個一堆，都剛好分完，番茄的數量在100個以內，最多有幾個番茄？',900,r=>t3Read(r,1)),
   AQ('第一遍，畫有什麼。題目問最多有幾個番茄，全部的番茄，還不知道有幾個。',1300,r=>{t3Read(r,0);t3Zoom(r,'.t3-q');later(()=>t3Zoom(r,'.t3u'),1300)}),
   AQ('我們畫一條長條，代表全部的番茄，上面寫一個問號。',2000,r=>dShow(r,'dB1')),
-  AQ('第二遍，畫怎麼分。每12個一堆，就畫一條長條，切成一段一段，每段寫12。',4800,r=>{t3Zoom(r,'[data-k="n1"]');dShow(r,'dB20');later(()=>dSeq(r,'dB2',480),300)}),
+  AQ('第二遍，畫怎麼分。每12個一堆，就是一個一個數到12個番茄，放成一堆；再數到12個，又是一堆。',5600,r=>{t3Zoom(r,'[data-k="n1"]');t3Area(r,dView(pileSVG()));later(()=>pileGo(r),60)}),
+  AQ('在考卷上，一堆就畫成長條的一段，每段寫12。',4800,r=>{t3Sketch(r,sketchTomato(),['dB1']);dShow(r,'dB20');later(()=>dSeq(r,'dB2',480),300)}),
   AQ('每18個一堆，下面再畫一條，每段寫18。',3800,r=>{t3Zoom(r,'[data-k="n2"]');dShow(r,'dB30');later(()=>dSeq(r,'dB3',560),300)}),
   AQ('兩種分法都剛好分完，所以兩條長條的尾巴，要對齊在同一個地方。',1200,r=>t3Zoom(r,'.t3-a')),
   AQ('第三遍，畫範圍。100個以內，就在100的地方畫一條紅線。',2000,r=>{t3Zoom(r,'.t3-r');later(()=>dShow(r,'dB4'),600)}),
@@ -2920,29 +2930,117 @@ const LS_T3B=LS('畫圖解題：番茄',()=>t3Fig(T3EX2),()=>[
   AQ('從圖看出算法：尾巴對齊的地方，就是12和18的公倍數。',1500,(r,eq)=>eq('12和18的公倍數：36、72、108……')),
   AQ('100個以內，最大的公倍數是72，所以最多72個番茄。',1500,(r,eq)=>eq('100個以內　→　最多72個')),
   AQ('檢查：72除以12等於6堆，72除以18等於4堆，兩種分法都剛好分完。對了！',1500,(r,eq)=>eq('72÷12＝6堆　72÷18＝4堆　✔')),
+]);
+
+/* ===== 2026-12 把重要的句子「演出來」：發牌、數成一堆、正方形長大、公車數線 ===== */
+const t3Sketch=(r,svg,now)=>{t3Area(r,dView(svg));(now||[]).forEach(c=>r.querySelectorAll('.'+c).forEach(e=>e.classList.add('sh','now')))};
+
+/* 肉包和饅頭：像發牌一樣，一個一個輪流放進盒子 */
+function dealSVG(){const W=460,H=225;let g=pTx(70,14,'肉包',{fs:16,col:DOR})+pTx(300,14,'饅頭',{fs:16,col:DBL});
+  for(let k=0;k<3;k++)g+=`<rect x="${28+k*145}" y="118" width="118" height="78" rx="6" fill="#fff" stroke="${DGY}" stroke-width="2.6"/>`+T(87+k*145,212,`第${k+1}盒`,{fs:14,col:DGY});
+  for(let i=0;i<6;i++){const sx=28+i*28,sy=40,k=i%3,sl=Math.floor(i/3),tx=46+k*145+sl*26,ty=140;
+    g+=`<g class="dl" data-dx="${tx-sx}" data-dy="${ty-sy}" style="transition:transform .55s ease-in-out"><circle cx="${sx}" cy="${sy}" r="10" fill="#ffa94d" stroke="${DOR}" stroke-width="2"/></g>`}
+  for(let j=0;j<6;j++){const sx=258+j*28,sy=40,k=j%3,sl=Math.floor(j/3),tx=46+k*145+sl*26+52,ty=140;
+    g+=`<g class="dl" data-dx="${tx-sx}" data-dy="${ty-sy}" style="transition:transform .55s ease-in-out"><path d="M${sx} ${sy-9} L${sx+10} ${sy+8} L${sx-10} ${sy+8} Z" fill="#a5d8ff" stroke="${DBL}" stroke-width="2"/></g>`}
+  g+=`<g class="hs dlok">${T(230,98,'每盒一樣多',{fs:18,col:DGN})}</g>`;
+  return SVG(W,H,g)}
+function dealGo(r){const L=[...r.querySelectorAll('.dl')];L.forEach((e,i)=>later(()=>{e.style.transform=`translate(${e.dataset.dx}px,${e.dataset.dy}px)`;try{SFX.tap()}catch(_){}},300+i*380));later(()=>dShow(r,'dlok'),300+L.length*380+400)}
+
+/* 番茄：一個一個數到12個，放成一堆 */
+function pileSVG(){const W=460,H=200;let g=`<circle cx="22" cy="18" r="9" fill="#fa5252"/>`+T(36,18,'番茄',{fs:15,anc:'start'});
+  for(let p=0;p<2;p++){const bx=40+p*190;
+    for(let i=0;i<12;i++)g+=`<g class="hs tm${p}"><circle cx="${bx+22+(i%4)*30}" cy="${130-Math.floor(i/4)*30}" r="12" fill="#fa5252"/>${T(bx+22+(i%4)*30,130-Math.floor(i/4)*30,i+1,{fs:11,col:'#fff',sw:0})}</g>`;
+    g+=dLay('ps'+p,pR(bx,52,150,100,DBL)+pTx(bx+75,172,'一堆　12個',{fs:16,col:DBL},.5))}
+  return SVG(W,H,g)}
+function pileGo(r){rv(r,'.tm0',150,200);later(()=>dShow(r,'ps0'),2200);rv(r,'.tm1',150,2900);later(()=>dShow(r,'ps1'),4900)}
+
+/* 剪紙：正方形在長方形裡慢慢長大 */
+const CW=24,CH=18,CS=12,CX=40,CY=40;
+function cutSVG(){const W=460,H=302;let g='';
+  g+=dLay('dC1',pR(CX,CY,CW*CS,CH*CS,DGY,0,3)+pTx(CX+CW*CS/2,CY-16,'長24公分',{fs:17,col:DGY},.6)+pTx(CX+CW*CS+10,CY+CH*CS/2,'寬18公分',{fs:17,col:DGY,anc:'start'},.8));
+  g+=`<g class="cutg"></g><g class="cuts"></g>`;
+  return SVG(W,H,g)}
+function cutDraw(r,k,o={}){const g=r.querySelector('.cutg');if(!g)return;const s=k*CS;let h='';
+  const cols=Math.floor(CW/k),rows=Math.floor(CH/k),n=cols*rows,st=Math.min(.07,1.2/Math.max(1,n));
+  if(o.tiles){let i=0;for(let b=0;b<rows;b++)for(let a=0;a<cols;a++){if(a||b)h+=`<rect class="cpop" x="${f1(CX+a*s)}" y="${f1(CY+b*s)}" width="${f1(s)}" height="${f1(s)}" fill="#fff3bf" stroke="#f59f00" stroke-width="1.6" style="animation-delay:${(i*st).toFixed(2)}s"/>`;i++}
+    const d=(n*st+.2).toFixed(2),rx=CW%k,ry=CH%k;
+    if(rx)h+=`<g class="cpop" style="animation-delay:${d}s"><rect x="${f1(CX+cols*s)}" y="${CY}" width="${f1(rx*CS)}" height="${CH*CS}" fill="#ffc9c9" stroke="${DRD}" stroke-width="2"/>${T(CX+cols*s+rx*CS/2,CY+CH*CS/2,'✗',{fs:22,col:DRD,sw:0})}</g>`;
+    if(ry)h+=`<g class="cpop" style="animation-delay:${d}s"><rect x="${CX}" y="${f1(CY+rows*s)}" width="${f1(cols*s)}" height="${f1(ry*CS)}" fill="#ffc9c9" stroke="${DRD}" stroke-width="2"/>${T(CX+cols*s/2,CY+rows*s+ry*CS/2,'✗',{fs:20,col:DRD,sw:0})}</g>`}
+  h+=`<rect x="${CX}" y="${CY}" width="${f1(s)}" height="${f1(s)}" fill="#ffe066" fill-opacity=".85" stroke="${DOR}" stroke-width="3"/>`;
+  if(s>=30)h+=T(CX+s/2,CY+s/2,`${Math.round(k)}公分`,{fs:Math.min(18,s/3.2),col:DOR});
+  if(o.cut==='corner')h+=`<g class="cpop"><path d="M${f1(CX+s)} ${CY} V${f1(CY+s)} H${CX}" fill="none" stroke="${DRD}" stroke-width="3.5" stroke-dasharray="8 6"/>${T(CX+s+8,CY+s+16,'剪這裡',{fs:16,col:DRD,anc:'start'})}</g>`;
+  if(o.cut==='all'){let p='';for(let a=1;a<cols;a++)p+=`M${f1(CX+a*s)} ${CY} V${CY+CH*CS} `;for(let b=1;b<rows;b++)p+=`M${CX} ${f1(CY+b*s)} H${CX+CW*CS} `;
+    h+=`<g class="cpop" style="animation-delay:.3s"><path d="${p}" fill="none" stroke="${DRD}" stroke-width="3" stroke-dasharray="8 6"/></g>`}
+  g.innerHTML=h;
+  const c=r.querySelector('.cuts');if(c)c.innerHTML=o.st?`<g class="cpop" style="animation-delay:${o.tiles?(n*st+.3).toFixed(2):0}s">${T(CX+CW*CS/2,CY+CH*CS+26,o.st,{fs:19,col:o.ok?DGN:DRD})}</g>`:''}
+function cutGrow(r,a,b,ms,then){const N=Math.max(2,Math.round(ms/60));for(let i=1;i<=N;i++)later(()=>{cutDraw(r,a+(b-a)*i/N);if(i===N&&then)then()},i*60)}
+const cutTry=(k)=>({tiles:1,ok:!(CW%k||CH%k),st:`邊長${k}公分　${CW%k||CH%k?'✗ 剪不完':'✔ 剛好剪完'}`});
+
+/* 公車：兩條數線 */
+const BX0=78,BSX=9.6,BX=v=>BX0+v*BSX,BYR=92,BYB=178;
+const busIc=(x,y,col)=>`<rect x="${x}" y="${y}" width="44" height="22" rx="5" fill="${col}"/><rect x="${x+5}" y="${y+4}" width="9" height="7" fill="#fff"/><rect x="${x+17}" y="${y+4}" width="9" height="7" fill="#fff"/><rect x="${x+29}" y="${y+4}" width="9" height="7" fill="#fff"/><circle cx="${x+10}" cy="${y+23}" r="4" fill="#343a40"/><circle cx="${x+34}" cy="${y+23}" r="4" fill="#343a40"/>`;
+function busSVG(){const W=460,H=250;let g='';
+  const line=(y,col,nm,cls)=>{let tk='',L=0;for(let v=0;v<=38;v++){const h=v%2?4:7;tk+=`M${f1(BX(v))} ${y-h} V${y+h} `;L+=2*h}
+    return dLay(cls,pL(BX(0),y,BX(38),y,col,0,3)+`<path ${PNs(L+40,.5)} d="${tk}" stroke="${col}" stroke-width="1.6" fill="none"/>`+`<g class="bus" style="transition:transform 1.2s ease-in-out">${busIc(6,y-30,col)}</g>`+pTx(28,y+16,nm,{fs:14,col},.2)+pTx(BX(0)-3,y+34,'7點',{fs:14,col:DGY,anc:'end'},.8))};
+  g+=line(BYR,DRD,'紅線公車','dD1')+line(BYB,DBL,'藍線公車','dD1');
+  g+=dLay('dD2',pL(BX(0),BYR-12,BX(0),BYB+12,DGN,0,3)+pC(BX(0),BYR,6,DRD,.3,4)+pC(BX(0),BYB,6,DBL,.3,4)+pTx(BX(0)+8,135,'同時出發',{fs:15,col:DGN,anc:'start'},.6));
+  for(let v=6;v<=36;v+=6)g+=dLay('dD3',`<circle cx="${f1(BX(v))}" cy="${BYR}" r="6" fill="${DRD}"/>`+T(BX(v),BYR-20,v,{fs:14,col:DRD}));
+  for(let v=8;v<=32;v+=8)g+=dLay('dD4',`<circle cx="${f1(BX(v))}" cy="${BYB}" r="6" fill="${DBL}"/>`+T(BX(v),BYB-20,v,{fs:14,col:DBL}));
+  g+=dLay('dD5',pTx(300,28,'下一次同時出發？',{fs:17,col:DRD})+pE(300,28,86,17,DRD,.3));
+  [[12,'dD6a'],[16,'dD6b']].forEach(([v,c])=>g+=dLay(c,`<line class="pn" style="--L:140;stroke-dasharray:5 5" x1="${f1(BX(v))}" y1="${BYR-6}" x2="${f1(BX(v))}" y2="${BYB+6}" stroke="#868e96" stroke-width="2.5"/>`+pTx(BX(v),BYB+26,'✗',{fs:18,col:DRD},.3)));
+  g+=dLay('dD7',pL(BX(24),BYR-10,BX(24),BYB+10,DGN,0,4)+pTx(BX(24),BYB+26,'24分 ✔',{fs:16,col:DGN},.4)+pC(BX(24),BYR,11,DGN,.2,3)+pC(BX(24),BYB,11,DGN,.2,3));
+  return SVG(W,H,g)}
+const busGo=r=>r.querySelectorAll('.bus').forEach(e=>e.style.transform='translate(16px,0px)');
+
+const T3EX3={st:'一張長方形色紙，長24公分、寬18公分，要剪成大小一樣的正方形，而且剛好剪完。正方形的邊長最長是幾公分？',unit:'公分',
+  ph:[['長24公分','n','n1'],['寬18公分','n','n2'],['剪成大小一樣的正方形','a','a1'],['剛好剪完','a','a2'],['正方形的邊長最長是幾公分？','q','q']]};
+const T3EX4={st:'紅線公車每6分鐘開一班，藍線公車每8分鐘開一班。早上7點兩輛公車同時出發，下一次同時出發是幾點幾分？',unit:'幾點幾分',
+  ph:[['每6分鐘開一班','n','n1'],['每8分鐘開一班','n','n2'],['7點','n','n3'],['同時出發','a','a1'],['下一次同時出發是幾點幾分？','q','q']]};
+
+const LS_T3C=LS('畫圖解題：剪紙',()=>t3Fig(T3EX3),()=>[
+  AQ('再看一題，這次是剪紙。先讀一遍題目。',600,r=>{t3All(r);t3Sketch(r,cutSVG())}),
+  AQ('一張長方形色紙，長24公分、寬18公分，要剪成大小一樣的正方形，而且剛好剪完。正方形的邊長最長是幾公分？',900,r=>t3Read(r,1)),
+  AQ('第一遍，畫有什麼。題目裡有一張長方形的紙，長24公分，寬18公分。',2400,r=>{t3Read(r,0);t3Zoom(r,'.t3-n',1300);dShow(r,'dC1')}),
+  AQ('第二遍，畫做什麼。剪成大小一樣的正方形，而且剛好剪完。這是什麼意思呢？我們用圖來看。',2800,r=>t3Zoom(r,'.t3-a',1300)),
+  AQ('第三遍，畫問什麼。正方形的邊長最長是幾公分？',2200,r=>{t3Zoom(r,'.t3-q');later(()=>t3Zoom(r,'.t3u'),1300)}),
+  AQ('我們在長方形的角落，放進一個小正方形。',2000,r=>cutGrow(r,.2,3,1500)),
+  AQ('要在哪個位置剪下去呢？正方形的邊，就是要剪的地方。',1800,r=>cutDraw(r,3,{cut:'corner'})),
+  AQ('正方形一樣大，就把同樣的正方形排滿長方形，看看能不能剛好剪完。',2200,r=>cutDraw(r,3,{tiles:1})),
+  AQ('正方形的邊長3公分，剛好排滿，可以剪完。',1500,r=>cutDraw(r,3,cutTry(3))),
+  AQ('讓正方形慢慢長大。邊長4公分，排到最後，多出一條紙，剪不完。',3000,r=>cutGrow(r,3,4,1200,()=>cutDraw(r,4,cutTry(4)))),
+  AQ('邊長5公分，也剪不完。',2800,r=>cutGrow(r,4,5,1200,()=>cutDraw(r,5,cutTry(5)))),
+  AQ('邊長6公分，剛好排滿，可以剪完！',2800,r=>cutGrow(r,5,6,1200,()=>cutDraw(r,6,cutTry(6)))),
+  AQ('再長大，7公分、8公分……都會多出紙條。',3600,r=>cutGrow(r,6,7,1000,()=>{cutDraw(r,7,cutTry(7));later(()=>cutGrow(r,7,8,1000,()=>cutDraw(r,8,cutTry(8))),2000)})),
+  AQ('長到18公分，碰到長方形的邊，不能再長大了。可是旁邊還多出一條紙，也剪不完。',4000,r=>cutGrow(r,8,18,3200,()=>cutDraw(r,18,{tiles:1,st:'碰到邊了！邊長18公分　✗ 剪不完'}))),
+  AQ('所以，可以剛好剪完的正方形裡面，最大的是6公分。正方形在6公分的時候，它的邊就是要剪下去的地方。',2500,r=>cutDraw(r,6,{tiles:1,cut:'all',ok:1,st:'最大是6公分　紅線就是剪的地方'})),
+  AQ('從圖看出算法：正方形的邊長，要能剛好除盡24，也要能剛好除盡18，這就是24和18的公因數。最長，就是最大公因數，6。',1500,(r,eq)=>eq('24和18的公因數：1、2、3、6　→　最長6公分')),
+  AQ('檢查：24除以6等於4，18除以6等於3，長方形剛好剪成4乘3等於12個正方形。對了！',1500,(r,eq)=>eq('24÷6＝4　18÷6＝3　4×3＝12個正方形 ✔'))]);
+
+const LS_T3D=LS('畫圖解題：公車',()=>t3Fig(T3EX4),()=>[
+  AQ('最後一題，教你畫數線。先讀一遍題目。',600,r=>{t3All(r);t3Sketch(r,busSVG())}),
+  AQ('紅線公車每6分鐘開一班，藍線公車每8分鐘開一班。早上7點兩輛公車同時出發，下一次同時出發是幾點幾分？',900,r=>t3Read(r,1)),
+  AQ('第一遍，畫有什麼。有紅線公車和藍線公車，我們畫兩條數線，一格是一分鐘，起點都是7點。',2600,r=>{t3Read(r,0);t3Zoom(r,'.t3-n',1000);dShow(r,'dD1')}),
+  AQ('7點的時候，兩輛公車一起開走，這就是同時出發。',2200,r=>{t3Zoom(r,'.t3-a');dShow(r,'dD2');later(()=>busGo(r),300)}),
+  AQ('第二遍，畫做什麼。紅線公車每6分鐘開一班，就在紅色數線上，每6格點一個點。',900),
+  AQ('6、12、18、24、30、36。',4400,r=>dSeq(r,'dD3',700)),
+  AQ('藍線公車每8分鐘開一班，就在藍色數線上，每8格點一個點。',900),
+  AQ('8、16、24、32。',3200,r=>dSeq(r,'dD4',750)),
+  AQ('第三遍，畫問什麼。下一次同時出發，就是兩條數線上的點，又對齊的地方。',1800,r=>{t3Zoom(r,'.t3-q');dShow(r,'dD5')}),
+  AQ('用圖試試看。12分鐘，紅線有點，藍線沒有，不對齊。',1500,r=>dShow(r,'dD6a')),
+  AQ('16分鐘，藍線有點，紅線沒有，也不對齊。',1500,r=>dShow(r,'dD6b')),
+  AQ('24分鐘，紅線和藍線都有點，對齊了！',1800,r=>dShow(r,'dD7')),
+  AQ('從圖看出算法：點對齊的地方，就是6和8的公倍數。第一次對齊，就是最小公倍數，24。',1500,(r,eq)=>eq('6和8的最小公倍數＝24')),
+  AQ('7點再過24分鐘，就是7點24分。',1500,(r,eq)=>eq('7點＋24分鐘＝7點24分')),
+  AQ('檢查：24除以6等於4，紅線公車開了4班；24除以8等於3，藍線公車開了3班，都剛好在24分鐘。對了！',1500,(r,eq)=>eq('24÷6＝4班　24÷8＝3班　✔')),
   AQ('下次在考卷上看到題目，先拿起鉛筆畫一畫，圖會幫你想出算法。',1500),
-  keyLine('kwa')]);
+  keyLine('kwd')]);
 
 const LESSON_KW={k:'c8',name:'看懂題目',steps:[
  LS_DRAW0,
  LS_T3A,
  LS_T3B,
- LS('分開的三種情境',()=>SCCARD(1),()=>[
-  KQ('要分開的題目，常常只有三種情境。',1000),
-  ...[1,2,3].map(n=>KQ(['','第一種：分給人、裝成盒。兩種東西，每人或每盒要一樣多。','第二種：剪成正方形。一張長方形的紙，剪成一樣大的正方形。','第三種：四周種樹。在長方形的四周種樹，角落都要種，每棵樹的距離都一樣。'][n],scDur(n)*1000+600,r=>{swapTo(r,SCCARD(n));later(()=>{const rr=r.querySelector('.kwa');rr&&(rr.innerHTML=scAnim(n))},120)})),
-  keyLine('kwg')]),
- LS('合起來的四種情境',()=>SCCARD(4),()=>[
-  KQ('要合起來的題目，常常有四種情境。',1000),
-  ...[4,5,6,7].map(n=>KQ(['','','','','第四種：時間重複。每幾天一次、每幾分鐘一班，問下一次什麼時候同時。','第五種：一堆一堆。每幾個一堆，或每幾個一堆，都剛好分完。','第六種：拼成正方形。很多張長方形，拼成一個正方形。','第七種：路上每隔。每隔幾公尺放一個東西，問兩種東西下一次在哪裡碰在一起。'][n],scDur(n)*1000+600,r=>{swapTo(r,SCCARD(n));later(()=>{const rr=r.querySelector('.kwa');rr&&(rr.innerHTML=scAnim(n))},120)})),
-  keyLine('kwl')]),
- LS('看尾巴',()=>`<div class="tailb">${[['100個以內、三百多人、不超過','把公倍數一個一個寫出來，找範圍裡的'],['都剩下3人','再加3'],['都不足1人','差1人才剛好，再減1'],['每盒有幾個','再除回去']].map(([a,b],i)=>`<div class="tl" data-i="${i}"><span class="kt on">${esc(a)}</span><i>→</i><b>${esc(b)}</b></div>`).join('')}</div>`,()=>{
-  const sh=i=>r=>{const e=r.querySelector(`.tl[data-i="${i}"]`);if(e){e.classList.add('on');try{SFX.tap()}catch(_){}}};
-  return [KQ('算出最大公因數或最小公倍數以後，還要看題目的尾巴。我們用綠色把尾巴畫出來。',1200),
-   KQ('尾巴說「100個以內」或「三百多人」：要把公倍數一個一個寫出來，找在範圍裡的那一個。',1500,sh(0)),
-   KQ('尾巴說「都剩下3人」：要再加3。每8人一組或每12人一組都剩下3人，24加3，等於27人。',1500,(r,eq)=>{sh(1)(r);eq('8和12的最小公倍數＝24　24＋3＝27')}),
-   KQ('尾巴說「都不足1人」：意思是差1人才剛好，要再減1。24減1，等於23人。',1500,(r,eq)=>{sh(2)(r);eq('24－1＝23')}),
-   KQ('尾巴說「每盒有幾個」：要再除回去。18除以6等於3，30除以6等於5，每盒有3個肉包和5個饅頭。',1500,(r,eq)=>{sh(3)(r);eq('18÷6＝3　30÷6＝5')}),
-   keyLine('kwt')]})
+ LS_T3C,
+ LS_T3D
 ]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c7'),0,LESSON_KW);
 
@@ -3024,7 +3122,7 @@ const LV=[
  {id:6,ic:'⛺',name:'生活中的應用',sub:'是公因數，還是公倍數？',les:'c6',first:F_days,mk:[[1,F_days],[1,F_square],[2,F_share],[2,F_tile],[3,F_bus],[3,F_rem],[3,F_range],[3,F_group]]},
  {id:7,ic:'📝',name:'考卷大挑戰',sub:'考卷上的題目，一題一題來',les:null,count:10,first:EX_any,mk:[[1,EX_any],[2,EX_any],[3,EX_any]]},
  {id:8,ic:'🔎',name:'考卷題庫',sub:'先看懂題目，再算答案',les:null,count:10,first:KB_1,mk:[[1,KB_1],[2,KB_2],[3,KB_3]]},
- {id:9,ic:'🃏',name:'這是哪一種？',sub:'不用算，認出是哪一種情境',les:null,count:10,first:SCQ,mk:[[1,SCQ],[2,SCQ],[3,SCQ]]},
+ {id:9,ic:'🖼️',name:'選對的圖',sub:'不用算，選哪一張圖畫對了題目',les:null,count:10,first:SCQ,mk:[[1,SCQ],[2,SCQ],[3,SCQ]]},
  {id:10,ic:'🕵️',name:'偵探模式',sub:'遮住一段，還能解題嗎？',les:null,count:10,first:DTQ,mk:[[1,DTQ],[2,DTQ],[3,DTQ]]},
  {id:11,ic:'🃏',name:'紙牌找線索',sub:'挑出有用的卡，判斷要分開還是合起來',les:null,count:8,first:BXQ,mk:[[1,BXQ],[2,BXQ],[3,BXQ]]}
 ];
