@@ -1014,6 +1014,7 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .hs.sh{opacity:1}
 .hs .pn{stroke-dasharray:var(--L);stroke-dashoffset:var(--L)}
 .hs.sh .pn{animation:pdraw .8s ease-out forwards}
+.hs.skip,.hs.skip.sh{opacity:0!important}
 .hs.now .pn{animation:none;stroke-dashoffset:0}.hs.now .pf{animation:none;opacity:1}
 .hs .pf{opacity:0}.hs.sh .pf{animation:pfade .5s forwards}
 @keyframes pdraw{to{stroke-dashoffset:0}}@keyframes pfade{to{opacity:1}}
@@ -2898,23 +2899,81 @@ const LS_DRAW0=LS('畫圖小工具',()=>`<div class="t3w"><div class="t3a">${too
   AQ('考卷上不用畫得很漂亮，只要看得懂就好。',1200)]);
 
 const t3All=r=>r.querySelectorAll('.t3n').forEach(n=>n.textContent=n.dataset.v);
-const LS_T3A=LS('畫圖解題：肉包和饅頭',()=>t3Fig(T3EX1),()=>[
-  AQ('看到應用題，先不要急著算。拿起鉛筆，把題目畫成圖，圖會幫你想。',800,r=>{t3All(r);t3Area(r,dView(sketchBuns()))}),
-  AQ('我們把題目讀三遍，每讀一遍，就在圖上多畫一點。',600),
-  AQ('有18個肉包和30個饅頭，平分裝進盒子，每盒的肉包一樣多，饅頭也一樣多，剛好分完，最多可以裝成幾盒？',900,r=>t3Read(r,1)),
-  AQ('第一遍，畫有什麼。題目裡有兩種東西：18個肉包和30個饅頭。',1400,r=>{t3Read(r,0);t3Zoom(r,'.t3-n',1300)}),
-  AQ('我們用圓圈代表肉包，畫幾個就好，旁邊寫18個。',2400,r=>dShow(r,'dA1')),
-  AQ('用三角形代表饅頭，旁邊寫30個。',2400,r=>dShow(r,'dA2')),
-  AQ('第二遍，畫做什麼。平分、裝進盒子、剛好分完。',3800,r=>t3Zoom(r,'.t3-a',1300)),
-  AQ('平分裝進盒子，就像發牌一樣，一個一個輪流放進每一個盒子，每盒一樣多。',5200,r=>{t3Area(r,dView(dealSVG()));later(()=>dealGo(r),60)}),
-  AQ('在考卷上，不用畫全部，畫箭頭和盒子就好。',2600,r=>{t3Sketch(r,sketchBuns(),['dA1','dA2']);later(()=>dShow(r,'dA3'),100)}),
-  AQ('第三遍，畫問什麼。最多可以裝成幾盒？',1500,r=>{t3Zoom(r,'.t3-q');later(()=>t3Zoom(r,'.t3u'),1300)}),
-  AQ('問號要寫在盒子這邊，答案要用盒來回答。旁邊再寫上最多。',1800,r=>dShow(r,'dA4')),
-  AQ('圖畫好了，用圖試試看。分成4盒，每盒4個肉包、7個饅頭，還剩2個肉包和2個饅頭，分不完。',4200,r=>{t3Area(r,dView(sketchTrial(4)));later(()=>trialShow(r),60)}),
-  AQ('分成6盒，每盒3個肉包、5個饅頭，剛好分完！',4200,r=>{t3Area(r,dView(sketchTrial(6)));later(()=>trialShow(r),60)}),
-  AQ('從圖看出算法：分成幾盒，要能剛好除盡18，也要能剛好除盡30。',1500,(r,eq)=>eq('18 ÷ 盒數　和　30 ÷ 盒數　都要剛好除盡')),
-  AQ('這就是18和30的公因數。把公因數寫出來，最大的是6，所以最多6盒。',1500,(r,eq)=>eq('18和30的公因數：1、2、3、6　→　最多6盒')),
-  AQ('檢查：6盒，每盒3個肉包，6乘3等於18；每盒5個饅頭，6乘5等於30。對了！',1500,(r,eq)=>eq('6×3＝18　6×5＝30　✔'))]);
+/* ===== 2026-12 肉包和饅頭：平分、剛好分完、因數，用分東西的動畫演出來 ===== */
+const BUN=(x,y,i,c)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${c?'#ffc9c9':'#ffa94d'}" stroke="${c?DRD:DOR}" stroke-width="2"/>${T(x,y+.5,i,{fs:10,col:'#fff',sw:0})}`;
+const MAN=(x,y,i,c)=>`<path d="M${f1(x)} ${f1(y-10)} L${f1(x+11)} ${f1(y+8)} L${f1(x-11)} ${f1(y+8)} Z" fill="${c?'#ffc9c9':'#a5d8ff'}" stroke="${c?DRD:DBL}" stroke-width="2"/>${T(x,y+2,i,{fs:9,col:'#1864ab',sw:0})}`;
+/* items:[{k:'b'|'m',box}], box=-1 表示分不到（剩下） */
+function dealSVG2(items,nb,o={}){const W=460,H=250,sp=23,top=24,by=128,bh=94,gap=8,bw=(452-(nb-1)*gap)/nb,per=Math.max(1,Math.floor((bw-6)/(nb>5?20:22)));
+  const cnt={b:0,m:0};items.forEach(it=>{it.n=++cnt[it.k]});
+  let g='';const hasB=cnt.b>0,hasM=cnt.m>0;
+  g+=(hasB?`<circle cx="14" cy="10" r="6" fill="#ffa94d"/>`+T(24,10,'肉包',{fs:13,anc:'start',col:DOR}):'')+(hasM?`<path d="M${hasB?82:14} 4 L${hasB?89:21} 15 L${hasB?75:7} 15 Z" fill="#a5d8ff" stroke="${DBL}"/>`+T(hasB?94:26,10,'饅頭',{fs:13,anc:'start',col:DBL}):'');
+  for(let k=0;k<nb;k++){const x=4+k*(bw+gap);g+=`<rect x="${f1(x)}" y="${by}" width="${f1(bw)}" height="${bh}" rx="6" fill="#fff" stroke="${DGY}" stroke-width="2.4"/>`+T(x+bw/2,by+bh+16,`第${k+1}盒`,{fs:nb>5?12:14,col:DGY})+`<g class="hs bxc">${''}</g>`}
+  /* 起點：肉包一排一排，饅頭接在後面 */
+  const pos=[];let row=0,col=0;['b','m'].forEach(kind=>{if(col){row++;col=0}items.filter(i=>i.k===kind).forEach(it=>{if(col>=19){row++;col=0}pos.push([it,14+col*sp,top+16+row*24]);col++})});
+  /* 目的地 */
+  const fill=new Array(nb).fill(0).map(()=>({b:0,m:0}));
+  pos.forEach(([it,sx,sy])=>{let tx=sx,ty=sy;if(it.box>=0){const f=fill[it.box],x=4+it.box*(bw+gap);
+      const slot=it.k==='b'?f.b:Math.ceil(fill[it.box].bN/per)*per+f.m;
+      const IS=nb>5?20:22;tx=x+14+(slot%per)*IS;ty=by+16+Math.floor(slot/per)*25;it.k==='b'?f.b++:f.m++}
+    it.sx=sx;it.sy=sy;it.dx=tx-sx;it.dy=ty-sy});
+  return {W,H,g,pos,bw,by,nb,o}}
+function dealBuild(items,nb,o){/* 兩段：先算好每盒肉包數，饅頭排在肉包下一列 */
+  const bN=new Array(nb).fill(0);items.forEach(it=>{if(it.k==='b'&&it.box>=0)bN[it.box]++});
+  const d=dealSVG2(items,nb,o),IS=nb>5?20:22,per=Math.max(1,Math.floor((d.bw-6)/IS));
+  const fm=new Array(nb).fill(0);let g=d.g;
+  d.pos.forEach(([it])=>{if(it.k==='m'&&it.box>=0){const x=4+it.box*(d.bw+8),slot=Math.ceil(bN[it.box]/per)*per+fm[it.box]++;it.dx=x+14+(slot%per)*IS-it.sx;it.dy=d.by+16+Math.floor(slot/per)*25-it.sy}});
+  d.pos.forEach(([it])=>{const sh=it.k==='b'?BUN:MAN,left=it.box<0;
+    g+=`<g class="dl${left?' dleft':''}" data-dx="${f1(it.dx)}" data-dy="${f1(it.dy)}" style="transition:transform .5s ease-in-out">${sh(it.sx,it.sy,it.n,0)}</g>`;
+    if(left)g+=`<g class="hs dlx">${sh(it.sx,it.sy,it.n,1)}</g>`});
+  /* 每盒上方的數量 */
+  for(let k=0;k<nb;k++){const x=4+k*(d.bw+8),b=items.filter(i=>i.k==='b'&&i.box===k).length,m=items.filter(i=>i.k==='m'&&i.box===k).length;
+    g+=`<g class="hs dlc">${b&&m?T(x+d.bw/2,d.by-22,`${b}個肉包`,{fs:12,col:DOR})+T(x+d.bw/2,d.by-8,`${m}個饅頭`,{fs:12,col:DBL}):T(x+d.bw/2,d.by-10,`${b||m}個`,{fs:15,col:DGN})}</g>`}
+  const left=items.filter(i=>i.box<0).length;
+  if(o&&o.res)g+=`<g class="hs dlr">${T(452,14,o.res,{fs:17,col:o.ok?DGN:DRD,anc:'end'})}</g>`;
+  else if(left)g+=`<g class="hs dlr">${T(452,14,`剩下${left}個 ✗`,{fs:17,col:DRD,anc:'end'})}</g>`;
+  return SVG(d.W,d.H,g)}
+const dealRR=(n,nb,k)=>Array.from({length:n},(_,i)=>({k,box:i<Math.floor(n/nb)*nb?i%nb:-1}));
+function dealRun(r,ok,cb){const L=[...r.querySelectorAll('.dl:not(.dleft)')],st=Math.min(380,6500/Math.max(1,L.length));
+  L.forEach((e,i)=>later(()=>{e.style.transform=`translate(${e.dataset.dx}px,${e.dataset.dy}px)`;try{SFX.tap()}catch(_){}},200+i*st));
+  const end=200+L.length*st+500;later(()=>{dShow(r,'dlc');dShow(r,'dlx');dShow(r,'dlr');cb&&cb()},end);return end}
+function dealNow(r){r.querySelectorAll('.dl:not(.dleft)').forEach(e=>{e.style.transition='none';e.style.transform=`translate(${e.dataset.dx}px,${e.dataset.dy}px)`});['dlc','dlx','dlr'].forEach(c=>r.querySelectorAll('.'+c).forEach(e=>e.classList.add('sh')))}
+const dealView=(r,items,nb,o)=>t3Area(r,dView(dealBuild(items,nb,o)));
+
+/* 因數卡片：兩排對齊 */
+const FU=[1,2,3,5,6,9,10,15,18,30],F18=[1,2,3,6,9,18],F30=[1,2,3,5,6,10,15,30],FCX=v=>118+FU.indexOf(v)*33.5;
+function factSVG(){const W=460,H=230,y1=62,y2=152;let g='';
+  const card=(v,y,col,cls,i)=>`<g class="hs ${cls}">`+`<rect x="${f1(FCX(v)-14)}" y="${y-17}" width="28" height="34" rx="6" fill="#fff" stroke="${col}" stroke-width="2.4"/>${T(FCX(v),y,v,{fs:16,col})}</g>`;
+  g+=`<g class="hs fl18">${T(8,y1,'18的因數',{fs:17,col:DOR,anc:'start'})}</g><g class="hs fl30">${T(8,y2,'30的因數',{fs:17,col:DBL,anc:'start'})}</g>`;
+  F18.forEach((v,i)=>g+=card(v,y1,DOR,'fc18',i));F30.forEach((v,i)=>g+=card(v,y2,DBL,'fc30',i));
+  g+=`<g class="hs fcom">`+[1,2,3,6].map(v=>`<rect x="${f1(FCX(v)-18)}" y="${y1-21}" width="36" height="${y2-y1+42}" rx="9" fill="#d3f9d8" fill-opacity=".55" stroke="${DGN}" stroke-width="2.6"/>`).join('')+T(FCX(3),y2+42,'公因數：1、2、3、6',{fs:16,col:DGN})+`</g>`;
+  g+=`<g class="hs fmax"><circle cx="${f1(FCX(6))}" cy="${(y1+y2)/2}" r="21" fill="#fff" stroke="${DRD}" stroke-width="3"/>${T(FCX(6),(y1+y2)/2,'6',{fs:24,col:DRD})}${T(FCX(6)+30,(y1+y2)/2,'最大公因數',{fs:16,col:DRD,anc:'start'})}</g>`;
+  return SVG(W,H,g)}
+const factView=(r,now)=>{t3Area(r,dView(factSVG()));(now||[]).forEach(c=>r.querySelectorAll('.'+c).forEach(e=>e.classList.add('sh','now')))};
+
+const both6=()=>{const a=[];for(let i=0;i<18;i++)a.push({k:'b',box:i%6});for(let i=0;i<30;i++)a.push({k:'m',box:i%6});return a};
+const LS_T3A=LS('看懂題目：肉包和饅頭',()=>t3Fig(T3EX1),()=>[
+  AQ('有18個肉包和30個饅頭，平分裝進盒子，每盒的肉包一樣多，饅頭也一樣多，剛好分完，最多可以裝成幾盒？',900,r=>{t3All(r);t3Read(r,1)}),
+  AQ('先看「平分」是什麼意思。這裡有6個肉包和2個盒子。',1200,r=>{t3Read(r,0);t3Zoom(r,'[data-k="a1"]');dealView(r,dealRR(6,2,'b'),2,{res:'每盒一樣多 ✔',ok:1})}),
+  AQ('一個一個輪流放：第1盒一個，第2盒一個，再第1盒、第2盒……',900,r=>later(()=>{r.querySelectorAll('.dlr').forEach(e=>e.classList.add('skip'));dealRun(r,1)},400)),
+  AQ('每盒都是3個，一樣多，這就叫做平分。',1500,r=>{dealNow(r);r.querySelectorAll('.dlr').forEach(e=>e.classList.remove('skip'))}),
+  AQ('如果一盒4個，一盒2個，不一樣多，就不是平分。',1800,r=>{const it=[0,1,2,3,4,5].map(i=>({k:'b',box:i<4?0:1}));dealView(r,it,2,{res:'不一樣多 ✗'});later(()=>dealRun(r),100)}),
+  AQ('再看「剛好分完」。7個肉包平分到2個盒子。',1200,r=>{t3Zoom(r,'[data-k="a3"]');dealView(r,dealRR(7,2,'b'),2)}),
+  AQ('輪流放，每盒3個，還剩下1個，沒有剛好分完。',1800,r=>dealRun(r)),
+  AQ('剛好分完，就是一個都不剩，餘數是0。',1800,r=>{dealView(r,dealRR(6,2,'b'),2,{res:'一個都不剩，餘數是0 ✔',ok:1});later(()=>dealRun(r),100)}),
+  AQ('現在看18個肉包。分成4盒試試看。',6800,r=>{t3Zoom(r,'[data-k="n1"]');dealView(r,dealRR(18,4,'b'),4);later(()=>dealRun(r),300)}),
+  AQ('每盒4個，還剩2個，沒有剛好分完。',1500,(r,eq)=>eq('18÷4＝4……2')),
+  AQ('分成3盒試試看。每盒6個，剛好分完！',6800,(r,eq)=>{dealView(r,dealRR(18,3,'b'),3,{res:'剛好分完 ✔',ok:1});later(()=>dealRun(r,1,()=>eq('18÷3＝6')),300)}),
+  AQ('18個肉包能剛好分完的盒數是：1、2、3、6、9、18。',3600,r=>{factView(r);rv(r,'.fc18',550,300)}),
+  AQ('所以，1、2、3、6、9、18是18的因數。',1800,r=>dShow(r,'fl18')),
+  AQ('30個饅頭分成4盒試試看。每盒7個，還剩2個，沒有剛好分完。',7400,(r,eq)=>{t3Zoom(r,'[data-k="n2"]');dealView(r,dealRR(30,4,'m'),4);later(()=>dealRun(r,0,()=>eq('30÷4＝7……2')),300)}),
+  AQ('分成5盒試試看。每盒6個，剛好分完！',7400,(r,eq)=>{dealView(r,dealRR(30,5,'m'),5,{res:'剛好分完 ✔',ok:1});later(()=>dealRun(r,1,()=>eq('30÷5＝6')),300)}),
+  AQ('30個饅頭能剛好分完的盒數是：1、2、3、5、6、10、15、30。',4400,r=>{factView(r,['fc18','fl18']);rv(r,'.fc30',500,300)}),
+  AQ('所以，1、2、3、5、6、10、15、30是30的因數。',1800,r=>dShow(r,'fl30')),
+  AQ('題目說，肉包和饅頭都要剛好分完，所以盒數要在18的因數裡面，也要在30的因數裡面。',1500,r=>t3Zoom(r,'[data-k="a3"]')),
+  AQ('兩排都有的是1、2、3、6。18和30都有的因數，叫做18和30的公因數。',2000,r=>dShow(r,'fcom')),
+  AQ('最多可以裝成幾盒？公因數裡面最大的是6，所以最多是6盒。6就是18和30的最大公因數。',2000,(r,eq)=>{t3Zoom(r,'.t3-q');later(()=>t3Zoom(r,'.t3u'),1300);dShow(r,'fmax');eq('18和30的最大公因數＝6　→　最多6盒')}),
+  AQ('檢查：6盒，每盒3個肉包、5個饅頭，全部剛好分完。',7800,(r,eq)=>{dealView(r,both6(),6,{res:'全部剛好分完 ✔',ok:1});later(()=>dealRun(r,1,()=>eq('18÷6＝3　30÷6＝5　✔')),300)})]);
+
 const LS_T3B=LS('畫圖解題：番茄',()=>t3Fig(T3EX2),()=>[
   AQ('再看一題，這次教你畫長條。先讀一遍題目。',600,r=>{t3All(r);t3Area(r,dView(sketchTomato()))}),
   AQ('有一籃番茄，每12個一堆，或每18個一堆，都剛好分完，番茄的數量在100個以內，最多有幾個番茄？',900,r=>t3Read(r,1)),
@@ -3036,7 +3095,6 @@ const LS_T3D=LS('畫圖解題：公車',()=>t3Fig(T3EX4),()=>[
   keyLine('kwd')]);
 
 const LESSON_KW={k:'c8',name:'看懂題目',steps:[
- LS_DRAW0,
  LS_T3A,
  LS_T3B,
  LS_T3C,
