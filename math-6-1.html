@@ -1072,6 +1072,11 @@ svg.ff{width:100%;height:100%;max-height:100%}
 .t3u.lit{color:#c92a2a}
 .t3u.z,.t3p.z{animation:t3z 1.2s ease-in-out}
 @keyframes t3z{0%,100%{transform:scale(1)}45%{transform:scale(1.55)}}
+.kcw{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;gap:calc(var(--u)*.25)}
+.kcr{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;flex:none}
+.kc{font-size:calc(var(--u)*.7);font-weight:700;padding:.12em .55em;border-radius:.7em;background:#fff4e6;border:2px solid #f08c00;color:#d9480f;opacity:.25;transform:scale(.92);transition:.35s}
+.kc.on{opacity:1;transform:none}.kc.ok{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}.kc.ok::after{content:' ✔'}.kc.no{background:#fff5f5;border-color:#e03131;color:#e03131}.kc.no::after{content:' ✗'}
+.kcw .cdvx{flex:1 1 0;min-height:0}
 .t3a{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
 .t3a>svg{width:100%;height:100%}
 .t3ch{display:flex;gap:calc(var(--u)*1.2);justify-content:center}
@@ -1154,7 +1159,7 @@ function spoken(s){
   s=s.replace(/公分[（(]cm[）)]/g,'公分').replace(/≈/g,'大約').replace(/∠/g,'角').replace(/°/g,'度').replace(/cm²/g,'平方公分').replace(/cm/g,'公分');
   s=s.replace(/×/g,'乘以').replace(/÷/g,'除以').replace(/[＋+]/g,'加').replace(/[－−]/g,'減').replace(/[＝=]/g,'等於').replace(/＞/g,'大於').replace(/＜/g,'小於');
   s=s.replace(/[（(][\s　]*[）)]/g,'空格').replace(/□/g,'空格').replace(/？(?=\s*(公分|度|條|格|平方))/g,'多少');
-  s=s.replace(/(^|[^\d第.])2(?=(條|個|塊|格|段|種|次|倍|邊|張|片|隻|半|組|排|行|隊|題|層|步|本|顆|元|朵|頁|輛|歲|枝|支|瓶|盒|包|位|根|把|罐|雙|扠|大格|樣|公升|L|杯|週|堆|袋|人|公分|公斤|公尺|段|打|瓶))/g,'$1兩');
+  s=s.replace(/(^|[^\d第.])2(?=(條|個|塊|格|段|種|次|倍|邊|張|片|隻|半|組|排|行|隊|題|層|步|本|顆|元|朵|頁|輛|歲|枝|支|瓶|盒|包|位|根|把|罐|雙|扠|大格|樣|公升|L|杯|週|堆|袋|人|公分|公斤|公尺|段|打|瓶|箱|盞|棵|攤|小段|張色紙))/g,'$1兩');
   s=s.replace(/(\d+)\s*〔([^〔〕\/]*)\/([^〔〕]*)〕/g,(m,w,x,y)=>w+'又'+(y.trim()||'空格')+'分之'+(x.trim()||'空格')).replace(/〔([^〔〕\/]*)\/([^〔〕]*)〕/g,(m,x,y)=>(y.trim()||'空格')+'分之'+(x.trim()||'空格'));
   s=s.replace(/(\d)\s*°/g,'$1度').replace(/°/g,'度').replace(/∠/g,'角').replace(/[★☆]/g,'星星').replace(/△/g,'三角形').replace(/重疊/g,'蟲疊').replace(/(\d)\s*cm/g,'$1公分').replace(/([？！?!])\s*[。．]/g,'$1').replace(/內角和/g,'內角合').replace(/([的之])和/g,'$1合').replace(/扇形/g,'善形').replace(/扇子/g,'善子').replace(/量角器/g,'梁角器').replace(/⌒/g,'');
   s=s.replace(/假分數/g,'甲分數').replace(/(?<![適恰相妥])當(?=作|做|成|分子|分母|一份|單位|共同)/g,'噹');
@@ -3094,12 +3099,265 @@ const LS_T3D=LS('畫圖解題：公車',()=>t3Fig(T3EX4),()=>[
   AQ('下次在考卷上看到題目，先拿起鉛筆畫一畫，圖會幫你想出算法。',1500),
   keyLine('kwd')]);
 
-const LESSON_KW={k:'c8',name:'看懂題目',steps:[
- LS_T3A,
- LS_T3B,
- LS_T3C,
- LS_T3D
-]};
+/* ===== 2026-12 最大公因數15題：課本、考卷原題改寫，數字都用6和9 ===== */
+const GSH={
+  c:(x,y,i,b)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${b?'#ffc9c9':'#ffa94d'}" stroke="${b?DRD:DOR}" stroke-width="2"/>${T(x,y+.5,i,{fs:10,col:'#fff',sw:0})}`,
+  t:(x,y,i,b)=>`<path d="M${f1(x)} ${f1(y-10)} L${f1(x+11)} ${f1(y+8)} L${f1(x-11)} ${f1(y+8)} Z" fill="${b?'#ffc9c9':'#a5d8ff'}" stroke="${b?DRD:DBL}" stroke-width="2"/>${T(x,y+2,i,{fs:9,col:'#1864ab',sw:0})}`,
+  s:(x,y,i,b)=>`<rect x="${f1(x-9)}" y="${f1(y-9)}" width="18" height="18" rx="3" fill="${b?'#ffc9c9':'#b2f2bb'}" stroke="${b?DRD:DGN}" stroke-width="2"/>${T(x,y+.5,i,{fs:9,col:'#2b8a3e',sw:0})}`,
+  B:(x,y,i,b)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${b?'#ffc9c9':'#74c0fc'}" stroke="${b?DRD:'#1971c2'}" stroke-width="2"/>${T(x,y+.5,i,{fs:10,col:'#fff',sw:0})}`,
+  G:(x,y,i,b)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${b?'#ffc9c9':'#faa2c1'}" stroke="${b?DRD:'#c2255c'}" stroke-width="2"/>${T(x,y+.5,i,{fs:10,col:'#fff',sw:0})}`};
+const GCOL={c:DOR,t:DBL,s:DGN,B:'#1971c2',G:'#c2255c'};
+/* 東西輪流分：kinds={a:{nm,u,sh}}，items=[{k,box}]，box=-1 是分不完剩下的 */
+function dealG(items,nb,o){const W=460,H=258,sp=23,by=136,bh=94,gap=8,bw=(452-(nb-1)*gap)/nb,IS=nb>5?20:22,per=Math.max(1,Math.floor((bw-6)/IS));
+  const K=Object.keys(o.kinds),cnt={};K.forEach(k=>cnt[k]=0);items.forEach(it=>{it.n=++cnt[it.k]});
+  let g='',lx=6;K.forEach(k=>{const d=o.kinds[k];g+=GSH[d.sh](lx+10,12,'',0).replace(/<text[^]*$/,'')+T(lx+24,12,d.nm,{fs:14,anc:'start',col:GCOL[d.sh]});lx+=34+d.nm.length*15});
+  for(let b=0;b<nb;b++){const x=4+b*(bw+gap);g+=`<rect x="${f1(x)}" y="${by}" width="${f1(bw)}" height="${bh}" rx="6" fill="#fff" stroke="${DGY}" stroke-width="2.4"/>`+T(x+bw/2,by+bh+15,`第${b+1}${o.box}`,{fs:nb>5?12:14,col:DGY})}
+  let row=0,col=0;const pos=[];K.forEach(k=>{if(col){row++;col=0}items.filter(i=>i.k===k).forEach(it=>{if(col>=19){row++;col=0}pos.push([it,14+col*sp,40+row*24]);col++})});
+  const inBox=(b,k)=>items.filter(i=>i.k===k&&i.box===b).length,fill={};
+  pos.forEach(([it,sx,sy])=>{let dx=0,dy=0;if(it.box>=0){const b=it.box,x=4+b*(bw+gap);let r0=0;for(const k of K){if(k===it.k)break;r0+=Math.ceil(inBox(b,k)/per)}
+      const key=b+it.k,s=fill[key]=(fill[key]||0);fill[key]++;dx=x+14+(s%per)*IS-sx;dy=by+15+(r0+Math.floor(s/per))*24-sy}
+    const left=it.box<0,sh=GSH[o.kinds[it.k].sh];
+    g+=`<g class="dl${left?' dleft':''}" data-dx="${f1(dx)}" data-dy="${f1(dy)}" style="transition:transform .5s ease-in-out">${sh(sx,sy,it.n,0)}</g>`;if(left)g+=`<g class="hs dlx">${sh(sx,sy,it.n,1)}</g>`});
+  for(let b=0;b<nb;b++){const x=4+b*(bw+gap),L=K.filter(k=>inBox(b,k)>0);
+    g+=`<g class="hs dlc">${L.map((k,j)=>{const d=o.kinds[k];return T(x+bw/2,by-8-(L.length-1-j)*15,L.length>1?`${inBox(b,k)}${d.u}${nb>4?'':d.nm}`:`${inBox(b,k)}${d.u}`,{fs:L.length>1?13:15,col:L.length>1?GCOL[d.sh]:DGN})}).join('')}</g>`}
+  const left=items.filter(i=>i.box<0).length;
+  g+=`<g class="hs dlr">${T(454,12,o.res||(left?`剩下${left}${o.kinds[items.find(i=>i.box<0).k].u} ✗`:'剛好分完 ✔'),{fs:16,col:(o.ok||!left)&&!/✗/.test(o.res||'')?DGN:DRD,anc:'end'})}</g>`;
+  return SVG(W,H,g)}
+const rr=(n,nb,k)=>Array.from({length:n},(_,i)=>({k,box:i<Math.floor(n/nb)*nb?i%nb:-1}));
+const rrs=(nb,...L)=>L.flatMap(([n,k])=>rr(n,nb,k));
+
+/* 因數卡片：好幾排對齊 */
+function factG(rows,com,mx){const U=[...new Set(rows.flatMap(r=>r[1]))].sort((a,b)=>a-b),x0=118,stp=Math.min(56,(440-x0)/Math.max(1,U.length-1)),X=v=>x0+U.indexOf(v)*stp,y0=40,dy=rows.length>2?62:84,H=y0+dy*(rows.length-1)+70;let g='';
+  rows.forEach(([n,L,col],i)=>{const y=y0+i*dy;g+=`<g class="hs fl${i}">${T(8,y,`${n}的因數`,{fs:17,col,anc:'start'})}</g>`;
+    L.forEach(v=>g+=`<g class="hs fc${i}"><rect x="${f1(X(v)-15)}" y="${y-17}" width="30" height="34" rx="6" fill="#fff" stroke="${col}" stroke-width="2.4"/>${T(X(v),y,v,{fs:16,col})}</g>`)});
+  const yb=y0+dy*(rows.length-1);
+  g+=`<g class="hs fcom">`+com.map(v=>`<rect x="${f1(X(v)-19)}" y="${y0-22}" width="38" height="${yb-y0+44}" rx="9" fill="#d3f9d8" fill-opacity=".5" stroke="${DGN}" stroke-width="2.6"/>`).join('')+T(X(com[0])+(X(com[com.length-1])-X(com[0]))/2,yb+40,`公因數：${com.join('、')}`,{fs:16,col:DGN})+`</g>`;
+  g+=`<g class="hs fmax"><rect x="${f1(X(mx)-21)}" y="${y0-25}" width="42" height="${yb-y0+50}" rx="10" fill="none" stroke="${DRD}" stroke-width="3.5"/>${T(X(mx)+28,yb+40,`最大公因數：${mx}`,{fs:16,col:DRD,anc:'start'})}</g>`;
+  return SVG(460,H,g)}
+const F69=[[6,[1,2,3,6],DOR],[9,[1,3,9],DBL]];
+
+/* 長方形剪正方形 */
+function sqG(w,h,o={}){const s=o.s||30,W=460,H=o.H||262,x0=o.x||70,y0=34;
+  return SVG(W,H,`<g class="sqroot" data-w="${w}" data-h="${h}" data-s="${s}" data-x="${x0}" data-y="${y0}"><rect x="${x0}" y="${y0}" width="${w*s}" height="${h*s}" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(x0+w*s/2,y0-14,`長${w}公分`,{fs:16,col:DGY})}${T(x0+w*s+8,y0+h*s/2,`寬${h}公分`,{fs:16,col:DGY,anc:'start'})}<g class="sqg"></g><g class="sqs"></g></g>`)}
+function sqDraw(r,k,o={}){const R=r.querySelector('.sqroot');if(!R)return;const w=+R.dataset.w,h=+R.dataset.h,S=+R.dataset.s,X0=+R.dataset.x,Y0=+R.dataset.y,s=k*S;
+  const cols=Math.floor(w/k+1e-9),rows=Math.floor(h/k+1e-9),n=cols*rows,st=o.st0!=null?o.st0:Math.min(.06,1.2/Math.max(1,n));let H='';
+  if(o.tiles){let i=0;for(let b=0;b<rows;b++)for(let a=0;a<cols;a++){const d=(i*st).toFixed(2);H+=`<g class="cpop" style="animation-delay:${d}s"><rect x="${f1(X0+a*s)}" y="${f1(Y0+b*s)}" width="${f1(s)}" height="${f1(s)}" fill="${a||b?'#fff3bf':'#ffe066'}" stroke="#f59f00" stroke-width="1.6"/>${o.num?T(X0+a*s+s/2,Y0+b*s+s/2,i+1,{fs:Math.min(22,s*.45),col:DOR}):''}</g>`;i++}
+    const d=(n*st+.2).toFixed(2),rx=+(w-cols*k).toFixed(3),ry=+(h-rows*k).toFixed(3);
+    if(rx>0)H+=`<g class="cpop" style="animation-delay:${d}s"><rect x="${f1(X0+cols*s)}" y="${Y0}" width="${f1(rx*S)}" height="${h*S}" fill="#ffc9c9" stroke="${DRD}" stroke-width="2"/>${T(X0+cols*s+rx*S/2,Y0+h*S/2,'✗',{fs:20,col:DRD,sw:0})}</g>`;
+    if(ry>0)H+=`<g class="cpop" style="animation-delay:${d}s"><rect x="${X0}" y="${f1(Y0+rows*s)}" width="${f1(cols*s)}" height="${f1(ry*S)}" fill="#ffc9c9" stroke="${DRD}" stroke-width="2"/>${T(X0+cols*s/2,Y0+rows*s+ry*S/2,'✗',{fs:18,col:DRD,sw:0})}</g>`}
+  if(!o.tiles||!o.num)H+=`<rect x="${X0}" y="${Y0}" width="${f1(s)}" height="${f1(s)}" fill="#ffe066" fill-opacity=".9" stroke="${DOR}" stroke-width="3"/>`+(s>=40&&!o.unit?T(X0+s/2,Y0+s/2,`${Math.round(k)}公分`,{fs:Math.min(17,s/3.4),col:DOR}):'');
+  if(o.unit){for(let i=0;i<k*k;i++){const a=i%k,b=Math.floor(i/k);H+=`<g class="cpop" style="animation-delay:${(.3+i*.25).toFixed(2)}s"><rect x="${X0+a*S}" y="${Y0+b*S}" width="${S}" height="${S}" fill="#fff9db" stroke="${DOR}" stroke-width="1.4"/>${T(X0+a*S+S/2,Y0+b*S+S/2,i+1,{fs:13,col:DOR})}</g>`}}
+  if(o.lab){H+=`<g class="cpop" style="animation-delay:.3s">`;for(let a=0;a<cols;a++)H+=T(X0+a*s+s/2,Y0+h*S+16,a+1,{fs:14,col:DBL});for(let b=0;b<rows;b++)H+=T(X0-12,Y0+b*s+s/2,b+1,{fs:14,col:DBL});H+=`</g>`}
+  if(o.cut){let p='';for(let a=1;a<cols;a++)p+=`M${f1(X0+a*s)} ${Y0} V${Y0+h*S} `;for(let b=1;b<rows;b++)p+=`M${X0} ${f1(Y0+b*s)} H${X0+w*S} `;H+=`<path class="cpop" style="animation-delay:.3s" d="${p}" fill="none" stroke="${DRD}" stroke-width="3" stroke-dasharray="8 6"/>`}
+  R.querySelector('.sqg').innerHTML=H;
+  R.querySelector('.sqs').innerHTML=o.msg?`<g class="cpop" style="animation-delay:${o.tiles?(n*st+.3).toFixed(2):0}s">${T(X0+w*S/2,Y0+h*S+(o.lab?40:28),o.msg,{fs:17,col:/✗/.test(o.msg)?DRD:DGN})}</g>`:''}
+function sqGrow(r,a,b,ms,then){const N=Math.max(2,Math.round(ms/60));for(let i=1;i<=N;i++)later(()=>{sqDraw(r,a+(b-a)*i/N);if(i===N&&then)then()},i*60)}
+const sqTry=(w,h,k)=>({tiles:1,msg:`邊長${k}公分　${(w%k||h%k)?'✗ 剪不完':'✔ 剛好剪完'}`});
+
+/* 兩條彩帶剪成一樣長的小段 */
+function ribG(d,o={}){const W=460,H=230,S=36,x0=66,L=[[6,62,DOR],[9,150,DBL]];let g='';
+  L.forEach(([len,y,col],j)=>{g+=T(x0-10,y,`${len}公分`,{fs:16,col,anc:'end'});const n=d?Math.floor(len/d+1e-9):0,rest=d?len-n*d:len;
+    if(!d)g+=`<rect x="${x0}" y="${y-15}" width="${len*S}" height="30" rx="4" fill="${j?'#a5d8ff':'#ffc078'}" stroke="${col}" stroke-width="2"/>`;
+    for(let i=0;i<n;i++)g+=`<g class="cpop" style="animation-delay:${(j*1.2+i*.35).toFixed(2)}s"><rect x="${x0+i*d*S+2}" y="${y-15}" width="${d*S-4}" height="30" rx="4" fill="${j?'#a5d8ff':'#ffc078'}" stroke="${col}" stroke-width="2"/>${T(x0+i*d*S+d*S/2,y,`${d}公分`,{fs:13,col:'#343a40'})}</g>`;
+    if(d&&rest>1e-9)g+=`<g class="cpop" style="animation-delay:${(j*1.2+n*.35).toFixed(2)}s"><rect x="${x0+n*d*S+2}" y="${y-15}" width="${rest*S-4}" height="30" rx="4" fill="#ffc9c9" stroke="${DRD}" stroke-width="2"/>${T(x0+n*d*S+rest*S/2,y+30,`剩${rest}公分 ✗`,{fs:14,col:DRD})}</g>`;
+    else if(d)g+=`<g class="cpop" style="animation-delay:${(j*1.2+n*.35).toFixed(2)}s">${T(x0+len*S+14,y,`${n}段 ✔`,{fs:15,col:DGN,anc:'start'})}</g>`;
+    for(let c=0;c<=len;c++)g+=`<line x1="${x0+c*S}" y1="${y+17}" x2="${x0+c*S}" y2="${y+23}" stroke="#adb5bd" stroke-width="1.5"/>`});
+  if(o.msg)g+=`<g class="cpop" style="animation-delay:2.6s">${T(230,215,o.msg,{fs:17,col:/✗/.test(o.msg)?DRD:DGN})}</g>`;
+  return SVG(W,H,g)}
+
+/* 沿著邊每隔幾公尺放一個（長方形或三角形） */
+const MK={tree:(x,y,n,c)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${c||'#51cf66'}" stroke="#2b8a3e" stroke-width="2"/>${n?T(x,y+.5,n,{fs:10,col:'#fff',sw:0}):''}`,
+  pot:(x,y,n,c)=>`<path d="M${f1(x-9)} ${f1(y-8)} H${f1(x+9)} L${f1(x+6)} ${f1(y+9)} H${f1(x-6)} Z" fill="${c||'#e8590c'}" stroke="#a63e00" stroke-width="1.6"/>${n?T(x,y,n,{fs:9,col:'#fff',sw:0}):''}`,
+  lamp:(x,y,n,c)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${c||'#ffd43b'}" stroke="#e67700" stroke-width="2"/>${n?T(x,y+.5,n,{fs:10,col:'#7c4a03',sw:0}):''}`};
+function periG(poly,sc,ox,oy,d,o={}){const W=460,H=o.H||284,P=poly.map(([x,y])=>[ox+x*sc,oy+y*sc]),N=poly.length;let g='';
+  const seg=[];let tot=0;for(let i=0;i<N;i++){const a=poly[i],b=poly[(i+1)%N],l=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])*100)/100;seg.push([a,b,l,tot]);tot+=l}
+  g+=`<polygon points="${P.map(p=>p.map(f1).join(',')).join(' ')}" fill="#ebfbee" stroke="${DGY}" stroke-width="3"/>`;
+  seg.forEach(([a,b,l],i)=>{const mx=ox+(a[0]+b[0])/2*sc,my=oy+(a[1]+b[1])/2*sc,cx=P.reduce((s,p)=>s+p[0],0)/N,cy=P.reduce((s,p)=>s+p[1],0)/N,vx=mx-cx,vy=my-cy,vl=Math.hypot(vx,vy)||1;
+    const off=26+20*Math.abs(vx/vl);g+=T(mx+vx/vl*off,my+vy/vl*(off-4),`${l}公尺`,{fs:15,col:DGY})});
+  if(d){const at=t=>{for(const [a,b,l,s0] of seg)if(t<=s0+l+1e-9){const f=(t-s0)/l;return [ox+(a[0]+(b[0]-a[0])*f)*sc,oy+(a[1]+(b[1]-a[1])*f)*sc]}return P[0]};
+    const n=Math.floor(tot/d+1e-9),pts=[];for(let i=0;i<n;i++)pts.push(i*d);if(Math.abs(tot-n*d)>1e-9)pts.push(n*d);
+    const st=o.slow?.55:.12;
+    pts.filter(t=>t<tot-1e-9).forEach((t,i)=>{const [x,y]=at(t);g+=`<g class="cpop" style="animation-delay:${(.2+i*st).toFixed(2)}s">${MK[o.mk||'tree'](x,y,o.num?i+1:'')}</g>`});
+    const done=(.4+pts.length*st).toFixed(2);H;
+    seg.forEach(([a,b,l,s0])=>{const hit=Math.abs(s0/d-Math.round(s0/d))<1e-9;if(!hit){const [x,y]=at(s0);g+=`<g class="cpop" style="animation-delay:${done}s"><circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="none" stroke="${DRD}" stroke-width="3" stroke-dasharray="4 3"/>${T(x+(x>W/2?24:-24),y-16,'✗',{fs:18,col:DRD})}</g>`}});
+    if(o.msg)g+=`<g class="cpop" style="animation-delay:${done}s">${T(W/2,H-10,o.msg,{fs:17,col:/✗/.test(o.msg)?DRD:DGN})}</g>`}
+  if(o.leg)g+=`<g>${MK[o.mk||'tree'](16,14,'')}${T(32,14,o.leg,{fs:14,anc:'start',col:DGY})}</g>`;
+  return SVG(W,H,g)}
+const RECT96=[[0,0],[9,0],[9,6],[0,6]];
+const TRI=[[0,0],[12,0],[7.875,-4.357]].map(([x,y])=>[x,y+4.357]);
+
+/* 選選看：最大公因數還是最小公倍數 */
+const pickG=()=>SVG(460,150,`<g class="pk0"><rect x="30" y="35" width="180" height="70" rx="14" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(120,70,'最大公因數',{fs:22,col:DGY})}</g><g class="pk1"><rect x="250" y="35" width="180" height="70" rx="14" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(340,70,'最小公倍數',{fs:22,col:DGY})}</g>`);
+const pickOn=r=>{const g=r.querySelector('.pk0 rect');if(g){g.setAttribute('fill','#d3f9d8');g.setAttribute('stroke',DGN);g.setAttribute('stroke-width','5')}try{SFX.ok()}catch(_){}};
+
+/* 礦泉水多了2箱、小禮物不夠2箱 */
+function stallG(){const W=460,H=230;let g=`${GSH.s(16,14,'',0).replace(/<text[^]*$/,'')}${T(32,14,'礦泉水',{fs:14,anc:'start',col:DGN})}${GSH.t(110,14,'',0).replace(/<text[^]*$/,'')}${T(126,14,'小禮物',{fs:14,anc:'start',col:DBL})}`;
+  for(let i=0;i<8;i++){const x=30+i*30,y=70;g+=i<6?GSH.s(x,y,i+1,0):`<g class="sx" style="transition:transform 1.2s ease-in-out">${GSH.s(x,y,i+1,0)}</g>`}
+  g+=`<g class="hs sxl">${T(345,104,'多的2箱，先拿走',{fs:15,col:DRD})}</g>`;
+  for(let i=0;i<9;i++){const x=30+i*30,y=160;g+=i<7?GSH.t(x,y,i+1,0):`<g class="hs sgh"><path d="M${x} ${y-10} L${x+11} ${y+8} L${x-11} ${y+8} Z" fill="#fff" stroke="${DBL}" stroke-width="2" stroke-dasharray="4 3"/>${T(x,y+2,i+1,{fs:9,col:DBL,sw:0})}</g>`}
+  g+=`<g class="hs sgl">${T(296,160,'不夠的2箱，先補上',{fs:15,col:DBL,anc:'start'})}</g>`;
+  g+=`<g class="hs s6">${T(230,108,'剩下6箱',{fs:17,col:DGN})}</g><g class="hs s9">${T(150,200,'補上後9箱',{fs:17,col:DBL})}</g>`;
+  return SVG(W,H,g)}
+
+/* ---- 共用：題目、關鍵卡、圖 ---- */
+function gLay(r,keys){t3All(r);t3Area(r,`<div class="kcw"><div class="kcr">${keys.map((k,i)=>`<span class="kc" data-i="${i}">${esc(k)}</span>`).join('')}</div><div class="cdvx"></div></div>`)}
+const gSvg=(r,svg)=>{const v=r.querySelector('.kcw .cdvx');if(v)v.innerHTML=svg};
+const gKey=(r,i,st)=>{const c=r.querySelectorAll('.kc')[i];if(!c)return;c.classList.add('on');c.classList.remove('ok','no');if(st)c.classList.add(st);try{SFX.tap()}catch(_){}};
+const gKeys=(r,st)=>r.querySelectorAll('.kc').forEach((c,i)=>later(()=>gKey(r,i,st),i*250));
+const gZ=(r,...ks)=>ks.forEach((k,i)=>later(()=>t3Zoom(r,`[data-k="${k}"]`),i*1100));
+const gDeal=(r,items,nb,o,cb)=>{gSvg(r,dealG(items,nb,o));later(()=>dealRun(r,0,cb),150)};
+const gFact=(r,rows,com,mx,now)=>{gSvg(r,factG(rows,com,mx));(now||[]).forEach(c=>r.querySelectorAll('.'+c).forEach(e=>e.classList.add('sh','now')))};
+const KP={a:{nm:'色紙',u:'張',sh:'c'},b:{nm:'蠟筆',u:'枝',sh:'t'}};
+const GQ=(name,ex,keys,lines)=>LS(name,()=>t3Fig(ex),()=>[AQ(ex.say||ex.st,900,r=>{gLay(r,keys);t3Read(r,1)}),...lines.map(([t,g,on])=>AQ(t,g,(r,eq)=>{t3Read(r,0);on&&on(r,eq)}))]);
+const EQ69='6和9的最大公因數＝3';
+
+const GQ1=GQ('1 最多可以平分給幾人',{st:'將6張色紙和9枝蠟筆，平分給一些學生，每人分到的色紙一樣多，蠟筆也一樣多，剛好全部分完，最多可以平分給幾人？',unit:'人',
+  ph:[['每人分到的色紙一樣多','a','k1'],['蠟筆也一樣多','a','k2'],['剛好全部分完','a','k3'],['最多可以平分給幾人？','q','q']]},['① 每人的色紙一樣多','② 每人的蠟筆一樣多','③ 剛好全部分完'],[
+  ['這一題有三個關鍵。第一，每人分到的色紙一樣多。',600,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0)}],
+  ['第二，蠟筆也一樣多。',600,r=>{t3Zoom(r,'[data-k="k2"]');gKey(r,1)}],
+  ['第三，剛好全部分完，不能剩下。',600,r=>{t3Zoom(r,'[data-k="k3"]');gKey(r,2)}],
+  ['最後問的是：最多可以平分給幾人？',800,r=>t3Zoom(r,'[data-k="q"]')],
+  ['先看色紙。6張色紙分給2人，每人3張，剛好分完。',2800,r=>gDeal(r,rr(6,2,'a'),2,{kinds:KP,box:'人'},()=>{gKey(r,0,'ok');gKey(r,2,'ok')})],
+  ['分給3人，每人2張，也剛好分完。',2600,r=>gDeal(r,rr(6,3,'a'),3,{kinds:KP,box:'人'})],
+  ['分給4人，每人1張，還剩2張，不行。',2600,r=>gDeal(r,rr(6,4,'a'),4,{kinds:KP,box:'人'},()=>gKey(r,2,'no'))],
+  ['6張色紙能剛好分完的人數是1、2、3、6，這就是6的因數。',1800,r=>{gFact(r,F69,[1,3],3);rv(r,'.fc0',500,200);later(()=>dShow(r,'fl0'),2400)}],
+  ['再看蠟筆。9枝蠟筆分給2人，每人4枝，還剩1枝，不行。',3200,r=>{gKey(r,2);gDeal(r,rr(9,2,'b'),2,{kinds:KP,box:'人'},()=>gKey(r,2,'no'))}],
+  ['分給3人，每人3枝，剛好分完。',3200,r=>gDeal(r,rr(9,3,'b'),3,{kinds:KP,box:'人'},()=>{gKey(r,1,'ok');gKey(r,2,'ok')})],
+  ['9枝蠟筆能剛好分完的人數是1、3、9，這就是9的因數。',1800,r=>{gFact(r,F69,[1,3],3,['fc0','fl0']);rv(r,'.fc1',600,200);later(()=>dShow(r,'fl1'),2200)}],
+  ['色紙和蠟筆都要剛好分完，人數就要兩排都有：1和3，這叫做6和9的公因數。',1500,r=>dShow(r,'fcom')],
+  ['題目問最多，所以選最大的3，這就是最大公因數。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');dShow(r,'fmax');eq(EQ69+'　→　最多3人')}],
+  ['檢查：3人，每人2張色紙、3枝蠟筆，全部剛好分完，三個關鍵都做到了！',4600,r=>gDeal(r,rrs(3,[6,'a'],[9,'b']),3,{kinds:KP,box:'人'},()=>gKeys(r,'ok'))],
+  ['記住：每一份一樣多、剛好分完，又問最多，就是找最大公因數。',1500,(r,eq)=>eq('一樣多＋剛好分完＋最多　→　最大公因數')]]);
+
+const KC={a:{nm:'洋芋片',u:'包',sh:'c'},b:{nm:'糖果',u:'顆',sh:'t'}};
+const GQ2=GQ('2 每人分到幾包和幾顆',{st:'將6包洋芋片和9顆糖果平分給一些小朋友，每人分到的洋芋片一樣多，分到的糖果也一樣多，且剛好可以分完，最多可以分給多少人？每人分到幾包洋芋片和幾顆糖果？',
+  ph:[['每人分到的洋芋片一樣多','a','k1'],['分到的糖果也一樣多','a','k2'],['剛好可以分完','a','k3'],['最多可以分給多少人？','q','q1'],['每人分到幾包洋芋片和幾顆糖果？','q','q']]},['① 每人洋芋片一樣多','② 每人糖果一樣多','③ 剛好分完'],[
+  ['關鍵和上一題一樣：每人分到的一樣多，而且剛好分完。',1500,r=>{gZ(r,'k1','k2','k3');gKeys(r)}],
+  ['數字又是6和9，所以最多可以分給6和9的最大公因數，3人。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q1"]');eq(EQ69+'　→　最多3人')}],
+  ['可是題目還問：每人分到幾包洋芋片和幾顆糖果？',800,r=>t3Zoom(r,'[data-k="q"]')],
+  ['我們把洋芋片和糖果，輪流分給3人。',4600,r=>gDeal(r,rrs(3,[6,'a'],[9,'b']),3,{kinds:KC,box:'人'},()=>gKeys(r,'ok'))],
+  ['每人分到2包洋芋片和3顆糖果。6除以3等於2，9除以3等於3。',1500,(r,eq)=>eq('6÷3＝2包　9÷3＝3顆')],
+  ['記住：先找出最多幾人，再用除法算出每人分到幾個。',1500]]);
+
+const KM={a:{nm:'男生',u:'人',sh:'B'},b:{nm:'女生',u:'人',sh:'G'}};
+const GQ3=GQ('3 每組共有幾人',{st:'桌球社團有男生6人、女生9人，男、女混合分組，每組的男生人數一樣多，女生人數也一樣多，最多可以分成幾組？每組共有幾人？',
+  ph:[['男、女混合分組','a','k1'],['每組的男生人數一樣多','a','k2'],['女生人數也一樣多','a','k3'],['最多可以分成幾組？','q','q1'],['每組共有幾人？','q','q']]},['① 男女混合分組','② 每組男生一樣多','③ 每組女生一樣多'],[
+  ['混合分組，就是每一組裡面，有男生也有女生。',800,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0)}],
+  ['每組的男生人數一樣多，女生人數也一樣多。',1200,r=>{gZ(r,'k2','k3');later(()=>gKey(r,1),300);later(()=>gKey(r,2),1300)}],
+  ['又是6和9：每組一樣多，又問最多可以分成幾組，所以找6和9的最大公因數，3組。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q1"]');eq(EQ69+'　→　最多3組')}],
+  ['男生和女生一個一個走進3組。',4600,r=>gDeal(r,rrs(3,[6,'a'],[9,'b']),3,{kinds:KM,box:'組'},()=>gKeys(r,'ok'))],
+  ['每組有2個男生和3個女生，2加3等於5，每組共有5人。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq('6÷3＝2　9÷3＝3　2＋3＝5人')}],
+  ['注意：題目問的是每組共有幾人，要把男生和女生加起來。',1500]]);
+
+const GQ4=GQ('4 每組男生幾人、女生幾人',{st:'有6個男生和9個女生參加健行活動，全部的男生和女生混合分組，且每組的男生人數一樣多，女生人數也一樣多，最多可以分成幾組？每組男生有幾人？女生有幾人？',
+  ph:[['混合分組','a','k1'],['每組的男生人數一樣多','a','k2'],['女生人數也一樣多','a','k3'],['最多可以分成幾組？','q','q1'],['每組男生有幾人？女生有幾人？','q','q']]},['① 男女混合分組','② 每組男生一樣多','③ 每組女生一樣多'],[
+  ['這一題和上一題很像，關鍵一樣：混合分組，每組男生一樣多，女生也一樣多。',1500,r=>{gZ(r,'k1','k2','k3');gKeys(r)}],
+  ['所以最多可以分成6和9的最大公因數，3組。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q1"]');eq(EQ69+'　→　最多3組')}],
+  ['這次題目問的不一樣：每組男生有幾人？女生有幾人？',800,r=>t3Zoom(r,'[data-k="q"]')],
+  ['把男生和女生分進3組。',4600,r=>gDeal(r,rrs(3,[6,'a'],[9,'b']),3,{kinds:KM,box:'組'},()=>gKeys(r,'ok'))],
+  ['每組男生2人，女生3人。這一題不用加起來。',1500,(r,eq)=>eq('男生：6÷3＝2人　女生：9÷3＝3人')],
+  ['記住：題目問什麼，就回答什麼。',1500]]);
+
+const GQ5=GQ('5 正方形的邊長最長',{st:'有一張長9公分、寬6公分的長方形方格紙，全部剪成一樣大小的正方形，且正方形的邊長是整數公分，正方形的邊長最長是幾公分？',unit:'公分',
+  ph:[['全部剪成一樣大小的正方形','a','k1'],['邊長是整數公分','a','k2'],['正方形的邊長最長是幾公分？','q','q']]},['① 剪成一樣大小的正方形','② 全部剪完','③ 邊長是整數'],[
+  ['關鍵是：全部剪成一樣大小的正方形，長和寬都要剛好剪完。',1200,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0);later(()=>gKey(r,1),800);gSvg(r,sqG(9,6))}],
+  ['邊長是整數公分，就是1公分、2公分、3公分這樣。',800,r=>{t3Zoom(r,'[data-k="k2"]');gKey(r,2)}],
+  ['我們在長方形的角落放一個正方形，讓它慢慢長大。邊長1公分，剛好排滿。',2000,r=>sqGrow(r,.2,1,800,()=>sqDraw(r,1,sqTry(9,6,1)))],
+  ['邊長2公分，長9公分排到最後，多出1公分，剪不完。',2600,r=>sqGrow(r,1,2,900,()=>sqDraw(r,2,sqTry(9,6,2)))],
+  ['邊長3公分，長邊排3個，寬邊排2個，剛好排滿！',2600,r=>sqGrow(r,2,3,900,()=>sqDraw(r,3,sqTry(9,6,3)))],
+  ['邊長4公分、5公分，都剪不完。長大到6公分，碰到寬的邊，不能再長大了，也剪不完。',3000,r=>sqGrow(r,3,4,800,()=>{sqDraw(r,4,sqTry(9,6,4));later(()=>sqGrow(r,4,5,800,()=>{sqDraw(r,5,sqTry(9,6,5));later(()=>sqGrow(r,5,6,800,()=>sqDraw(r,6,{tiles:1,msg:'碰到邊了！邊長6公分　✗ 剪不完'})),1800)}),1800)})],
+  ['正方形的邊長，要能剛好除盡9，也要能剛好除盡6，就是9和6的公因數。最長，就是最大公因數，3公分。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');sqDraw(r,3,{tiles:1,cut:1,msg:'邊長最長3公分 ✔'});eq('9和6的最大公因數＝3　→　邊長最長3公分')}],
+  ['記住：剪成一樣大的正方形、剛好剪完，又問最長，就是找最大公因數。',1500]]);
+
+const GQ6=GQ('6 可以剪成幾張最大的正方形',{st:'把一張長9公分、寬6公分的長方形包裝紙，全部剪成大小一樣的正方形，正方形的邊長是整數公分，可以剪成幾張最大的正方形？',unit:'張',
+  ph:[['全部剪成大小一樣的正方形','a','k1'],['邊長是整數公分','a','k2'],['可以剪成幾張最大的正方形？','q','q']]},['① 剪成大小一樣的正方形','② 全部剪完','③ 最大的正方形'],[
+  ['關鍵和上一題一樣：剪成大小一樣的正方形，全部剪完。',1000,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0);later(()=>gKey(r,1),700);gSvg(r,sqG(9,6))}],
+  ['最大的正方形，邊長就是9和6的最大公因數，3公分。',1800,(r,eq)=>{gKey(r,2);sqGrow(r,.2,3,1200,()=>sqDraw(r,3,{tiles:1,cut:1}));eq('9和6的最大公因數＝3　→　邊長3公分')}],
+  ['可是題目問的是：可以剪成幾張？',800,r=>t3Zoom(r,'[data-k="q"]')],
+  ['長邊9公分，可以排3張；寬邊6公分，可以排2張。',1500,(r,eq)=>{sqDraw(r,3,{tiles:1,cut:1,lab:1});eq('9÷3＝3　6÷3＝2')}],
+  ['我們一張一張數：1、2、3、4、5、6，一共6張。3乘2等於6。',1800,(r,eq)=>{sqDraw(r,3,{tiles:1,num:1,lab:1,st0:.6});eq('3×2＝6張');gKeys(r,'ok')}],
+  ['記住：先找最大的正方形，再算可以剪幾張。',1500]]);
+
+const GQ7=GQ('7 最大正方形的面積',{st:'把一張長9公分、寬6公分的長方形卡紙，全部剪成大小一樣的正方形，正方形的邊長是整數公分，剪成最大正方形的面積是多少平方公分？',unit:'平方公分',
+  ph:[['全部剪成大小一樣的正方形','a','k1'],['邊長是整數公分','a','k2'],['剪成最大正方形的面積是多少平方公分？','q','q']]},['① 剪成大小一樣的正方形','② 全部剪完','③ 最大正方形的面積'],[
+  ['又是剪成大小一樣的正方形，全部剪完。最大的正方形，邊長是9和6的最大公因數，3公分。',1800,(r,eq)=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0);later(()=>gKey(r,1),700);gSvg(r,sqG(9,6));later(()=>sqGrow(r,.2,3,1200,()=>sqDraw(r,3,{tiles:1,cut:1})),300);eq('邊長＝3公分')}],
+  ['可是題目問的是面積，不是邊長。',800,r=>{t3Zoom(r,'[data-k="q"]');gKey(r,2)}],
+  ['面積就是正方形裡面，有幾個1平方公分的小格子。',3000,r=>sqDraw(r,3,{tiles:1,unit:1})],
+  ['一排3格，有3排，3乘3等於9，面積是9平方公分。',1500,(r,eq)=>{eq('3×3＝9平方公分');gKeys(r,'ok')}],
+  ['記住：問邊長，回答公分；問面積，要再算邊長乘邊長。',1500]]);
+
+const GQ8=GQ('8 邊長要最大，最少可裁成幾張',{st:'將一張長9公分、寬6公分的長方形紙，裁成一樣大小的正方形，邊長要最大，最少可裁成幾張？',unit:'張',
+  ph:[['裁成一樣大小的正方形','a','k1'],['邊長要最大','a','k2'],['最少可裁成幾張？','q','q']]},['① 一樣大小的正方形','② 邊長要最大','③ 問：最少幾張'],[
+  ['小心！這一題有「最少」兩個字，可是關鍵是：邊長要最大。',1500,r=>{t3Zoom(r,'[data-k="q"]');later(()=>t3Zoom(r,'[data-k="k2"]'),1400);gKey(r,2);later(()=>gKey(r,1),1400);gKey(r,0);gSvg(r,sqG(9,6))}],
+  ['正方形越小，裁的張數越多。邊長1公分，要裁54張。',2200,(r,eq)=>{sqDraw(r,1,{tiles:1,msg:'邊長1公分：54張'});eq('9×6＝54張')}],
+  ['正方形越大，張數就越少。邊長最大是9和6的最大公因數，3公分，只要裁6張。',2400,(r,eq)=>{sqGrow(r,1,3,1200,()=>sqDraw(r,3,{tiles:1,num:1,st0:.3,msg:'邊長3公分：6張'}));eq(EQ69)}],
+  ['所以邊長最大的時候，張數最少，答案是6張。',1500,(r,eq)=>{eq('邊長最大3公分　→　3×2＝6張');gKeys(r,'ok')}],
+  ['記住：不要一看到「最少」，就以為是最小公倍數，要看清楚是什麼最少。',1500]]);
+
+const GQ9=GQ('9 彩帶每小段最長',{st:'教室裡有一些長6公分和9公分的彩帶。小美將兩種長度的彩帶各拿出一條，要全部剪成一樣長的小段，每小段都是整數公分，且剛好剪完，每小段最長是幾公分？',unit:'公分',
+  ph:[['全部剪成一樣長的小段','a','k1'],['每小段都是整數公分','a','k2'],['剛好剪完','a','k3'],['每小段最長是幾公分？','q','q']]},['① 剪成一樣長的小段','② 兩條都剛好剪完','③ 問：最長'],[
+  ['關鍵是：兩條彩帶都要剪成一樣長的小段，而且都剛好剪完。',1200,r=>{gZ(r,'k1','k3');gKey(r,0);later(()=>gKey(r,1),1100);gSvg(r,ribG(0))}],
+  ['每小段2公分：6公分的彩帶剪成3段，剛好；9公分的彩帶剪成4段，還剩1公分，不行。',2000,r=>gSvg(r,ribG(2,{msg:'每小段2公分　✗ 9公分的剪不完'}))],
+  ['每小段3公分：6公分剪成2段，9公分剪成3段，兩條都剛好剪完！',2000,r=>gSvg(r,ribG(3,{msg:'每小段3公分　✔ 都剛好剪完'}))],
+  ['每小段的長度，要能剛好除盡6，也要能剛好除盡9，就是6和9的公因數。最長，就是最大公因數，3公分。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');gKey(r,2);eq(EQ69+'　→　每小段最長3公分');later(()=>gKeys(r,'ok'),800)}],
+  ['記住：剪成一樣長、剛好剪完，又問最長，就是找最大公因數。',1500]]);
+
+const GQ10=GQ('10 相鄰兩個的最大距離',{st:'奶奶有一塊長方形的菜園，長9公尺、寬6公尺，她要在菜園的四周和四角放花盆，每個花盆之間的距離相等，那麼相鄰兩個花盆的最大距離是多少公尺？',unit:'公尺',
+  ph:[['四周和四角放花盆','a','k1'],['每個花盆之間的距離相等','a','k2'],['相鄰兩個花盆的最大距離是多少公尺？','q','q']]},['① 四個角落都要放','② 距離相等','③ 問：最大距離'],[
+  ['關鍵是：四個角落都要放花盆，每兩個花盆的距離都一樣。',1200,r=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100);gSvg(r,periG(RECT96,30,95,40,0,{leg:'花盆',mk:'pot'}))}],
+  ['從左上角開始，每隔2公尺放一個花盆。走到長9公尺的角落，還差1公尺，角落沒有花盆，不行。',2400,r=>{gSvg(r,periG(RECT96,30,95,40,2,{leg:'花盆',mk:'pot',msg:'每隔2公尺　✗ 角落沒有花盆'}));later(()=>gKey(r,0,'no'),2200)}],
+  ['每隔3公尺放一個花盆，四個角落剛好都有花盆！',2400,r=>{gSvg(r,periG(RECT96,30,95,40,3,{leg:'花盆',mk:'pot',msg:'每隔3公尺　✔ 四個角落都有'}));later(()=>{gKey(r,0,'ok');gKey(r,1,'ok')},1800)}],
+  ['距離要能剛好除盡長9公尺，也要能剛好除盡寬6公尺，就是9和6的公因數。最大距離，就是最大公因數，3公尺。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');gKey(r,2,'ok');eq('9和6的最大公因數＝3　→　最大距離3公尺')}],
+  ['記住：四個角落都要放、距離相等，又問最大距離，就是找最大公因數。',1500]]);
+
+const GQ11=GQ('11 最少要架設幾盞',{st:'工程隊想在一個長9公尺、寬6公尺的長方形廣場四周架設路燈，四個角落都要架設，每盞路燈之間的距離都相同。工程隊最少要架設幾盞路燈？',unit:'盞',
+  ph:[['四個角落都要架設','a','k1'],['每盞路燈之間的距離都相同','a','k2'],['最少要架設幾盞路燈？','q','q']]},['① 四個角落都要架設','② 距離都相同','③ 問：最少幾盞'],[
+  ['關鍵和上一題一樣：四個角落都要有路燈，距離都相同。',1200,r=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100);gSvg(r,periG(RECT96,30,95,40,0,{leg:'路燈',mk:'lamp'}))}],
+  ['路燈要最少，距離就要最大。最大的距離，是9和6的最大公因數，3公尺。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');gKey(r,2);eq(EQ69+'　→　每隔3公尺')}],
+  ['沿著廣場走一圈，每3公尺架一盞路燈，我們一盞一盞數。',5800,r=>gSvg(r,periG(RECT96,30,95,40,3,{leg:'路燈',mk:'lamp',num:1,slow:1,msg:'一共10盞'}))],
+  ['一共10盞。廣場一圈是9加6再乘2，等於30公尺，30除以3等於10。',1500,(r,eq)=>{eq('（9＋6）×2＝30　30÷3＝10盞');gKeys(r,'ok')}],
+  ['記住：要最少，距離就要最大，先找最大公因數，再數一圈。',1500]]);
+
+const GQ12=GQ('12 是最大公因數還是最小公倍數',{st:'「將一張長9公分、寬6公分的長方形圖畫紙，裁成大小相同，且邊長都是整數公分的正方形，裁成的正方形邊長最長是多少公分？」這是一個要求（最大公因數，最小公倍數）的題目。',
+  say:'將一張長9公分、寬6公分的長方形圖畫紙，裁成大小相同，且邊長都是整數公分的正方形，裁成的正方形邊長最長是多少公分？這是一個要求最大公因數，還是最小公倍數的題目？',
+  ph:[['裁成大小相同','a','k1'],['邊長都是整數公分的正方形','a','k2'],['邊長最長','a','k3'],['（最大公因數，最小公倍數）','q','q']]},['① 裁成大小相同的正方形','② 邊長最長'],[
+  ['這種題目不用算，只要看懂。關鍵是：裁成大小相同的正方形，剛好裁完。',1200,r=>{gZ(r,'k1','k2');gKey(r,0);gSvg(r,sqG(9,6))}],
+  ['正方形的邊長，要能剛好除盡9，也要能剛好除盡6，是9和6都有的因數，也就是公因數。',2000,r=>sqGrow(r,.2,3,1500,()=>sqDraw(r,3,{tiles:1,cut:1}))],
+  ['又問邊長最長，所以是最大公因數。',1000,r=>{t3Zoom(r,'[data-k="k3"]');gKey(r,1)}],
+  ['你覺得是最大公因數，還是最小公倍數？',2200,r=>{t3Zoom(r,'[data-k="q"]');gSvg(r,pickG())}],
+  ['答案是最大公因數。',1200,r=>{pickOn(r);gKeys(r,'ok')}],
+  ['記住：剪成或裁成一樣大的正方形，問最長，就是最大公因數。',1500]]);
+
+const KF={a:{nm:'芭樂',u:'顆',sh:'s'},b:{nm:'柳丁',u:'顆',sh:'c'},c:{nm:'蓮霧',u:'顆',sh:'G'}};
+const GQ13=GQ('13 三種水果的禮盒',{st:'水果店裡有6顆芭樂、9顆柳丁和15顆蓮霧，老闆想把它們混合平分裝成禮盒，每個禮盒內的芭樂、柳丁和蓮霧的數量要分別一樣多，最多可以裝成多少個禮盒？',unit:'禮盒',
+  ph:[['混合平分裝成禮盒','a','k1'],['數量要分別一樣多','a','k2'],['最多可以裝成多少個禮盒？','q','q']]},['① 三種水果混合裝','② 每一種分別一樣多','③ 剛好分完'],[
+  ['這一題有三種水果。關鍵是：每一種水果，在每個禮盒裡都要一樣多，而且剛好分完。',1500,r=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100);later(()=>gKey(r,2),2000)}],
+  ['所以禮盒的數目，要是6、9、15都有的因數。',800,r=>gFact(r,[[6,[1,2,3,6],DGN],[9,[1,3,9],DOR],[15,[1,3,5,15],'#c2255c']],[1,3],3)],
+  ['6的因數是1、2、3、6；9的因數是1、3、9；15的因數是1、3、5、15。',2200,r=>{[0,1,2].forEach(i=>later(()=>{dShow(r,'fl'+i);rv(r,'.fc'+i,250,100)},i*2200))}],
+  ['三排都有的是1和3，最大的是3，所以最多可以裝成3個禮盒。',1500,(r,eq)=>{dShow(r,'fcom');later(()=>dShow(r,'fmax'),1500);t3Zoom(r,'[data-k="q"]');eq('6、9、15的最大公因數＝3　→　最多3個禮盒')}],
+  ['把三種水果輪流裝進3個禮盒，每盒2顆芭樂、3顆柳丁、5顆蓮霧，剛好分完。',5600,r=>gDeal(r,rrs(3,[6,'a'],[9,'b'],[15,'c']),3,{kinds:KF,box:'盒'},()=>gKeys(r,'ok'))],
+  ['記住：三種東西也一樣，找三個數的最大公因數。',1500]]);
+
+const GQ14=GQ('14 三角形花圃種樹',{st:'有一個三角形花圃的三邊長分別是6公尺、9公尺和12公尺，現在要在三角形花圃的周圍種樹，三個角落都要種，每棵樹之間的距離都相等，最少要種幾棵樹？',unit:'棵',
+  ph:[['三個角落都要種','a','k1'],['每棵樹之間的距離都相等','a','k2'],['最少要種幾棵樹？','q','q']]},['① 三個角落都要種','② 距離都相等','③ 問：最少幾棵'],[
+  ['這一題和廣場的路燈很像，只是變成三角形，有三個邊：6公尺、9公尺和12公尺。',1000,r=>gSvg(r,periG(TRI,30,50,40,0,{leg:'樹'}))],
+  ['關鍵是：三個角落都要種，距離都相等。',1000,r=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100)}],
+  ['樹要最少，距離就要最大，就是6、9、12的最大公因數，3公尺。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');gKey(r,2);eq('6、9、12的最大公因數＝3　→　每隔3公尺')}],
+  ['沿著三角形走一圈，每3公尺種一棵樹，我們一棵一棵數。',5400,r=>gSvg(r,periG(TRI,30,50,40,3,{leg:'樹',num:1,slow:1,msg:'一共9棵'}))],
+  ['一共9棵。一圈是6加9加12，等於27公尺，27除以3等於9。',1500,(r,eq)=>{eq('6＋9＋12＝27　27÷3＝9棵');gKeys(r,'ok')}],
+  ['記住：圍成一圈種樹，樹的棵數，就是一圈的長度除以距離。',1500]]);
+
+const KS={a:{nm:'礦泉水',u:'箱',sh:'s'},b:{nm:'小禮物',u:'箱',sh:'t'}};
+const GQ15=GQ('15 挑戰：多了2箱、不夠2箱',{st:'園遊會的廠商提供8箱礦泉水和7箱小禮物分給每個攤位，每個攤位要分到一樣多箱礦泉水，也要分到一樣多箱小禮物，平分後發現礦泉水多了2箱，小禮物不夠2箱，那麼最多設有幾個攤位？',unit:'攤位',
+  ph:[['每個攤位要分到一樣多箱礦泉水','a','k1'],['也要分到一樣多箱小禮物','a','k2'],['礦泉水多了2箱','n','k3'],['小禮物不夠2箱','n','k4'],['最多設有幾個攤位？','q','q']]},['① 每攤礦泉水一樣多','② 每攤小禮物一樣多','③ 礦泉水多了2箱','④ 小禮物不夠2箱'],[
+  ['這是挑戰題。前面的關鍵我們很熟：每個攤位分到的一樣多。',1200,r=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100);gSvg(r,stallG())}],
+  ['可是題目說，礦泉水多了2箱，表示有2箱沒有分出去。8箱拿走多的2箱，剩下6箱，就剛好分完。',2000,r=>{t3Zoom(r,'[data-k="k3"]');gKey(r,2);r.querySelectorAll('.sx').forEach(e=>e.style.transform='translate(120px,0px)');later(()=>dShow(r,'sxl'),1000);later(()=>dShow(r,'s6'),1800)}],
+  ['小禮物不夠2箱，表示要再補上2箱，才能剛好分完。7箱補上2箱，變成9箱。',2000,r=>{t3Zoom(r,'[data-k="k4"]');gKey(r,3);dSeq(r,'sgh',600);later(()=>dShow(r,'sgl'),1000);later(()=>dShow(r,'s9'),1800)}],
+  ['又是6和9！最多的攤位數，就是6和9的最大公因數，3個攤位。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq('8－2＝6　7＋2＝9　'+EQ69)}],
+  ['檢查：6箱礦泉水和9箱小禮物分給3個攤位，每攤2箱礦泉水、3箱小禮物，剛好分完。',4600,r=>gDeal(r,rrs(3,[6,'a'],[9,'b']),3,{kinds:KS,box:'攤'},()=>gKeys(r,'ok'))],
+  ['記住：多的先拿走，不夠的先補上，再找最大公因數。',1500]]);
+
+const LESSON_KW={k:'c8',name:'看懂題目',steps:[GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c7'),0,LESSON_KW);
 
 /* ===== 2026-12 找重點：偵探模式、自己框重點 ===== */
