@@ -3699,7 +3699,6 @@ const MQ4=GQ('4 二百多顆，最多、最少',{st:'一包巧克力球約有二
 
 /* ===== 2026-12 兩個都算，放回去試 ===== */
 const PUTX={
- '1 最多可以平分給幾人':[3,'平分給3人，每人2張色紙、3枝蠟筆','分給18人？色紙只有6張，不夠分'],
  '2 每人分到幾包和幾顆':[3,'分給3人，每人2包、3顆','分給18人？洋芋片只有6包，不夠分'],
  '3 每組共有幾人':[3,'分成3組，每組2個男生、3個女生','分成18組？男生只有6人，不夠分'],
  '4 每組男生幾人、女生幾人':[3,'分成3組，每組2個男生、3個女生','分成18組？男生只有6人，不夠分'],
@@ -3714,7 +3713,6 @@ const PUTX={
  '13 三種水果的禮盒':[3,'裝成3盒，每盒2顆芭樂','裝成18盒？芭樂只有6顆，不夠分'],
  '14 三角形花圃種樹':[3,'每隔3公尺，三個角落都有','每隔18公尺？最短的邊才6公尺'],
  '15 挑戰：多了2箱、不夠2箱':[3,'設3個攤位','設18個攤位？礦泉水才8箱，不夠分'],
- '1 下一次是幾天後':[18,'3天後？哥哥第6天才去','18天後，兩個人都去'],
  '2 下次是幾月幾日':[18,'3天後？小芳第6天才擺攤','18天後，兩個人都擺攤'],
  '3 幾分鐘後、幾時幾分':[18,'3分鐘後？紅線公車6分鐘才一班','18分鐘後，兩班車都開'],
  '4 前一次是什麼時候':[18,'前3分鐘？路線A6分鐘才一班','前18分鐘，兩條路線都開'],
@@ -3751,6 +3749,8 @@ function fitG(){const W=460,H=220,s=14;let g=`<rect x="60" y="40" width="${9*s}"
 
 const PUTL=LS('兩個都算，放回去試',()=>`<div class="t3w"><div class="t3a"></div></div>`,()=>[
   AQ('看到最多、最少，有時候會騙人。我們學一招，不用記例外：兩個都算，放回去試。',1200,r=>{t3Area(r,dView(noteG([['第一步：用短除法，算出3和18',DOR],['第二步：放回題目試試看',DBL],['做得到的那一個，就是答案要用的',DGN]])));later(()=>dShow(r,'nl0'),300)}),
+  AQ('先複習前面學的。6的因數是1、2、3、6，9的因數是1、3、9。兩個都有的1和3是公因數，最大的3是最大公因數。',1800,r=>{t3Area(r,dView(factG(F69,[1,3],3)));r.querySelectorAll('.fc0,.fl0,.fc1,.fl1').forEach(e=>e.classList.add('sh','now'));later(()=>dShow(r,'fcom'),2500);later(()=>dShow(r,'fmax'),5500)}),
+  AQ('6的倍數是6、12、18，9的倍數是9、18。兩個都有的18是公倍數，最小的18是最小公倍數。',1800,r=>{t3Area(r,dView(lineG({labA:'6的倍數',labB:'9的倍數',max:27})));lnShow(r,'ja',500);lfxAt(2200,()=>lnShow(r,'jb',600,()=>lnX(r,18)))}),
   AQ('第一步，用短除法算6和9：左邊的3是最大公因數，全部乘起來的18是最小公倍數。一次就算出兩個。',1800,(r,eq)=>{t3Area(r,dView(ladderFig([6,9],{k:1,hl:'lcm'})));eq('最大公因數3　最小公倍數18')}),
   AQ('第二步，把3和18放回題目，問自己：這樣做得到嗎？東西夠不夠？放不放得下？',1500,r=>{t3Area(r,dView(noteG([['第一步：用短除法，算出3和18',DOR],['第二步：放回題目試試看',DBL],['做得到的那一個，就是答案要用的',DGN]])));r.querySelectorAll('.nl0').forEach(e=>e.classList.add('sh','now'));dShow(r,'nl1');later(()=>dShow(r,'nl2'),1500)}),
   AQ('試試手鍊題：6顆紅色珠子和9顆藍色珠子，串成相同的手鍊。放3進去：串3條，每條2顆紅色、3顆藍色，做得到！',4800,r=>{t3Area(r,dView(dealG(rrs(3,[6,'a'],[9,'b']),3,{kinds:KBD,box:'條'})));later(()=>dealRun(r),150)}),
@@ -3765,15 +3765,15 @@ const PUTL=LS('兩個都算，放回去試',()=>`<div class="t3w"><div class="t3
 
 /* 第9關：放回去試 */
 const PUTPOOL=[...GQS(),...LQS(),...MQS()];
-function GQS(){return [GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ13,GQ14,GQ15].map(x=>x)}
-function LQS(){return [LQ1,LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ12,LQ13,LQ14,LQ15]}
+function GQS(){return [GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ13,GQ14,GQ15].map(x=>x)}
+function LQS(){return [LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ12,LQ13,LQ14,LQ15]}
 function MQS(){return [MQ1,MQ2,MQ3,MQ4]}
 function PUTQ(){const L=pick(PUTPOOL),e=PUTX[L.name],st=L.ex.st,ans=e[0],oth=ans===3?18:3;
   return Object.assign(M(st,ans,[oth],{say:st+'　3和18，哪一個放得回去？',why:`${ans}：${ans===3?e[1]:e[2]}。${oth}：${oth===3?e[1]:e[2]}。`,hint:'把3和18放回題目試試看：東西夠不夠？放不放得下？'}),{})}
 
-const LESSON_KW={k:'c8',name:'看懂題目',steps:[PUTL,GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]};
+const LESSON_KW={k:'c8',name:'看懂題目',steps:[GQ1,LQ1,PUTL,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c7'),0,LESSON_KW);
-const LESSON_KW2={k:'c8b',name:'看懂題目：最小公倍數',steps:[LQ1,LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ11,LQ12,LQ13,LQ14,LQ15]};
+const LESSON_KW2={k:'c8b',name:'看懂題目：最小公倍數',steps:[LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ11,LQ12,LQ13,LQ14,LQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c8')+1,0,LESSON_KW2);
 const LESSON_KW3={k:'c8c',name:'看懂題目：容易混淆的題目',steps:[MQ1,MQ2,MQ3,MQ4]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c8b')+1,0,LESSON_KW3);
@@ -4013,7 +4013,7 @@ const CLS={scene:0};
 function openClass(){go('class');CLS.scene=0;renderClass()}
 function renderClass(){spUnfreeze();$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));lessonStop();TTS.stop();
   const st=$('#clsStage');st.classList.remove('free');[clsLesson,clsFac,clsCom,clsKw,clsTkw][CLS.scene](st)}
-function clsKw(st){const A=LESK.c8.steps.slice(1),P=LESK.c8.steps[0],B=LESK.c8b.steps,C=LESK.c8c.steps,L=[P].concat(A,B,C);st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:L,chaps:L.map((x,i)=>({at:i,name:i===0?'先學一招：'+x.name:(i<=A.length?'最大公因數 ':i<=A.length+B.length?'最小公倍數 ':'容易混淆 ')+x.name}))})}
+function clsKw(st){const L=LESK.c8.steps.concat(LESK.c8b.steps,LESK.c8c.steps),G=new Set([GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]),Lq=new Set([LQ1,LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ11,LQ12,LQ13,LQ14,LQ15]);st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:L,chaps:L.map((x,i)=>({at:i,name:(x===GQ1||x===LQ1?'基礎：':x===PUTL?'先學一招：':G.has(x)?'最大公因數 ':Lq.has(x)?'最小公倍數 ':'容易混淆 ')+x.name}))})}
 function clsLesson(st){const steps=[],chaps=[];LESSON.forEach((c,n)=>{chaps.push({at:steps.length,name:c.name});c.steps.forEach((s,j)=>{if(j)return steps.push(s);
     steps.push({name:s.name,f:S=>{S.stage(`<div class="chapcard"><small>第${n+1}段</small><b>${c.name}</b></div>`);S.sp([...(n===0?[{t:'歡迎來到名師教室。今天我們學質數、質因數分解、最大公因數和最小公倍數。'}]:[]),{t:`第${n+1}段，${c.name.replace(/[？?]$/,'')}。`,gap:1200}],()=>s.f(S))}})})});
   st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps})}
