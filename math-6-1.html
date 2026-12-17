@@ -3606,10 +3606,102 @@ const LQ15=GQ('15 挑戰：餘3、不足3',{st:'有一個數除以6餘3，除以
   ['檢查：15除以6等於2，餘3；15除以9等於1，餘6，還差3才是18。對了！',1500,(r,eq)=>eq('15÷6＝2……3　15÷9＝1……6（不足3）')],
   ['記住：都差幾個，先補上，找最小公倍數，再減回來。',1500]]);
 
+/* ===== 2026-12 分頁講解：用6和9看質因數分解、短除法 ===== */
+function pf69Fig(){const W=460,H=250;let g='';const row=(y,n,a,b,ca,cb)=>T(60,y,`${n} ＝`,{fs:26,col:DGY})+`<g class="hs pa${n}">${T(140,y,a,{fs:28,col:ca})}</g>`+T(185,y,'×',{fs:24,col:DGY})+`<g class="hs pb${n}">${T(230,y,b,{fs:28,col:cb})}</g>`;
+  g+=row(50,6,2,3,DOR,DGN)+row(120,9,3,3,DGN,DBL);
+  g+=`<g class="hs pcom"><circle cx="230" cy="50" r="22" fill="none" stroke="${DGN}" stroke-width="3"/><circle cx="140" cy="120" r="22" fill="none" stroke="${DGN}" stroke-width="3"/><line x1="220" y1="70" x2="150" y2="100" stroke="${DGN}" stroke-width="3" stroke-dasharray="5 4"/>${T(330,85,'共同的質因數：3',{fs:17,col:DGN,anc:'start'})}</g>`;
+  g+=`<g class="hs pl">${T(60,200,'18 ＝',{fs:24,col:DRD})}${T(130,200,'3',{fs:26,col:DGN})}${T(160,200,'×',{fs:22,col:DGY})}${T(190,200,'2',{fs:26,col:DOR})}${T(220,200,'×',{fs:22,col:DGY})}${T(250,200,'3',{fs:26,col:DBL})}</g>`;
+  g+=`<g class="hs pl2">${T(300,192,'3×2＝6　→　18＝6×3',{fs:15,col:DOR,anc:'start'})}${T(300,218,'3×3＝9　→　18＝9×2',{fs:15,col:DBL,anc:'start'})}</g>`;
+  return SVG(W,H,g)}
+function teach69Fac(){return{items:()=>[
+  {t:'我們用6和9來看質因數分解。6可以分成2乘3，2和3都是質數，不能再分了。',gap:1200,on:(f,eq)=>{swapTo(f,treeFig(6));eq('6＝2×3')}},
+  {t:'9可以分成3乘3，3是質數，也不能再分了。',gap:1200,on:(f,eq)=>{swapTo(f,treeFig(9));eq('9＝3×3')}},
+  {t:'把兩個數並排：6等於2乘3，9等於3乘3。',gap:1200,on:f=>{swapTo(f,pf69Fig());later(()=>{['pa6','pb6','pa9','pb9'].forEach((c,i)=>later(()=>dShow(f,c),i*400))},300)}},
+  {t:'6和9都有的質因數，是3。共同的質因數，就是最大公因數：3。',gap:1500,on:(f,eq)=>{dShow(f,'pcom');eq('6和9的最大公因數＝3')}},
+  {t:'這就是色紙和蠟筆的題目：6張色紙和9枝蠟筆，最多平分給3人，每人2張色紙、3枝蠟筆。',gap:1500,on:(f,eq)=>eq('6÷3＝2　9÷3＝3')},
+  {t:'最小公倍數：共同的3只拿一次，再乘上6剩下的2，和9剩下的3。3乘2乘3等於18。',gap:1500,on:(f,eq)=>{dShow(f,'pl');eq('最小公倍數＝3×2×3＝18')}},
+  {t:'為什麼？18裡面有2乘3，就是6；也有3乘3，就是9。所以18是6的倍數，也是9的倍數。',gap:1800,on:(f,eq)=>{dShow(f,'pl2');eq('18＝6×3＝9×2')}},
+  {t:'這就是圖書館的題目：哥哥每6天、弟弟每9天去一次，18天後又一起去。',gap:1500,on:(f,eq)=>eq('6和9的最小公倍數＝18')}]}}
+function teach69Lad(){return{items:()=>[
+  {t:'我們用短除法來算6和9。先把6和9寫在一排。',gap:900,on:(f,eq)=>{swapTo(f,ladderFig([6,9],{k:0}));eq('6　9')}},
+  {t:'找一個6和9都能剛好除盡的質數，就是3，寫在左邊。',gap:1200,on:f=>swapTo(f,ladderFig([6,9],{k:1,anim:1}))},
+  {t:'6除以3等於2，9除以3等於3，寫在下面。就像把6張色紙和9枝蠟筆，平分給3人，每人2張和3枝。',gap:1500,on:(f,eq)=>eq('6÷3＝2　9÷3＝3')},
+  {t:'下面的2和3，沒有共同的因數了，所以停下來。左邊的3，就是最大公因數。',gap:1500,on:(f,eq)=>{swapTo(f,ladderFig([6,9],{k:1,hl:'gcd'}));eq('最大公因數＝3');try{LFX.win()}catch(_){}}},
+  {t:'最小公倍數，是左邊和下面的數全部乘起來：3乘2乘3等於18。',gap:1500,on:(f,eq)=>{swapTo(f,ladderFig([6,9],{k:1,hl:'lcm'}));eq('最小公倍數＝3×2×3＝18');try{LFX.win()}catch(_){}}},
+  {t:'18就是：哥哥每6天、弟弟每9天去圖書館，下一次一起去是18天後。',gap:1500,on:(f,eq)=>eq('18÷6＝3　18÷9＝2')},
+  {t:'記住：短除法左邊乘起來，是最大公因數；左邊和下面全部乘起來，是最小公倍數。',gap:1500,on:(f,eq)=>eq('左邊相乘→最大公因數　全部相乘→最小公倍數')}]}}
+
+/* ===== 2026-12 容易混淆的題目（6和9） ===== */
+GSH.R=(x,y,i,b)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${b?'#ffc9c9':'#ff8787'}" stroke="${b?DRD:'#c92a2a'}" stroke-width="2"/>${T(x,y+.5,i,{fs:10,col:'#fff',sw:0})}`;GCOL.R='#c92a2a';
+const KBD={a:{nm:'紅色珠子',u:'顆',sh:'R'},b:{nm:'藍色珠子',u:'顆',sh:'B'}};
+function sepG(k){const W=460,H=236;let g='';[[6,'男生',GSH.B,'#1971c2',30],[9,'女生',GSH.G,'#c2255c',140]].forEach(([n,nm,sh,col,y0])=>{g+=T(6,y0,`${nm}${n}人`,{fs:15,col,anc:'start'});const gr=Math.ceil(n/k);
+    for(let q=0;q<gr;q++){const bx=8+q*(k*24+18),c=Math.min(k,n-q*k);g+=`<rect class="cpop" style="animation-delay:${(q*.4).toFixed(2)}s" x="${bx}" y="${y0+12}" width="${k*24+8}" height="40" rx="9" fill="none" stroke="${col}" stroke-width="2.4"/>`+T(bx+(k*24+8)/2,y0+66,`第${q+1}組`,{fs:12,col:DGY});
+      for(let s=0;s<c;s++)g+=`<g class="cpop" style="animation-delay:${(q*.4+s*.08).toFixed(2)}s">${sh(bx+16+s*24,y0+32,q*k+s+1,0)}</g>`}
+    g+=T(454,y0,`${gr}組`,{fs:16,col,anc:'end'})});
+  g+=T(230,H-8,`每組${k}人：一共${Math.ceil(6/k)+Math.ceil(9/k)}組`,{fs:16,col:DGN});return SVG(W,H,g)}
+function tri3G(){const W=460,H=250,x0=60,x1=440,X=v=>x0+v/18*(x1-x0);let g='';
+  [[9,'長',DBL,60],[6,'寬',DOR,130],[2,'高',DGN,200]].forEach(([st,nm,col,y],j)=>{g+=T(6,y,`${nm}${st}公分`,{fs:14,col,anc:'start'})+`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#ced4da" stroke-width="2"/>`;
+    for(let v=st;v<=18;v+=st)g+=`<g class="hs t3${j}"><rect x="${f1(X(v-st))+1}" y="${y-12}" width="${f1(X(v)-X(v-st))-2}" height="24" rx="4" fill="${['#a5d8ff','#ffc078','#b2f2bb'][j]}" stroke="${col}" stroke-width="1.6"/>${T(X(v),y-20,v,{fs:12,col})}</g>`});
+  g+=`<g class="hs t3x"><line x1="${x1}" y1="30" x2="${x1}" y2="225" stroke="${DRD}" stroke-width="3" stroke-dasharray="6 4"/>${T(x1-4,240,'都對齊在18 ✔',{fs:15,col:DRD,anc:'end'})}</g>`;return SVG(W,H,g)}
+function vmulG(a,b){const W=460,H=250,rx=300,cw=22;const A=String(a),B=String(b),p1=a*(b%10),p2=a*Math.floor(b/10),R=a*b;let g='';
+  const put=(s,y,col,sh=0,cls='')=>{let o=`<g class="hs ${cls}">`;[...String(s)].reverse().forEach((d,i)=>o+=T(rx-(i+sh)*cw,y,d,{fs:22,col}));return o+'</g>'};
+  g+=put(A,40,DGY,0,'vm0')+put(B,72,DGY,0,'vm0')+`<g class="hs vm0">${T(rx-4*cw,72,'×',{fs:22,col:DGY})}<line x1="${rx-5*cw}" y1="90" x2="${rx+14}" y2="90" stroke="${DGY}" stroke-width="2.5"/></g>`;
+  g+=put(p1,112,DOR,0,'vm1')+`<g class="hs vm1">${T(rx+40,112,`${a}×${b%10}`,{fs:14,col:DOR,anc:'start'})}</g>`;
+  g+=put(p2,144,DBL,1,'vm2')+`<g class="hs vm2">${T(rx+40,144,`${a}×${Math.floor(b/10)}個十`,{fs:14,col:DBL,anc:'start'})}<line x1="${rx-5*cw}" y1="162" x2="${rx+14}" y2="162" stroke="${DGY}" stroke-width="2.5"/></g>`;
+  g+=put(R,186,DRD,0,'vm3');return SVG(W,H,g)}
+const vmRun=r=>['vm0','vm1','vm2','vm3'].forEach((c,i)=>lfxAt(i*1100,()=>dShow(r,c)));
+function range2G(){const W=460,H=176,lo=180,hi=310,x0=24,x1=440,X=v=>x0+(v-lo)/(hi-lo)*(x1-x0),y=96;let g=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${DGY}" stroke-width="2.5"/>`;
+  g+=`<g class="hs rband"><rect x="${f1(X(200))}" y="${y-40}" width="${f1(X(300)-X(200))}" height="80" fill="#fff3bf" fill-opacity=".8" stroke="#f59f00" stroke-dasharray="5 4"/>${T(X(200),y+52,'200',{fs:14,col:'#e67700'})}${T(X(300),y+52,'300',{fs:14,col:'#e67700'})}${T((X(200)+X(300))/2,y+52,'二百多',{fs:15,col:'#e67700'})}</g>`;
+  for(let v=198;v<=306;v+=18){const ok=v>200&&v<300;g+=`<g class="hs rg"><circle cx="${f1(X(v))}" cy="${y}" r="8" fill="${DGN}"/>${T(X(v),y-20,v,{fs:14,col:DGN})}</g><g class="hs rm${v}">${T(X(v),y-42,ok?'✔':'✗',{fs:19,col:ok?DGN:DRD})}</g>`}
+  return SVG(W,H,g)}
+
+const MQ1=GQ('1 手鍊：最少有幾顆',{st:'小美有6顆紅色珠子和9顆藍色珠子，想串成相同的手鍊，每條手鍊都要有紅色和藍色珠子，且珠子全部用完，則一條手鍊最少有幾顆珠子？',unit:'顆',
+  ph:[['串成相同的手鍊','a','k1'],['每條手鍊都要有紅色和藍色珠子','a','k2'],['珠子全部用完','a','k3'],['一條手鍊最少有幾顆珠子？','q','q']]},['① 每條手鍊都一樣','② 紅色、藍色都要有','③ 珠子全部用完'],[
+  ['小心！這一題有「最少」，可是要先看清楚：題目問的是，一條手鍊有幾顆珠子。',1000,r=>t3Zoom(r,'[data-k="q"]')],
+  ['關鍵是：每條手鍊都一樣，紅色和藍色珠子都要有，而且全部用完。',1500,r=>{gZ(r,'k1','k2','k3');gKeys(r)}],
+  ['每條手鍊一樣，就是平分；全部用完，就是剛好分完。所以手鍊的條數，是6和9的公因數：1或3。',1500,(r,eq)=>eq('手鍊的條數：6和9的公因數　1、3')],
+  ['如果只串1條手鍊，一條就有15顆珠子。',3800,r=>gDeal(r,rrs(1,[6,'a'],[9,'b']),1,{kinds:KBD,box:'條'})],
+  ['串3條手鍊，每條只有2顆紅色、3顆藍色，一共5顆。手鍊越多條，每條的珠子越少。',4400,r=>gDeal(r,rrs(3,[6,'a'],[9,'b']),3,{kinds:KBD,box:'條'},()=>gKeys(r,'ok'))],
+  ['所以一條手鍊最少的時候，手鍊要串最多條，就是最大公因數，3條。2加3等於5，一條手鍊最少有5顆。',1500,(r,eq)=>{eq('最多3條　6÷3＝2　9÷3＝3　2＋3＝5顆');LFX.win()}],
+  ['記住：看到「最少」，不一定是最小公倍數。要看清楚，是什麼最少。',1500]]);
+
+const MQ2=GQ('2 男女分開分組',{st:'將6位男生和9位女生分組，男生和女生分開分組，每組的人數都一樣多，最少可以分成幾組？',unit:'組',
+  ph:[['男生和女生分開分組','a','k1'],['每組的人數都一樣多','a','k2'],['最少可以分成幾組？','q','q']]},['① 男生、女生分開分組','② 每組人數一樣多','③ 問：最少幾組'],[
+  ['這一題和前面的混合分組不一樣：男生和女生分開分組，男生自己一組，女生自己一組。',1000,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0)}],
+  ['每組的人數都一樣多，男生組和女生組，每一組的人數都一樣。',1000,r=>{t3Zoom(r,'[data-k="k2"]');gKey(r,1)}],
+  ['每組的人數，要能剛好除盡6，也要能剛好除盡9，所以是6和9的公因數：1或3。',1500,(r,eq)=>eq('每組人數：6和9的公因數　1、3')],
+  ['如果每組1人，男生6組，女生9組，一共15組，太多了。',3000,(r,eq)=>{gSvg(r,sepG(1));eq('6＋9＝15組')}],
+  ['每組人數越多，組數就越少。每組3人：男生分成2組，女生分成3組。',3000,r=>{t3Zoom(r,'[data-k="q"]');gKey(r,2);gSvg(r,sepG(3))}],
+  ['所以每組人數要最多，就是最大公因數，3人。2加3等於5，最少可以分成5組。',1500,(r,eq)=>{eq('6÷3＝2組　9÷3＝3組　2＋3＝5組');gKeys(r,'ok');LFX.win()}],
+  ['記住：分開分組，先找每組幾人，再把男生組和女生組加起來。',1500]]);
+
+const MQ3=GQ('3 積木堆成最小的正方體',{st:'將長9公分、寬6公分、高2公分的長方體積木同方向堆疊，要堆出一個最小的正方體，這個正方體的體積是多少立方公分？',unit:'立方公分',
+  ph:[['同方向堆疊','a','k1'],['堆出一個最小的正方體','a','k2'],['這個正方體的體積是多少立方公分？','q','q']]},['① 同方向堆疊','② 長、寬、高要一樣','③ 問：體積'],[
+  ['正方體的長、寬、高都一樣長。積木同方向堆疊，長的方向每塊9公分，寬的方向每塊6公分，高的方向每塊2公分。',1500,r=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100);gSvg(r,tri3G())}],
+  ['長的方向，一塊一塊接：9、18。寬的方向：6、12、18。高的方向：2、4、6，一直到18。',4200,r=>{rv(r,'.t30',700,100);rv(r,'.t31',600,1500);rv(r,'.t32',250,3000)}],
+  ['三個方向第一次一樣長，是18公分。18是9、6、2的最小公倍數，所以最小的正方體，邊長是18公分。',1500,(r,eq)=>{dShow(r,'t3x');LFX.win();eq('9、6、2的最小公倍數＝18')}],
+  ['可是題目問的是體積。正方體的體積，是邊長乘邊長乘邊長：18乘18乘18。',1200,(r,eq)=>{t3Zoom(r,'[data-k="q"]');gKey(r,2);eq('18×18×18')}],
+  ['先算18乘18：18乘8等於144，18乘10等於180，加起來是324。',4400,(r,eq)=>{gSvg(r,vmulG(18,18));vmRun(r);eq('18×18＝324')}],
+  ['再算324乘18：324乘8等於2592，324乘10等於3240，加起來是5832。',4400,(r,eq)=>{gSvg(r,vmulG(324,18));vmRun(r);eq('324×18＝5832')}],
+  ['這個正方體的體積是5832立方公分。',1500,(r,eq)=>{eq('體積＝5832立方公分');gKeys(r,'ok');LFX.win()}],
+  ['記住：堆成正方體，先找最小公倍數當邊長；問體積，再算邊長乘邊長乘邊長。',1500]]);
+
+const MQ4=GQ('4 二百多顆，最多、最少',{st:'一包巧克力球約有二百多顆，平分給6人，剛好分完，若重新分配，平分給9人，也可以剛好分完，這包巧克力球最多可能有幾顆？最少可能有幾顆？',
+  ph:[['約有二百多顆','n','k3'],['平分給6人，剛好分完','a','k1'],['平分給9人，也可以剛好分完','a','k2'],['最多可能有幾顆？','q','q1'],['最少可能有幾顆？','q','q']]},['① 分給6人剛好分完','② 分給9人剛好分完','③ 二百多顆'],[
+  ['平分給6人、平分給9人，都剛好分完，巧克力球是6和9的公倍數，也就是18的倍數。',1500,(r,eq)=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100);eq('6和9的公倍數＝18的倍數')}],
+  ['二百多顆，就是比200多，比300少。',1200,r=>{t3Zoom(r,'[data-k="k3"]');gKey(r,2);gSvg(r,range2G());dShow(r,'rband')}],
+  ['在200附近的18的倍數有：198、216、234、252、270、288、306。',3800,(r,eq)=>{rv(r,'.rg',550,200);eq('18×11＝198　18×12＝216 …… 18×17＝306')}],
+  ['198比200少，306比300多，都不行。',1500,r=>{dShow(r,'rm198');LFX.no();lfxAt(700,()=>{dShow(r,'rm306');LFX.no()})}],
+  ['在二百多的中間，最少是216，最多是288。',1500,(r,eq)=>{gZ(r,'q1','q');[216,234,252,270,288].forEach((v,i)=>lfxAt(i*300,()=>dShow(r,'rm'+v)));lfxAt(1600,LFX.win);eq('最少216顆　最多288顆');gKeys(r,'ok')}],
+  ['注意：這一題雖然是平分給人，可是問的是全部有幾顆，所以要找公倍數。',1500],
+  ['記住：有範圍的公倍數題目，先找出範圍附近的倍數，再挑出在範圍裡面的。',1500]]);
+
 const LESSON_KW={k:'c8',name:'看懂題目',steps:[GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c7'),0,LESSON_KW);
 const LESSON_KW2={k:'c8b',name:'看懂題目：最小公倍數',steps:[LQ1,LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ11,LQ12,LQ13,LQ14,LQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c8')+1,0,LESSON_KW2);
+const LESSON_KW3={k:'c8c',name:'看懂題目：容易混淆的題目',steps:[MQ1,MQ2,MQ3,MQ4]};
+LESSON.splice(LESSON.findIndex(c=>c.k==='c8b')+1,0,LESSON_KW3);
 
 /* ===== 2026-12 找重點：偵探模式、自己框重點 ===== */
 const KINTRO=['星期六的早上，','天氣很好，','為了準備園遊會，','放學以後，','大家都很開心，','學校辦活動，'];
@@ -3846,7 +3938,7 @@ const CLS={scene:0};
 function openClass(){go('class');CLS.scene=0;renderClass()}
 function renderClass(){spUnfreeze();$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));lessonStop();TTS.stop();
   const st=$('#clsStage');st.classList.remove('free');[clsLesson,clsFac,clsCom,clsKw,clsTkw][CLS.scene](st)}
-function clsKw(st){const A=LESK.c8.steps,B=LESK.c8b.steps,L=A.concat(B);st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:L,chaps:L.map((x,i)=>({at:i,name:(i<A.length?'最大公因數 ':'最小公倍數 ')+x.name}))})}
+function clsKw(st){const A=LESK.c8.steps,B=LESK.c8b.steps,C=LESK.c8c.steps,L=A.concat(B,C);st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:L,chaps:L.map((x,i)=>({at:i,name:(i<A.length?'最大公因數 ':i<A.length+B.length?'最小公倍數 ':'容易混淆 ')+x.name}))})}
 function clsLesson(st){const steps=[],chaps=[];LESSON.forEach((c,n)=>{chaps.push({at:steps.length,name:c.name});c.steps.forEach((s,j)=>{if(j)return steps.push(s);
     steps.push({name:s.name,f:S=>{S.stage(`<div class="chapcard"><small>第${n+1}段</small><b>${c.name}</b></div>`);S.sp([...(n===0?[{t:'歡迎來到名師教室。今天我們學質數、質因數分解、最大公因數和最小公倍數。'}]:[]),{t:`第${n+1}段，${c.name.replace(/[？?]$/,'')}。`,gap:1200}],()=>s.f(S))}})})});
   st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps})}
@@ -3854,13 +3946,14 @@ function clsRun(fig,sayId,eqId,t){eqLog($(eqId),null);speakSeq(t.items().map(x=>
 /* 質因數分解小幫手 */
 const PFPOOL=[12,18,20,24,28,30,36,40,42,45,48,54,56,60,63,72,75,84,90,96,100,13,17,29];
 function clsFac(st){st.classList.add('free');let n=60;
-  st.innerHTML=`<div class="crow"><div class="fig" id="fcFig"><div class="swap"></div></div><div class="cside"><div class="kbox" id="fcN"></div><div class="say" id="fcSay"></div><div class="teq" id="fcEq"></div><div class="cbtns three"><button class="btn" id="fcM">－1</button><button class="btn y" id="fcNew">換一個數</button><button class="btn" id="fcP">＋1</button><button class="btn g" id="fcTree">🌳 樹狀圖</button><button class="btn b" id="fcLad">短除法</button><button class="btn" id="fcIs">質數嗎？</button></div><div class="clsbar2"></div></div></div>`;
+  st.innerHTML=`<div class="crow"><div class="fig" id="fcFig"><div class="swap"></div></div><div class="cside"><div class="kbox" id="fcN"></div><div class="say" id="fcSay"></div><div class="teq" id="fcEq"></div><div class="cbtns three"><button class="btn" id="fcM">－1</button><button class="btn y" id="fcNew">換一個數</button><button class="btn" id="fcP">＋1</button><button class="btn g" id="fcTree">🌳 樹狀圖</button><button class="btn b" id="fcLad">短除法</button><button class="btn" id="fcIs">質數嗎？</button><button class="btn y" id="fc69">🎬 用6和9講解</button></div><div class="clsbar2"></div></div></div>`;
   const fig=$('#fcFig'),say=t=>{$('#fcSay').innerHTML=tokH(t);speakSeq([t])};
   const load=()=>{swapTo(fig,isP(n)?`<div class="bigq">${n}</div>`:treeFig(n,{k:0}));$('#fcN').innerHTML=`<div>數字：<b>${n}</b></div>`;$('#fcEq').innerHTML='';say(`這個數是${n}。按「樹狀圖」或「短除法」，把${n}做質因數分解。`)};
   const run=t=>clsRun(fig,'#fcSay','#fcEq',t);
   $('#fcTree').onclick=()=>{if(!guard(500))return;TTS.stop();run(isP(n)?teachIsPrime(n):teachTree(n))};
   $('#fcLad').onclick=()=>{if(!guard(500))return;TTS.stop();run(isP(n)?teachIsPrime(n):teachLad(n))};
   $('#fcIs').onclick=()=>{if(!guard(500))return;TTS.stop();run(n<=100?teachIsPrime(n):teachQuick(n))};
+  $('#fc69').onclick=()=>{if(!guard(500))return;TTS.stop();$('#fcN').innerHTML='<div><b>6</b> 和 <b>9</b></div>';run(teach69Fac())};
   $('#fcNew').onclick=()=>{if(!guard(400))return;TTS.stop();n=pick(PFPOOL.filter(x=>x!==n));SFX.tap();load()};
   $('#fcM').onclick=()=>{if(!guard(250))return;TTS.stop();n=Math.max(2,n-1);SFX.tap();load()};
   $('#fcP').onclick=()=>{if(!guard(250))return;TTS.stop();n=Math.min(120,n+1);SFX.tap();load()};
@@ -3868,7 +3961,7 @@ function clsFac(st){st.classList.add('free');let n=60;
 /* 短除法小幫手：最大公因數、最小公倍數 */
 const GLPOOL=[[12,30],[42,70],[18,42],[24,36],[20,32],[30,45],[16,24],[28,42],[8,15],[48,60],[54,36],[14,25],[56,63],[96,90]];
 function clsCom(st){st.classList.add('free');let [a,b]=[12,30];
-  st.innerHTML=`<div class="crow"><div class="fig" id="cmFig"><div class="swap"></div></div><div class="cside"><div class="kbox" id="cmN"></div><div class="say" id="cmSay"></div><div class="teq" id="cmEq"></div><div class="cbtns three"><button class="btn g" id="cmG">最大公因數</button><button class="btn b" id="cmL">最小公倍數</button><button class="btn" id="cmB">兩個都算</button><button class="btn" id="cmList">列舉法</button><button class="btn" id="cmC">互質嗎？</button><button class="btn y" id="cmNew">換兩個數</button></div><div class="clsbar2"></div></div></div>`;
+  st.innerHTML=`<div class="crow"><div class="fig" id="cmFig"><div class="swap"></div></div><div class="cside"><div class="kbox" id="cmN"></div><div class="say" id="cmSay"></div><div class="teq" id="cmEq"></div><div class="cbtns three"><button class="btn g" id="cmG">最大公因數</button><button class="btn b" id="cmL">最小公倍數</button><button class="btn" id="cmB">兩個都算</button><button class="btn" id="cmList">列舉法</button><button class="btn" id="cmC">互質嗎？</button><button class="btn y" id="cmNew">換兩個數</button><button class="btn y" id="cm69">🎬 用6和9講解</button></div><div class="clsbar2"></div></div></div>`;
   const fig=$('#cmFig'),say=t=>{$('#cmSay').innerHTML=tokH(t);speakSeq([t])};
   const load=()=>{swapTo(fig,ladderFig([a,b],{k:0}));$('#cmN').innerHTML=`<div><b>${a}</b> 和 <b>${b}</b></div>`;$('#cmEq').innerHTML='';say(`${a}和${b}。按「最大公因數」或「最小公倍數」，用短除法算算看。`)};
   const run=t=>clsRun(fig,'#cmSay','#cmEq',t);
@@ -3877,6 +3970,7 @@ function clsCom(st){st.classList.add('free');let [a,b]=[12,30];
   $('#cmList').onclick=()=>{if(!guard(500))return;TTS.stop();run(a<=60&&b<=60?teachCommon([a,b]):teachGCD([a,b],{m:'pf'}))};
   $('#cmB').onclick=()=>{if(!guard(500))return;TTS.stop();run(teachBoth(a,b))};
   $('#cmC').onclick=()=>{if(!guard(500))return;TTS.stop();run(a<=60&&b<=60?teachCop(a,b):teachGCD([a,b]))};
+  $('#cm69').onclick=()=>{if(!guard(500))return;TTS.stop();[a,b]=[6,9];$('#cmN').innerHTML='<div><b>6</b> 和 <b>9</b></div>';run(teach69Lad())};
   $('#cmNew').onclick=()=>{if(!guard(400))return;TTS.stop();[a,b]=pick(GLPOOL.filter(x=>x[0]!==a));SFX.tap();load()};
   load()}
 const TKW=[
