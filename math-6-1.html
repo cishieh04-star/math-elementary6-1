@@ -3209,7 +3209,7 @@ const gZ=(r,...ks)=>ks.forEach((k,i)=>later(()=>t3Zoom(r,`[data-k="${k}"]`),i*11
 const gDeal=(r,items,nb,o,cb)=>{gSvg(r,dealG(items,nb,o));later(()=>dealRun(r,0,cb),150)};
 const gFact=(r,rows,com,mx,now)=>{gSvg(r,factG(rows,com,mx));(now||[]).forEach(c=>r.querySelectorAll('.'+c).forEach(e=>e.classList.add('sh','now')))};
 const KP={a:{nm:'色紙',u:'張',sh:'c'},b:{nm:'蠟筆',u:'枝',sh:'t'}};
-const GQ=(name,ex,keys,lines)=>LS(name,()=>t3Fig(ex),()=>[AQ(ex.say||ex.st,900,r=>{gLay(r,keys);t3Read(r,1)}),...lines.map(([t,g,on])=>AQ(t,g,(r,eq)=>{t3Read(r,0);on&&on(r,eq)}))]);
+const GQ=(name,ex,keys,lines)=>Object.assign(LS(name,()=>t3Fig(ex),()=>[AQ(ex.say||ex.st,900,r=>{gLay(r,keys);t3Read(r,1)}),...(PUTX[name]?[AQ(putSay(PUTX[name]),1800,r=>{t3Read(r,0);putOn(r,PUTX[name])})]:[]),...lines.map(([t,g,on])=>AQ(t,g,(r,eq)=>{t3Read(r,0);on&&on(r,eq)}))]),{ex});
 const EQ69='6和9的最大公因數＝3';
 
 /* 第1題：每一個人數都試，說明平分、剛好分完和因數的關係 */
@@ -3402,6 +3402,7 @@ function lineG(c){const W=460,H=c.H||236,mx=c.max||36,x0=c.rev?24:56,x1=c.rev?40
     for(let v=0;v<=mx;v++)g+=`<line x1="${f1(X(v))}" y1="${y-3}" x2="${f1(X(v))}" y2="${y+3}" stroke="#adb5bd" stroke-width="1.2"/>`;
     g+=T(c.rev?452:6,y-44,lab,{fs:15,col,anc:c.rev?'end':'start'})+`<circle cx="${f1(X(0))}" cy="${y}" r="7" fill="${col}"/>`+T(X(0),y+18,fm(0),{fs:12,col:DGY});
     for(let v=st;v<=mx;v+=st){const a=X(v-st),b=X(v),L=Math.abs(b-a)*1.25;g+=`<g class="hs ${cls}"><path class="pn" style="--L:${f1(L)}" d="M${f1(a)} ${y} Q${f1((a+b)/2)} ${y-38} ${f1(b)} ${y}" fill="none" stroke="${col}" stroke-width="2.2"/><circle cx="${f1(b)}" cy="${y}" r="6" fill="${col}"/>${T(b,y-30,fm(v),{fs:c.fsz||13,col})}</g>`}});
+  (c.bad||[]).forEach(v=>g+=`<g class="hs lbad${v}"><line x1="${f1(X(v))}" y1="56" x2="${f1(X(v))}" y2="${H-38}" stroke="${DRD}" stroke-width="3" stroke-dasharray="6 5"/>${T(X(v),H-22,'第'+v+'天 ✗',{fs:15,col:DRD})}</g>`);
   for(let v=18;v<=mx;v+=18)g+=`<g class="hs lx${v}"><line x1="${f1(X(v))}" y1="56" x2="${f1(X(v))}" y2="${H-38}" stroke="${DGN}" stroke-width="3" stroke-dasharray="6 5"/><circle cx="${f1(X(v))}" cy="80" r="11" fill="none" stroke="${DGN}" stroke-width="3"/><circle cx="${f1(X(v))}" cy="166" r="11" fill="none" stroke="${DGN}" stroke-width="3"/>${T(X(v),H-22,(c.ax?c.ax(v):fm(v))+' ✔',{fs:15,col:DGN})}</g>`;
   return SVG(W,H,g)}
 const lnShow=(r,cls,st,cb)=>{const L=[...r.querySelectorAll('.'+cls)];L.forEach((e,i)=>lfxAt(i*(st||600),()=>{e.classList.add('sh');LFX.step(i*2+(cls==='jb'?4:0))}));if(cb)lfxAt(L.length*(st||600)+200,cb)};
@@ -3696,7 +3697,81 @@ const MQ4=GQ('4 二百多顆，最多、最少',{st:'一包巧克力球約有二
   ['注意：這一題雖然是平分給人，可是問的是全部有幾顆，所以要找公倍數。',1500],
   ['記住：有範圍的公倍數題目，先找出範圍附近的倍數，再挑出在範圍裡面的。',1500]]);
 
-const LESSON_KW={k:'c8',name:'看懂題目',steps:[GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]};
+/* ===== 2026-12 兩個都算，放回去試 ===== */
+const PUTX={
+ '1 最多可以平分給幾人':[3,'平分給3人，每人2張色紙、3枝蠟筆','分給18人？色紙只有6張，不夠分'],
+ '2 每人分到幾包和幾顆':[3,'分給3人，每人2包、3顆','分給18人？洋芋片只有6包，不夠分'],
+ '3 每組共有幾人':[3,'分成3組，每組2個男生、3個女生','分成18組？男生只有6人，不夠分'],
+ '4 每組男生幾人、女生幾人':[3,'分成3組，每組2個男生、3個女生','分成18組？男生只有6人，不夠分'],
+ '5 正方形的邊長最長':[3,'邊長3公分，剛好剪完','邊長18公分？紙只有9公分長，剪不出來'],
+ '6 可以剪成幾張最大的正方形':[3,'邊長3公分，剛好剪完','邊長18公分？紙只有9公分長，剪不出來'],
+ '7 最大正方形的面積':[3,'邊長3公分，剛好剪完','邊長18公分？紙只有9公分長，剪不出來'],
+ '8 邊長要最大，最少可裁成幾張':[3,'邊長3公分，剛好裁完','邊長18公分？紙只有9公分長，裁不出來'],
+ '9 彩帶每小段最長':[3,'每段3公分，兩條都剛好剪完','每段18公分？彩帶只有6公分和9公分'],
+ '10 相鄰兩個的最大距離':[3,'每隔3公尺，四個角落都有','每隔18公尺？菜園一邊才9公尺'],
+ '11 最少要架設幾盞':[3,'每隔3公尺，四個角落都有','每隔18公尺？廣場一邊才9公尺'],
+ '12 是最大公因數還是最小公倍數':[3,'邊長3公分，剛好裁完','邊長18公分？紙只有9公分長'],
+ '13 三種水果的禮盒':[3,'裝成3盒，每盒2顆芭樂','裝成18盒？芭樂只有6顆，不夠分'],
+ '14 三角形花圃種樹':[3,'每隔3公尺，三個角落都有','每隔18公尺？最短的邊才6公尺'],
+ '15 挑戰：多了2箱、不夠2箱':[3,'設3個攤位','設18個攤位？礦泉水才8箱，不夠分'],
+ '1 下一次是幾天後':[18,'3天後？哥哥第6天才去','18天後，兩個人都去'],
+ '2 下次是幾月幾日':[18,'3天後？小芳第6天才擺攤','18天後，兩個人都擺攤'],
+ '3 幾分鐘後、幾時幾分':[18,'3分鐘後？紅線公車6分鐘才一班','18分鐘後，兩班車都開'],
+ '4 前一次是什麼時候':[18,'前3分鐘？路線A6分鐘才一班','前18分鐘，兩條路線都開'],
+ '5 都剛好裝完，最少幾顆':[18,'3顆？裝不滿6顆一袋','18顆，6顆一袋、9顆一袋都剛好'],
+ '6 範圍內最少、最多':[18,'3個？裝不滿6個一袋','18的倍數，都剛好裝完'],
+ '7 約有三十多顆':[18,'3顆？不夠平分給6人','18的倍數，分給6人、9人都剛好'],
+ '8 都剩下2人，最少幾人':[18,'3人？不夠6人一組','18人，再加上剩下的2人'],
+ '9 拼成正方形，邊長最小':[18,'邊長3公分？一張色紙就比它大','邊長18公分，剛好拼成'],
+ '10 最少需要幾張':[18,'邊長3公分？一張紙片就比它大','邊長18公分，剛好排成'],
+ '11 是公因數還是公倍數':[18,'邊長3公分？一張圖畫紙就比它大','邊長18公分，剛好排成'],
+ '12 下一次同時有，距離起點多遠':[18,'3公尺？垃圾桶6公尺才一個','18公尺，垃圾桶和路燈都有'],
+ '13 繞一圈，走了多少公尺':[18,'每3公尺？榕樹6公尺才一棵','每18公尺，榕樹和路燈都有'],
+ '14 挑戰：一起在星期六':[18,'3天後？大姐第6天才回家','18天後一起回家，再看星期幾'],
+ '15 挑戰：餘3、不足3':[18,'3？補上3個是6，不能每9個一袋','18，再減去差的3個'],
+ '1 手鍊：最少有幾顆':[3,'串3條，每條2顆紅珠、3顆藍珠','串18條？紅色珠子只有6顆，不夠'],
+ '2 男女分開分組':[3,'每組3人，男生2組、女生3組','每組18人？男生只有6人，不夠'],
+ '3 積木堆成最小的正方體':[18,'邊長3公分？一塊積木就有9公分長','邊長18公分，剛好堆成'],
+ '4 二百多顆，最多、最少':[18,'3顆？不夠平分給6人','18的倍數，再找二百多的']};
+const wrapT=(s,n)=>{const out=[];let cur='';for(const ch of s){cur+=ch;if((/[，？、]/.test(ch)&&cur.length>=5)||cur.length>=n){out.push(cur);cur=''}}if(cur)out.push(cur);return out};
+function putCard([ans,r3,r18]){const W=460,H=190;let g='';[[3,r3,30],[18,r18,250]].forEach(([n,r,x])=>{const ok=n===ans,col=ok?DGN:DRD;
+  g+=`<g class="hs pc${n}"><rect x="${x}" y="14" width="190" height="164" rx="14" fill="${ok?'#ebfbee':'#fff5f5'}" stroke="${col}" stroke-width="3"/>${T(x+60,52,n,{fs:36,col})}${T(x+135,52,ok?'✔':'✗',{fs:32,col})}`;
+  wrapT(r,9).slice(0,4).forEach((l,i)=>g+=T(x+95,96+i*22,l,{fs:15,col:'#343a40'}));g+='</g>'});return SVG(W,H,g)}
+const putSay=([ans,r3,r18])=>`先算出3和18，放回題目試試看。3：${r3}。18：${r18}。所以用${ans}。`;
+const putOn=(r,e)=>{const v=r.querySelector('.kcw .cdvx');const svg=putCard(e);if(v)v.innerHTML=svg;else t3Area(r,dView(svg));lfxAt(200,()=>{dShow(r,'pc3');(e[0]===3?LFX.ok:LFX.no)()});lfxAt(3200,()=>{dShow(r,'pc18');(e[0]===18?LFX.ok:LFX.no)()})};
+
+/* 講解用的圖 */
+function str18G(){const W=460,H=200;let g=T(230,16,'串18條手鍊？',{fs:16,col:DGY});for(let i=0;i<18;i++){const x=22+i*24;g+=`<line x1="${x}" y1="40" x2="${x}" y2="150" stroke="#adb5bd" stroke-width="2"/>`+T(x,166,i+1,{fs:11,col:DGY});
+  if(i<6)g+=`<g class="cpop" style="animation-delay:${(i*.12).toFixed(2)}s">${GSH.R(x,70,i+1,0)}</g>`;else g+=`<g class="cpop" style="animation-delay:${(.8+i*.05).toFixed(2)}s">${T(x,70,'✗',{fs:16,col:DRD})}</g>`;
+  if(i<9)g+=`<g class="cpop" style="animation-delay:${(.3+i*.1).toFixed(2)}s">${GSH.B(x,110,i+1,0)}</g>`}
+  g+=`<g class="cpop" style="animation-delay:2s">${T(230,188,'紅色珠子只有6顆，不夠18條 ✗',{fs:16,col:DRD})}</g>`;return SVG(W,H,g)}
+function fitG(){const W=460,H=220,s=14;let g=`<rect x="60" y="40" width="${9*s}" height="${6*s}" fill="#fff3bf" stroke="#f59f00" stroke-width="2.5"/>`+T(60+4.5*s,30,'色紙：長9公分',{fs:14,col:DOR})+T(60+4.5*s,40+6*s+18,'寬6公分',{fs:14,col:DOR});
+  g+=`<g class="cpop" style="animation-delay:.6s"><rect x="300" y="60" width="${3*s}" height="${3*s}" fill="none" stroke="${DRD}" stroke-width="3" stroke-dasharray="6 4"/>${T(300+1.5*s,50,'邊長3公分',{fs:14,col:DRD})}</g>`;
+  g+=`<g class="cpop" style="animation-delay:1.4s">${T(330,140,'一張色紙就比它大，',{fs:15,col:DRD})}${T(330,162,'放不進去 ✗',{fs:15,col:DRD})}</g>`;return SVG(W,H,g)}
+
+const PUTL=LS('兩個都算，放回去試',()=>`<div class="t3w"><div class="t3a"></div></div>`,()=>[
+  AQ('看到最多、最少，有時候會騙人。我們學一招，不用記例外：兩個都算，放回去試。',1200,r=>{t3Area(r,dView(noteG([['第一步：用短除法，算出3和18',DOR],['第二步：放回題目試試看',DBL],['做得到的那一個，就是答案要用的',DGN]])));later(()=>dShow(r,'nl0'),300)}),
+  AQ('第一步，用短除法算6和9：左邊的3是最大公因數，全部乘起來的18是最小公倍數。一次就算出兩個。',1800,(r,eq)=>{t3Area(r,dView(ladderFig([6,9],{k:1,hl:'lcm'})));eq('最大公因數3　最小公倍數18')}),
+  AQ('第二步，把3和18放回題目，問自己：這樣做得到嗎？東西夠不夠？放不放得下？',1500,r=>{t3Area(r,dView(noteG([['第一步：用短除法，算出3和18',DOR],['第二步：放回題目試試看',DBL],['做得到的那一個，就是答案要用的',DGN]])));r.querySelectorAll('.nl0').forEach(e=>e.classList.add('sh','now'));dShow(r,'nl1');later(()=>dShow(r,'nl2'),1500)}),
+  AQ('試試手鍊題：6顆紅色珠子和9顆藍色珠子，串成相同的手鍊。放3進去：串3條，每條2顆紅色、3顆藍色，做得到！',4800,r=>{t3Area(r,dView(dealG(rrs(3,[6,'a'],[9,'b']),3,{kinds:KBD,box:'條'})));later(()=>dealRun(r),150)}),
+  AQ('放18進去：串18條？紅色珠子只有6顆，連每條1顆都不夠，做不到。所以這一題用3。',2400,r=>{t3Area(r,dView(str18G()));lfxAt(2000,LFX.no)}),
+  AQ('再試拼紙題：用長9公分、寬6公分的長方形色紙，拼成正方形。放3進去：邊長3公分的正方形？一張色紙就比它大，放不進去，做不到。',2400,r=>{t3Area(r,dView(fitG()));lfxAt(1500,LFX.no)}),
+  AQ('放18進去：橫排2張、直排3張，剛好拼成邊長18公分的正方形，做得到！所以這一題用18。',2600,r=>{t3Area(r,dView(tileG()));tq(r,['00','10','01','11','02','12'],300);lfxAt(2000,()=>{dShow(r,'tsq');LFX.ok()})}),
+  AQ('再試路燈題：長9公尺、寬6公尺的廣場，四周架路燈，四個角落都要有。放18進去：每隔18公尺？廣場一邊才9公尺，角落放不到，做不到。',2400,r=>{t3Area(r,dView(periG(RECT96,30,95,40,18,{leg:'路燈',mk:'lamp',msg:'每隔18公尺　✗ 角落放不到'})));lfxAt(1200,LFX.no)}),
+  AQ('放3進去：每隔3公尺，四個角落都有路燈，做得到！所以這一題用3。',2400,r=>{t3Area(r,dView(periG(RECT96,30,95,40,3,{leg:'路燈',mk:'lamp',msg:'每隔3公尺　✔ 四個角落都有'})));lfxAt(1800,LFX.ok)}),
+  AQ('最後試圖書館題：哥哥每6天、弟弟每9天去一次。放3進去：3天後？哥哥第6天才去，做不到。',2200,r=>{t3Area(r,dView(lineG({labA:'哥哥',labB:'弟弟',bad:[3]})));r.querySelectorAll('.ja,.jb').forEach(e=>e.classList.add('sh','now'));lfxAt(600,()=>{dShow(r,'lbad3');LFX.no()})}),
+  AQ('放18進去：第18天，兩個人都去了，做得到！所以這一題用18。',1800,r=>lnX(r,18)),
+  AQ('記住：兩個都算，放回去試，做得到的那一個，就是要用的。最多、最少，只是幫我們挑範圍裡的答案。',1800,(r,eq)=>eq('兩個都算 → 放回去試 → 做得到的就是答案'))]);
+
+/* 第9關：放回去試 */
+const PUTPOOL=[...GQS(),...LQS(),...MQS()];
+function GQS(){return [GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ13,GQ14,GQ15].map(x=>x)}
+function LQS(){return [LQ1,LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ12,LQ13,LQ14,LQ15]}
+function MQS(){return [MQ1,MQ2,MQ3,MQ4]}
+function PUTQ(){const L=pick(PUTPOOL),e=PUTX[L.name],st=L.ex.st,ans=e[0],oth=ans===3?18:3;
+  return Object.assign(M(st,ans,[oth],{say:st+'　3和18，哪一個放得回去？',why:`${ans}：${ans===3?e[1]:e[2]}。${oth}：${oth===3?e[1]:e[2]}。`,hint:'把3和18放回題目試試看：東西夠不夠？放不放得下？'}),{})}
+
+const LESSON_KW={k:'c8',name:'看懂題目',steps:[PUTL,GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c7'),0,LESSON_KW);
 const LESSON_KW2={k:'c8b',name:'看懂題目：最小公倍數',steps:[LQ1,LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ11,LQ12,LQ13,LQ14,LQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c8')+1,0,LESSON_KW2);
@@ -3781,7 +3856,7 @@ const LV=[
  {id:6,ic:'⛺',name:'生活中的應用',sub:'是公因數，還是公倍數？',les:'c6',first:F_days,mk:[[1,F_days],[1,F_square],[2,F_share],[2,F_tile],[3,F_bus],[3,F_rem],[3,F_range],[3,F_group]]},
  {id:7,ic:'📝',name:'考卷大挑戰',sub:'考卷上的題目，一題一題來',les:null,count:10,first:EX_any,mk:[[1,EX_any],[2,EX_any],[3,EX_any]]},
  {id:8,ic:'🔎',name:'考卷題庫',sub:'先看懂題目，再算答案',les:null,count:10,first:KB_1,mk:[[1,KB_1],[2,KB_2],[3,KB_3]]},
- {id:9,ic:'🖼️',name:'選對的圖',sub:'不用算，選哪一張圖畫對了題目',les:null,count:10,first:SCQ,mk:[[1,SCQ],[2,SCQ],[3,SCQ]]},
+ {id:9,ic:'🔁',name:'放回去試',sub:'3和18，哪一個放得回去？',les:null,count:10,first:PUTQ,mk:[[1,PUTQ],[2,PUTQ],[3,PUTQ]]},
  {id:10,ic:'🕵️',name:'偵探模式',sub:'遮住一段，還能解題嗎？',les:null,count:10,first:DTQ,mk:[[1,DTQ],[2,DTQ],[3,DTQ]]},
  {id:11,ic:'🃏',name:'紙牌找線索',sub:'挑出有用的卡，判斷要分開還是合起來',les:null,count:8,first:BXQ,mk:[[1,BXQ],[2,BXQ],[3,BXQ]]}
 ];
@@ -3938,7 +4013,7 @@ const CLS={scene:0};
 function openClass(){go('class');CLS.scene=0;renderClass()}
 function renderClass(){spUnfreeze();$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));lessonStop();TTS.stop();
   const st=$('#clsStage');st.classList.remove('free');[clsLesson,clsFac,clsCom,clsKw,clsTkw][CLS.scene](st)}
-function clsKw(st){const A=LESK.c8.steps,B=LESK.c8b.steps,C=LESK.c8c.steps,L=A.concat(B,C);st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:L,chaps:L.map((x,i)=>({at:i,name:(i<A.length?'最大公因數 ':i<A.length+B.length?'最小公倍數 ':'容易混淆 ')+x.name}))})}
+function clsKw(st){const A=LESK.c8.steps.slice(1),P=LESK.c8.steps[0],B=LESK.c8b.steps,C=LESK.c8c.steps,L=[P].concat(A,B,C);st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:L,chaps:L.map((x,i)=>({at:i,name:i===0?'先學一招：'+x.name:(i<=A.length?'最大公因數 ':i<=A.length+B.length?'最小公倍數 ':'容易混淆 ')+x.name}))})}
 function clsLesson(st){const steps=[],chaps=[];LESSON.forEach((c,n)=>{chaps.push({at:steps.length,name:c.name});c.steps.forEach((s,j)=>{if(j)return steps.push(s);
     steps.push({name:s.name,f:S=>{S.stage(`<div class="chapcard"><small>第${n+1}段</small><b>${c.name}</b></div>`);S.sp([...(n===0?[{t:'歡迎來到名師教室。今天我們學質數、質因數分解、最大公因數和最小公倍數。'}]:[]),{t:`第${n+1}段，${c.name.replace(/[？?]$/,'')}。`,gap:1200}],()=>s.f(S))}})})});
   st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps})}
