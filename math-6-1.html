@@ -3209,7 +3209,7 @@ const gZ=(r,...ks)=>ks.forEach((k,i)=>later(()=>t3Zoom(r,`[data-k="${k}"]`),i*11
 const gDeal=(r,items,nb,o,cb)=>{gSvg(r,dealG(items,nb,o));later(()=>dealRun(r,0,cb),150)};
 const gFact=(r,rows,com,mx,now)=>{gSvg(r,factG(rows,com,mx));(now||[]).forEach(c=>r.querySelectorAll('.'+c).forEach(e=>e.classList.add('sh','now')))};
 const KP={a:{nm:'色紙',u:'張',sh:'c'},b:{nm:'蠟筆',u:'枝',sh:'t'}};
-const GQ=(name,ex,keys,lines)=>Object.assign(LS(name,()=>t3Fig(ex),()=>[AQ(ex.say||ex.st,900,r=>{gLay(r,keys);t3Read(r,1)}),...(PUTX[name]?[AQ(putSay(PUTX[name]),1800,r=>{t3Read(r,0);putOn(r,PUTX[name])})]:[]),...lines.map(([t,g,on])=>AQ(t,g,(r,eq)=>{t3Read(r,0);on&&on(r,eq)}))]),{ex});
+const GQ=(name,ex,keys,lines)=>Object.assign(LS(name,()=>t3Fig(ex),()=>[AQ(ex.say||ex.st,900,r=>{gLay(r,keys);t3Read(r,1)}),...(PUTX[name]?(PUTFULL.has(name)?[AQ(putSay(PUTX[name]),1800,r=>{t3Read(r,0);putOn(r,PUTX[name])})]:[AQ('先算出3和18。3和18，你覺得哪一個放得回去？',2200,r=>{t3Read(r,0);putAsk(r)}),AQ(putAns(PUTX[name]),1800,r=>putOn(r,PUTX[name]))]):[]),...lines.map(([t,g,on])=>AQ(t,g,(r,eq)=>{t3Read(r,0);on&&on(r,eq)}))]),{ex});
 const EQ69='6和9的最大公因數＝3';
 
 /* 第1題：每一個人數都試，說明平分、剛好分完和因數的關係 */
@@ -3735,6 +3735,9 @@ const wrapT=(s,n)=>{const out=[];let cur='';for(const ch of s){cur+=ch;if((/[，
 function putCard([ans,r3,r18]){const W=460,H=190;let g='';[[3,r3,30],[18,r18,250]].forEach(([n,r,x])=>{const ok=n===ans,col=ok?DGN:DRD;
   g+=`<g class="hs pc${n}"><rect x="${x}" y="14" width="190" height="164" rx="14" fill="${ok?'#ebfbee':'#fff5f5'}" stroke="${col}" stroke-width="3"/>${T(x+60,52,n,{fs:36,col})}${T(x+135,52,ok?'✔':'✗',{fs:32,col})}`;
   wrapT(r,9).slice(0,4).forEach((l,i)=>g+=T(x+95,96+i*22,l,{fs:15,col:'#343a40'}));g+='</g>'});return SVG(W,H,g)}
+const PUTFULL=new Set(['2 每人分到幾包和幾顆','3 每組共有幾人','4 每組男生幾人、女生幾人','2 下次是幾月幾日','3 幾分鐘後、幾時幾分','4 前一次是什麼時候','1 手鍊：最少有幾顆']);
+const putAns=([ans,r3,r18])=>`答案是${ans}。3：${r3}。18：${r18}。`;
+function putAsk(r){const svg=SVG(460,190,[[3,30],[18,250]].map(([n,x])=>`<rect x="${x}" y="14" width="190" height="164" rx="14" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(x+95,70,n,{fs:40,col:DGY})}${T(x+95,130,'放得回去嗎？',{fs:16,col:DGY})}`).join(''));const v=r.querySelector('.kcw .cdvx');if(v)v.innerHTML=svg;else t3Area(r,dView(svg));try{LFX.pop()}catch(_){}}
 const putSay=([ans,r3,r18])=>`先算出3和18，放回題目試試看。3：${r3}。18：${r18}。所以用${ans}。`;
 const putOn=(r,e)=>{const v=r.querySelector('.kcw .cdvx');const svg=putCard(e);if(v)v.innerHTML=svg;else t3Area(r,dView(svg));lfxAt(200,()=>{dShow(r,'pc3');(e[0]===3?LFX.ok:LFX.no)()});lfxAt(3200,()=>{dShow(r,'pc18');(e[0]===18?LFX.ok:LFX.no)()})};
 
