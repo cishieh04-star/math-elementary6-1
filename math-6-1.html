@@ -1113,7 +1113,7 @@ svg.ff{width:100%;height:100%;max-height:100%}
   <div id="qwrap"></div>
  </section>
  <section class="scr" id="class">
-  <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
+  <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn lfxbtn" onclick="toggleLfx()"></button><button class="btn vbtn"></button></div>
   <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">質因數分解</button><button class="btn">短除法</button><button class="btn">看懂題目</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
@@ -2848,7 +2848,7 @@ const pTx=(x,y,t,o,d)=>`<g class="pf" style="animation-delay:${(d||0).toFixed(2)
 const pArrow=(x1,y,x2,col,d)=>pL(x1,y,x2,y,col,d)+pL(x2-10,y-7,x2,y,col,d+.5)+pL(x2-10,y+7,x2,y,col,d+.5);
 const DGY='#495057',DOR='#e8590c',DBL='#1c7ed6',DRD='#e03131',DGN='#2b8a3e';
 const dLay=(cls,body)=>`<g class="hs ${cls}">${body}</g>`;
-const dShow=(r,cls)=>{r.querySelectorAll('.'+cls).forEach(e=>e.classList.add('sh'));try{SFX.tap()}catch(_){}};
+const dShow=(r,cls)=>{r.querySelectorAll('.'+cls).forEach(e=>e.classList.add('sh'));try{cls==='fmax'?LFX.win():LFX.pop()}catch(_){}};
 const dSeq=(r,cls,st)=>rv(r,'.'+cls,st||500);
 const dView=svg=>`<div class="cdvx">${svg}</div>`;
 
@@ -2939,8 +2939,8 @@ function dealBuild(items,nb,o){/* 兩段：先算好每盒肉包數，饅頭排�
   return SVG(d.W,d.H,g)}
 const dealRR=(n,nb,k)=>Array.from({length:n},(_,i)=>({k,box:i<Math.floor(n/nb)*nb?i%nb:-1}));
 function dealRun(r,ok,cb){const L=[...r.querySelectorAll('.dl:not(.dleft)')],st=Math.min(380,6500/Math.max(1,L.length));
-  L.forEach((e,i)=>later(()=>{e.style.transform=`translate(${e.dataset.dx}px,${e.dataset.dy}px)`;try{SFX.tap()}catch(_){}},200+i*st));
-  const end=200+L.length*st+500;later(()=>{dShow(r,'dlc');dShow(r,'dlx');dShow(r,'dlr');cb&&cb()},end);return end}
+  L.forEach((e,i)=>later(()=>{e.style.transform=`translate(${e.dataset.dx}px,${e.dataset.dy}px)`;try{LFX.pop()}catch(_){}},200+i*st));
+  const end=200+L.length*st+500;later(()=>{dShow(r,'dlc');dShow(r,'dlx');dShow(r,'dlr');try{(r.querySelector('.dleft')?LFX.no:LFX.ok)()}catch(_){}cb&&cb()},end);return end}
 function dealNow(r){r.querySelectorAll('.dl:not(.dleft)').forEach(e=>{e.style.transition='none';e.style.transform=`translate(${e.dataset.dx}px,${e.dataset.dy}px)`});['dlc','dlx','dlr'].forEach(c=>r.querySelectorAll('.'+c).forEach(e=>e.classList.add('sh')))}
 const dealView=(r,items,nb,o)=>t3Area(r,dView(dealBuild(items,nb,o)));
 
@@ -3150,8 +3150,9 @@ function sqDraw(r,k,o={}){const R=r.querySelector('.sqroot');if(!R)return;const 
   if(o.lab){H+=`<g class="cpop" style="animation-delay:.3s">`;for(let a=0;a<cols;a++)H+=T(X0+a*s+s/2,Y0+h*S+16,a+1,{fs:14,col:DBL});for(let b=0;b<rows;b++)H+=T(X0-12,Y0+b*s+s/2,b+1,{fs:14,col:DBL});H+=`</g>`}
   if(o.cut){let p='';for(let a=1;a<cols;a++)p+=`M${f1(X0+a*s)} ${Y0} V${Y0+h*S} `;for(let b=1;b<rows;b++)p+=`M${X0} ${f1(Y0+b*s)} H${X0+w*S} `;H+=`<path class="cpop" style="animation-delay:.3s" d="${p}" fill="none" stroke="${DRD}" stroke-width="3" stroke-dasharray="8 6"/>`}
   R.querySelector('.sqg').innerHTML=H;
+  if(o.msg)lfxAt((o.tiles?(n*st+.3):0)*1000,/✗/.test(o.msg)?LFX.no:LFX.ok);
   R.querySelector('.sqs').innerHTML=o.msg?`<g class="cpop" style="animation-delay:${o.tiles?(n*st+.3).toFixed(2):0}s">${T(X0+w*S/2,Y0+h*S+(o.lab?40:28),o.msg,{fs:17,col:/✗/.test(o.msg)?DRD:DGN})}</g>`:''}
-function sqGrow(r,a,b,ms,then){const N=Math.max(2,Math.round(ms/60));for(let i=1;i<=N;i++)later(()=>{sqDraw(r,a+(b-a)*i/N);if(i===N&&then)then()},i*60)}
+function sqGrow(r,a,b,ms,then){const N=Math.max(2,Math.round(ms/60));try{LFX.whoosh()}catch(_){}for(let i=1;i<=N;i++)later(()=>{sqDraw(r,a+(b-a)*i/N);if(i===N&&then)then()},i*60)}
 const sqTry=(w,h,k)=>({tiles:1,msg:`邊長${k}公分　${(w%k||h%k)?'✗ 剪不完':'✔ 剛好剪完'}`});
 
 /* 兩條彩帶剪成一樣長的小段 */
@@ -3188,7 +3189,7 @@ const TRI=[[0,0],[12,0],[7.875,-4.357]].map(([x,y])=>[x,y+4.357]);
 
 /* 選選看：最大公因數還是最小公倍數 */
 const pickG=()=>SVG(460,150,`<g class="pk0"><rect x="30" y="35" width="180" height="70" rx="14" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(120,70,'最大公因數',{fs:22,col:DGY})}</g><g class="pk1"><rect x="250" y="35" width="180" height="70" rx="14" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(340,70,'最小公倍數',{fs:22,col:DGY})}</g>`);
-const pickOn=r=>{const g=r.querySelector('.pk0 rect');if(g){g.setAttribute('fill','#d3f9d8');g.setAttribute('stroke',DGN);g.setAttribute('stroke-width','5')}try{SFX.ok()}catch(_){}};
+const pickOn=r=>{const g=r.querySelector('.pk0 rect');if(g){g.setAttribute('fill','#d3f9d8');g.setAttribute('stroke',DGN);g.setAttribute('stroke-width','5')}try{LFX.win()}catch(_){}};
 
 /* 礦泉水多了2箱、小禮物不夠2箱 */
 function stallG(){const W=460,H=230;let g=`${GSH.s(16,14,'',0).replace(/<text[^]*$/,'')}${T(32,14,'礦泉水',{fs:14,anc:'start',col:DGN})}${GSH.t(110,14,'',0).replace(/<text[^]*$/,'')}${T(126,14,'小禮物',{fs:14,anc:'start',col:DBL})}`;
@@ -3202,7 +3203,7 @@ function stallG(){const W=460,H=230;let g=`${GSH.s(16,14,'',0).replace(/<text[^]
 /* ---- 共用：題目、關鍵卡、圖 ---- */
 function gLay(r,keys){t3All(r);t3Area(r,`<div class="kcw"><div class="kcr">${keys.map((k,i)=>`<span class="kc" data-i="${i}">${esc(k)}</span>`).join('')}</div><div class="cdvx"></div></div>`)}
 const gSvg=(r,svg)=>{const v=r.querySelector('.kcw .cdvx');if(v)v.innerHTML=svg};
-const gKey=(r,i,st)=>{const c=r.querySelectorAll('.kc')[i];if(!c)return;c.classList.add('on');c.classList.remove('ok','no');if(st)c.classList.add(st);try{SFX.tap()}catch(_){}};
+const gKey=(r,i,st)=>{const c=r.querySelectorAll('.kc')[i];if(!c)return;c.classList.add('on');c.classList.remove('ok','no');if(st)c.classList.add(st);try{st==='no'?LFX.no():LFX.pop()}catch(_){}};
 const gKeys=(r,st)=>r.querySelectorAll('.kc').forEach((c,i)=>later(()=>gKey(r,i,st),i*250));
 const gZ=(r,...ks)=>ks.forEach((k,i)=>later(()=>t3Zoom(r,`[data-k="${k}"]`),i*1100));
 const gDeal=(r,items,nb,o,cb)=>{gSvg(r,dealG(items,nb,o));later(()=>dealRun(r,0,cb),150)};
@@ -3382,8 +3383,233 @@ const GQ15=GQ('15 挑戰：多了2箱、不夠2箱',{st:'園遊會的廠商提�
   ['檢查：6箱礦泉水和9箱小禮物分給3個攤位，每攤2箱礦泉水、3箱小禮物，剛好分完。',4600,r=>gDeal(r,rrs(3,[6,'a'],[9,'b']),3,{kinds:KS,box:'攤'},()=>gKeys(r,'ok'))],
   ['記住：多的先拿走，不夠的先補上，再找最大公因數。',1500]]);
 
+/* ===== 2026-12 名師教室音效（可開關） ===== */
+const LFX={
+  pop(){tone(880,0,.06,'sine',.07,1320)},
+  ok(){tone(784,0,.12,'triangle',.09);tone(1047,.1,.22,'triangle',.09)},
+  no(){tone(230,0,.28,'sine',.08,150)},
+  whoosh(){tone(260,0,.6,'sine',.05,1100)},
+  step(i){tone(392*Math.pow(2,(i%13)/12),0,.13,'triangle',.07)},
+  win(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.24,'triangle',.08))}};
+function syncLfx(){$$('.lfxbtn').forEach(b=>b.innerHTML='🎵 音效：'+(S.sfx?'<b style="color:#2b8a3e">開</b>／<span style="opacity:.35">關</span>':'<span style="opacity:.35">開</span>／<b style="color:#c92a2a">關</b>'))}
+function toggleLfx(){S.sfx=!S.sfx;syncLfx();if(S.sfx)LFX.ok()}
+const lfxAt=(ms,f)=>later(()=>{try{f()}catch(_){}},ms);
+
+/* ===== 最小公倍數15題：用到的圖 ===== */
+/* 兩條數線往前跳 */
+function lineG(c){const W=460,H=c.H||236,mx=c.max||36,x0=c.rev?24:56,x1=c.rev?400:440,X=v=>c.rev?x1-v/mx*(x1-x0):x0+v/mx*(x1-x0),R=[[c.A||6,80,c.colA||DRD,c.labA,'ja'],[c.B||9,166,c.colB||DBL,c.labB,'jb']],fm=c.fmt||(v=>v);let g='';
+  R.forEach(([st,y,col,lab,cls])=>{g+=`<line x1="${f1(X(0))}" y1="${y}" x2="${f1(X(mx))}" y2="${y}" stroke="${col}" stroke-width="2.5"/>`;
+    for(let v=0;v<=mx;v++)g+=`<line x1="${f1(X(v))}" y1="${y-3}" x2="${f1(X(v))}" y2="${y+3}" stroke="#adb5bd" stroke-width="1.2"/>`;
+    g+=T(c.rev?452:6,y-44,lab,{fs:15,col,anc:c.rev?'end':'start'})+`<circle cx="${f1(X(0))}" cy="${y}" r="7" fill="${col}"/>`+T(X(0),y+18,fm(0),{fs:12,col:DGY});
+    for(let v=st;v<=mx;v+=st){const a=X(v-st),b=X(v),L=Math.abs(b-a)*1.25;g+=`<g class="hs ${cls}"><path class="pn" style="--L:${f1(L)}" d="M${f1(a)} ${y} Q${f1((a+b)/2)} ${y-38} ${f1(b)} ${y}" fill="none" stroke="${col}" stroke-width="2.2"/><circle cx="${f1(b)}" cy="${y}" r="6" fill="${col}"/>${T(b,y-30,fm(v),{fs:c.fsz||13,col})}</g>`}});
+  for(let v=18;v<=mx;v+=18)g+=`<g class="hs lx${v}"><line x1="${f1(X(v))}" y1="56" x2="${f1(X(v))}" y2="${H-38}" stroke="${DGN}" stroke-width="3" stroke-dasharray="6 5"/><circle cx="${f1(X(v))}" cy="80" r="11" fill="none" stroke="${DGN}" stroke-width="3"/><circle cx="${f1(X(v))}" cy="166" r="11" fill="none" stroke="${DGN}" stroke-width="3"/>${T(X(v),H-22,(c.ax?c.ax(v):fm(v))+' ✔',{fs:15,col:DGN})}</g>`;
+  return SVG(W,H,g)}
+const lnShow=(r,cls,st,cb)=>{const L=[...r.querySelectorAll('.'+cls)];L.forEach((e,i)=>lfxAt(i*(st||600),()=>{e.classList.add('sh');LFX.step(i*2+(cls==='jb'?4:0))}));if(cb)lfxAt(L.length*(st||600)+200,cb)};
+const lnX=(r,v)=>{dShow(r,'lx'+v);LFX.win()};
+
+/* 一天一天看的表 */
+function dayTab(c){const W=460,rh=22,y0=32,cx=[50,170,290,400];let g='';
+  c.head.forEach((h,i)=>g+=T(cx[i],14,h,{fs:15,col:DGY}));
+  c.rows.forEach((v,i)=>{const y=y0+i*rh+rh/2,a=v%6===0,b=v%9===0,ok=a&&b;
+    g+=`<g class="hs tr${v}"><rect x="4" y="${y-rh/2+1}" width="452" height="${rh-2}" rx="5" fill="${ok?'#d3f9d8':'#fff5f5'}"/>${T(cx[0],y,c.fmt(v),{fs:15,col:DGY})}${T(cx[1],y,a?'✔ 去':'✗ 沒去',{fs:15,col:a?DGN:DRD})}${T(cx[2],y,b?'✔ 去':'✗ 沒去',{fs:15,col:b?DGN:DRD})}${T(cx[3],y,ok?'✔ 一起':'✗',{fs:15,col:ok?DGN:DRD})}</g>`});
+  return SVG(W,y0+c.rows.length*rh+6,g)}
+const tShow=(r,...vs)=>vs.forEach((v,i)=>lfxAt(i*500,()=>{dShow(r,'tr'+v);(v%18?LFX.no:LFX.ok)()}));
+
+/* 每幾個裝一袋 */
+function bagG(N,c={}){const W=460,H=236,sp=15;let g='';const U=c.u||'顆',nm=c.nm||'';
+  [[6,24],[9,130]].forEach(([k,y0],j)=>{const full=Math.floor(N/k),rem=N%k,cols=3,rows=k/cols,bw=cols*sp+10,bh=rows*sp+10,col=j?DBL:DOR;
+    g+=T(6,y0+6,`每${k}${U}一袋`,{fs:15,col,anc:'start'});const by=y0+16;let i=0;
+    for(let b=0;b<full+(rem?1:0);b++){const bx=10+b*(bw+8),isF=b<full;
+      for(let s=0;s<k;s++){const x=bx+5+sp/2+(s%cols)*sp,y=by+5+sp/2+Math.floor(s/cols)*sp;
+        if(isF||s<rem){g+=`<circle class="cpop" style="animation-delay:${(i*.04+j*1.2).toFixed(2)}s" cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${isF?(j?'#a5d8ff':'#ffc078'):(c.remOk?'#ced4da':'#ffc9c9')}" stroke="${isF?col:(c.remOk?'#868e96':DRD)}" stroke-width="1.5"/>`;i++}
+        else if(c.ghost)g+=`<circle class="cpop" style="animation-delay:${(1.2+j*1.2).toFixed(2)}s" cx="${f1(x)}" cy="${f1(y)}" r="6" fill="#fff" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 2"/>`}
+      if(isF)g+=`<rect class="cpop" style="animation-delay:${(j*1.2+(b+1)*k*.04).toFixed(2)}s" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+      else if(c.ghost)g+=`<rect class="cpop" style="animation-delay:${(1.2+j*1.2).toFixed(2)}s" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="5 4"/>`}
+    const msg=c.ghost?(rem?`${full}袋，差${k-rem}${U}才裝滿`:`${full}袋`):rem?(c.remOk?`${full}袋，剩${rem}${U}`:`${full}袋，剩${rem}${U} ✗`):`${full}袋，剛好裝完 ✔`;
+    g+=`<g class="cpop" style="animation-delay:${(j*1.2+1.1).toFixed(2)}s">${T(454,y0+6,msg,{fs:15,col:/✗/.test(msg)?DRD:(c.ghost||c.remOk)?DGY:DGN,anc:'end'})}</g>`});
+  g+=T(230,H-8,`${nm}${N}${U}`,{fs:16,col:DGY});
+  return SVG(W,H,g)}
+const bagSnd=(r,N)=>{const a=N%6,b=N%9;lfxAt(1300,a?LFX.no:LFX.ok);lfxAt(2500,b?LFX.no:LFX.ok)};
+
+/* 數線上的範圍 */
+function rangeG(c){const W=460,H=170,mx=c.max||80,x0=30,x1=440,X=v=>x0+v/mx*(x1-x0),y=90;let g=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${DGY}" stroke-width="2.5"/>`;
+  for(let v=0;v<=mx;v+=6)g+=`<line x1="${f1(X(v))}" y1="${y-4}" x2="${f1(X(v))}" y2="${y+4}" stroke="#adb5bd" stroke-width="1.4"/>`+(v%18?'':T(X(v),y+20,v,{fs:13,col:'#868e96'}));
+  if(c.band)g+=`<g class="hs rband"><rect x="${f1(X(c.band[0]))}" y="${y-36}" width="${f1(X(c.band[1])-X(c.band[0]))}" height="72" fill="#fff3bf" fill-opacity=".8" stroke="#f59f00" stroke-dasharray="5 4"/>${T((X(c.band[0])+X(c.band[1]))/2,y+50,c.bandLab,{fs:15,col:'#e67700'})}</g>`;
+  if(c.lim)g+=`<g class="hs rlim"><rect x="${f1(X(c.lim))}" y="${y-40}" width="${f1(X(mx)-X(c.lim))}" height="80" fill="#ffe3e3" fill-opacity=".6"/><line x1="${f1(X(c.lim))}" y1="${y-44}" x2="${f1(X(c.lim))}" y2="${y+44}" stroke="${DRD}" stroke-width="3"/>${T(X(c.lim),y+58,`${c.lim}個以內`,{fs:15,col:DRD})}</g>`;
+  for(let v=18;v<=mx;v+=18){const ok=c.okf?c.okf(v):true;g+=`<g class="hs rg">${'<circle cx="'+f1(X(v))+'" cy="'+y+'" r="9" fill="'+DGN+'"/>'}${T(X(v),y-22,v,{fs:16,col:DGN})}</g><g class="hs rm${v}">${T(X(v),y-44,ok?'✔':'✗',{fs:20,col:ok?DGN:DRD})}</g>`}
+  return SVG(W,H,g)}
+
+/* 長方形拼成正方形 */
+function tileG(c={}){const W=460,H=262,s=7.6,x0=150,y0=40,w=9*s,h=6*s;let g='';
+  for(let b=0;b<4;b++)for(let a=0;a<3;a++)g+=`<g class="hs tq tq${a}${b}"><rect x="${f1(x0+a*w)}" y="${f1(y0+b*h)}" width="${f1(w)}" height="${f1(h)}" fill="#fff3bf" stroke="#f59f00" stroke-width="2"/><g class="hs tn">${T(x0+a*w+w/2,y0+b*h+h/2,b*2+a+1,{fs:16,col:DOR})}</g></g>`;
+  for(let a=1;a<=3;a++)g+=`<g class="hs tt${a}">${T(x0+a*w,y0-12,a*9,{fs:14,col:DBL})}</g>`;
+  for(let b=1;b<=4;b++)g+=`<g class="hs ts${b}">${T(x0-16,y0+b*h,b*6,{fs:14,col:DOR,anc:'end'})}</g>`;
+  g+=`<g class="hs tsq"><rect x="${x0}" y="${y0}" width="${f1(2*w)}" height="${f1(3*h)}" fill="none" stroke="${DRD}" stroke-width="4"/>${T(x0+w,y0+3*h+22,'邊長18公分的正方形',{fs:16,col:DRD})}</g>`;
+  g+=`<g class="hs tsq2"><rect x="${x0}" y="${y0}" width="${f1(4*w)}" height="${f1(6*h)}" fill="none" stroke="${DGN}" stroke-width="3" stroke-dasharray="7 5"/></g>`;
+  g+=T(40,y0+6,'長9公分',{fs:13,col:DBL})+T(40,y0+24,'寬6公分',{fs:13,col:DOR});
+  return SVG(W,H,g)}
+const tq=(r,L,st)=>L.forEach((k,i)=>lfxAt(i*(st||450),()=>{dShow(r,'tq'+k);LFX.pop()}));
+
+/* 圓形公園一圈 */
+function ringG(){const W=460,H=262,cx=230,cy=134,R=96;let g=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#ebfbee" stroke="${DGY}" stroke-width="3"/>`;
+  for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);g+=`<g class="hs rp">${MK.tree(x,y,i+1,'#ffd43b')}</g>`}
+  const a0=-Math.PI/2,a1=a0+Math.PI/6;g+=`<g class="hs rarc"><path d="M${f1(cx+R*Math.cos(a0))} ${f1(cy+R*Math.sin(a0))} A${R} ${R} 0 0 1 ${f1(cx+R*Math.cos(a1))} ${f1(cy+R*Math.sin(a1))}" fill="none" stroke="${DRD}" stroke-width="6"/>${T(cx+(R+30)*Math.cos((a0+a1)/2)+10,cy+(R+30)*Math.sin((a0+a1)/2),'18公尺',{fs:15,col:DRD})}</g>`;
+  g+=T(cx,cy-11,'同時有榕樹和路燈',{fs:14,col:DGY})+T(cx,cy+12,'一共12個地方',{fs:15,col:DGN});return SVG(W,H,g)}
+
+/* 星期幾 */
+function weekG(){const W=460,rh=24,y0=30,wk=['六','日','一','二','三','四','五'];let g=T(110,14,'幾天後',{fs:15,col:DGY})+T(300,14,'是星期幾？',{fs:15,col:DGY});
+  for(let k=1;k<=7;k++){const d=18*k,ok=d%7===0,y=y0+(k-1)*rh+rh/2;g+=`<g class="hs wk"><rect x="40" y="${y-rh/2+1}" width="380" height="${rh-2}" rx="5" fill="${ok?'#d3f9d8':'#fff5f5'}"/>${T(110,y,`${d}天後`,{fs:15,col:DGY})}${T(300,y,`星期${wk[d%7]} ${ok?'✔':'✗'}`,{fs:15,col:ok?DGN:DRD})}</g>`}
+  return SVG(W,y0+7*rh+6,g)}
+
+const pickG2=(a,b)=>SVG(460,150,`<g class="pk0"><rect x="30" y="35" width="180" height="70" rx="14" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(120,70,a,{fs:22,col:DGY})}</g><g class="pk1"><rect x="250" y="35" width="180" height="70" rx="14" fill="#fff" stroke="${DGY}" stroke-width="3"/>${T(340,70,b,{fs:22,col:DGY})}</g>`);
+const pickOn2=(r,i)=>{const g=r.querySelector(`.pk${i} rect`);if(g){g.setAttribute('fill','#d3f9d8');g.setAttribute('stroke',DGN);g.setAttribute('stroke-width','5')}LFX.win()};
+const EQL='6和9的最小公倍數＝18';
+const KL=(t)=>['① '+t[0],'② '+t[1],'③ '+t[2]];
+
+/* ===== 15題 ===== */
+const LQ1=GQ('1 下一次是幾天後',{st:'哥哥每6天去一次圖書館，弟弟每9天去一次圖書館，今天他們一起去圖書館，下一次一起去圖書館是幾天後？',unit:'天',
+  ph:[['每6天去一次','a','k1'],['每9天去一次','a','k2'],['今天他們一起去圖書館','a','k3'],['下一次一起去圖書館是幾天後？','q','q']]},KL(['哥哥每6天去一次','弟弟每9天去一次','下一次一起去']),[
+  ['這一題有三個關鍵。第一，哥哥每6天去一次圖書館。',600,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0)}],
+  ['第二，弟弟每9天去一次圖書館。',600,r=>{t3Zoom(r,'[data-k="k2"]');gKey(r,1)}],
+  ['第三，今天一起去，問下一次一起去是幾天後。',800,r=>{gZ(r,'k3','q');gKey(r,2)}],
+  ['先弄清楚意思。每6天去一次，就是第6天、第12天、第18天都會去，這些是6的倍數。',1200,r=>{gSvg(r,noteG([['「每6天去一次」：第6、12、18…天會去 → 6的倍數',DOR,16],['「每9天去一次」：第9、18、27…天會去 → 9的倍數',DBL,16],['「一起去」：兩個人都去的那天 → 公倍數',DGN,16],['「下一次」：最早的那一天 → 最小公倍數',DRD,16]]));later(()=>dShow(r,'nl0'),300)}],
+  ['每9天去一次，就是第9天、第18天、第27天都會去，這些是9的倍數。',1200,r=>dShow(r,'nl1')],
+  ['一起去，就是兩個人都去的那一天，那一天要是6的倍數，也要是9的倍數，叫做公倍數。',1200,r=>dShow(r,'nl2')],
+  ['下一次，就是最早的那一天，所以要找最小的公倍數。',1500,r=>dShow(r,'nl3')],
+  ['我們用數線來看。今天是第0天，兩個人都在圖書館。',800,r=>gSvg(r,lineG({labA:'哥哥',labB:'弟弟'}))],
+  ['哥哥每6天去一次：6、12、18、24、30、36。',4200,r=>lnShow(r,'ja',650)],
+  ['弟弟每9天去一次：9、18、27、36。',3200,r=>lnShow(r,'jb',750)],
+  ['一天一天看。第6天，只有哥哥去，弟弟沒有去，不是一起。',1200,r=>{gSvg(r,dayTab({head:['第幾天','哥哥','弟弟','一起去？'],rows:[6,9,12,18,24,27,30,36],fmt:v=>`第${v}天`}));tShow(r,6)}],
+  ['第9天，只有弟弟去。第12天，又只有哥哥去。',1200,r=>tShow(r,9,12)],
+  ['第18天，哥哥和弟弟都去了，這是第一次又一起去！',1500,r=>{tShow(r,18);gKey(r,2,'ok')}],
+  ['第24天、27天、30天，都只有一個人去。第36天，又一起去了，可是比18天晚。',1500,r=>tShow(r,24,27,30,36)],
+  ['18和36都是6的倍數，也是9的倍數，叫做6和9的公倍數。不是公倍數的天數，一定有一個人沒有去。',1800,(r,eq)=>eq('6和9的公倍數：18、36、54……')],
+  ['題目問下一次，就是最早的那一天，也就是最小的公倍數，18，這就是最小公倍數。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');gSvg(r,lineG({labA:'哥哥',labB:'弟弟'}));r.querySelectorAll('.ja,.jb').forEach(e=>e.classList.add('sh','now'));lfxAt(300,()=>lnX(r,18));eq(EQL+'　→　18天後');gKeys(r,'ok')}],
+  ['檢查：18除以6等於3，哥哥去了3次；18除以9等於2，弟弟去了2次，第18天剛好一起去。',1500,(r,eq)=>eq('18÷6＝3次　18÷9＝2次　✔')],
+  ['記住：每幾天一次、一起，又問下一次，就是找最小公倍數。',1500,(r,eq)=>eq('每幾天一次＋一起＋下一次　→　最小公倍數')]]);
+
+const LQ2=GQ('2 下次是幾月幾日',{st:'小芳每6天到市集擺攤，小明每9天到市集擺攤，他們7月2日一起在市集擺攤，下次一起擺攤是幾月幾日？',
+  ph:[['每6天到市集擺攤','a','k1'],['每9天到市集擺攤','a','k2'],['7月2日一起在市集擺攤','a','k3'],['下次一起擺攤是幾月幾日？','q','q']]},KL(['每6天一次','每9天一次','下次一起']),[
+  ['關鍵和上一題一樣：每6天一次、每9天一次，問下次一起。',1500,r=>{gZ(r,'k1','k2','k3');gKeys(r);gSvg(r,lineG({labA:'小芳',labB:'小明',fmt:v=>`7/${2+v}`,fsz:12,max:27}))}],
+  ['所以要找6和9的最小公倍數，18。下次一起擺攤，是18天後。',2800,(r,eq)=>{lnShow(r,'ja',300);lfxAt(1000,()=>lnShow(r,'jb',350,()=>lnX(r,18)));eq(EQL+'　→　18天後')}],
+  ['可是題目問的是幾月幾日，要從7月2日往後數18天。',800,r=>t3Zoom(r,'[data-k="q"]')],
+  ['7月2日再過18天，2加18等於20，是7月20日。',1500,(r,eq)=>{eq('2＋18＝20　→　7月20日');gKeys(r,'ok')}],
+  ['記住：問日期，要從那一天，再往後加上最小公倍數。',1500]]);
+
+const tm=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+const LQ3=GQ('3 幾分鐘後、幾時幾分',{st:'紅線公車每6分鐘開出一班，綠線公車每9分鐘開出一班，上午5時35分這兩路公車同時開出第一班，下一次同時開出是幾分鐘後？是上午幾時幾分？',
+  ph:[['每6分鐘開出一班','a','k1'],['每9分鐘開出一班','a','k2'],['同時開出第一班','a','k3'],['下一次同時開出是幾分鐘後？','q','q1'],['是上午幾時幾分？','q','q']]},KL(['每6分鐘一班','每9分鐘一班','下一次同時開出']),[
+  ['每6分鐘一班、每9分鐘一班，又問下一次同時開出，就是找6和9的最小公倍數。',1500,r=>{gZ(r,'k1','k2','k3');gKeys(r);gSvg(r,lineG({labA:'紅線公車',labB:'綠線公車',fmt:v=>v?`${v}分`:'5:35',fsz:12}))}],
+  ['紅線公車：6、12、18分鐘後開；綠線公車：9、18分鐘後開。18分鐘後，兩班車同時開出。',2600,(r,eq)=>{t3Zoom(r,'[data-k="q1"]');lnShow(r,'ja',500);lfxAt(1200,()=>lnShow(r,'jb',600,()=>lnX(r,18)));eq(EQL+'　→　18分鐘後')}],
+  ['題目還問是幾時幾分。5時35分再過18分鐘，35加18等於53，是上午5時53分。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq('35＋18＝53　→　上午5時53分');gKeys(r,'ok')}],
+  ['記住：先找幾分鐘後，再把時間加上去。',1500]]);
+
+const LQ4=GQ('4 前一次是什麼時候',{st:'遊樂園的遊園車有A、B兩種路線，路線A每6分鐘開出一班，路線B每9分鐘開出一班，A、B兩路線上午10時30分同時開出一班，前一次同時開出一班是上午什麼時候？',
+  ph:[['路線A每6分鐘開出一班','a','k1'],['路線B每9分鐘開出一班','a','k2'],['上午10時30分同時開出一班','a','k3'],['前一次同時開出一班是上午什麼時候？','q','q']]},KL(['每6分鐘一班','每9分鐘一班','問：前一次']),[
+  ['每6分鐘一班、每9分鐘一班，同時開出。兩次同時開出，中間隔了6和9的最小公倍數，18分鐘。',1500,(r,eq)=>{gZ(r,'k1','k2','k3');gKey(r,0);later(()=>gKey(r,1),1000);eq(EQL)}],
+  ['小心！題目問的是前一次，不是下一次，要往前算。',800,r=>{t3Zoom(r,'[data-k="q"]');gKey(r,2)}],
+  ['從10時30分往前倒回去：路線A每次退6分鐘，路線B每次退9分鐘，退了18分鐘，又同時開出。',2600,r=>{gSvg(r,lineG({rev:1,labA:'路線A',labB:'路線B',fmt:v=>tm(10,30-v),fsz:12,max:27}));lnShow(r,'ja',600);lfxAt(1400,()=>lnShow(r,'jb',700,()=>lnX(r,18)))}],
+  ['30減18等於12，前一次同時開出是上午10時12分。',1500,(r,eq)=>{eq('30－18＝12　→　上午10時12分');gKeys(r,'ok')}],
+  ['記住：問前一次，要用減的；問下一次，要用加的。',1500]]);
+
+const LQ5=GQ('5 都剛好裝完，最少幾顆',{st:'媽媽包了一些水餃，把水餃每6顆裝成一袋，或每9顆裝成一袋，都剛好可以裝完，媽媽最少包了幾顆水餃？',unit:'顆',
+  ph:[['每6顆裝成一袋','a','k1'],['每9顆裝成一袋','a','k2'],['都剛好可以裝完','a','k3'],['最少包了幾顆水餃？','q','q']]},['① 每6顆一袋，剛好裝完','② 每9顆一袋，剛好裝完','③ 問：最少'],[
+  ['關鍵是：每6顆一袋，剛好裝完；每9顆一袋，也剛好裝完。',1200,r=>{gZ(r,'k1','k2','k3');gKey(r,0);later(()=>gKey(r,1),1100)}],
+  ['每6顆一袋剛好裝完，水餃要是6的倍數；每9顆一袋剛好裝完，水餃也要是9的倍數。',1500,r=>{gSvg(r,noteG([['每6顆一袋剛好裝完 → 6的倍數',DOR],['每9顆一袋剛好裝完 → 9的倍數',DBL],['兩種都剛好裝完 → 公倍數',DGN]]));rv(r,'.hs',1600,200)}],
+  ['試試看12顆：每6顆一袋，剛好2袋；每9顆一袋，1袋還剩3顆，不行。',2600,r=>{gSvg(r,bagG(12,{nm:'水餃'}));bagSnd(r,12)}],
+  ['試試看18顆：每6顆一袋，3袋；每9顆一袋，2袋，都剛好裝完！',2600,r=>{gSvg(r,bagG(18,{nm:'水餃'}));bagSnd(r,18)}],
+  ['水餃的數量是6和9的公倍數，最少就是最小公倍數，18顆。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq(EQL+'　→　最少18顆');gKeys(r,'ok');LFX.win()}],
+  ['記住：每幾個一袋都剛好裝完，問最少，就是找最小公倍數。',1500]]);
+
+const LQ6=GQ('6 範圍內最少、最多',{st:'王伯伯買了一箱蘋果，數量在60個以內，每6個裝一袋或每9個裝一袋，都剛好可以裝完，這箱蘋果最少有幾個？最多有幾個？',
+  ph:[['數量在60個以內','n','k4'],['每6個裝一袋','a','k1'],['每9個裝一袋','a','k2'],['都剛好可以裝完','a','k3'],['這箱蘋果最少有幾個？','q','q1'],['最多有幾個？','q','q']]},['① 每6個、每9個都剛好裝完','② 60個以內','③ 問：最少、最多'],[
+  ['每6個裝一袋、每9個裝一袋，都剛好裝完，蘋果要是6和9的公倍數。',1200,r=>{gZ(r,'k1','k2','k3');gKey(r,0);gSvg(r,rangeG({lim:60,okf:v=>v<=60}))}],
+  ['6和9的公倍數有：18、36、54、72。',2600,r=>{rv(r,'.rg',650,200)}],
+  ['題目說60個以內，就在60畫一條紅線。72超過紅線，不行。',1500,r=>{t3Zoom(r,'[data-k="k4"]');gKey(r,1);dShow(r,'rlim');lfxAt(800,()=>{dShow(r,'rm72');LFX.no()})}],
+  ['最少是18個，最多是紅線前面最大的54個。',1500,(r,eq)=>{gZ(r,'q1','q');dShow(r,'rm18');lfxAt(600,()=>{dShow(r,'rm54');dShow(r,'rm36');LFX.win()});eq('最少18個　最多54個');gKeys(r,'ok')}],
+  ['記住：有範圍的題目，先找公倍數，再看範圍裡面最大的是哪一個。',1500]]);
+
+const LQ7=GQ('7 約有三十多顆',{st:'一包軟糖約有三十多顆，平分給6人，剛好分完；若平分給9人，也可以剛好分完，這包軟糖有幾顆？',unit:'顆',
+  ph:[['約有三十多顆','n','k3'],['平分給6人，剛好分完','a','k1'],['平分給9人，也可以剛好分完','a','k2'],['這包軟糖有幾顆？','q','q']]},['① 分給6人剛好分完','② 分給9人剛好分完','③ 三十多顆'],[
+  ['平分給6人剛好分完，軟糖是6的倍數；平分給9人也剛好分完，軟糖也是9的倍數。',1200,r=>{gZ(r,'k1','k2');gKey(r,0);later(()=>gKey(r,1),1100)}],
+  ['所以軟糖是6和9的公倍數：18、36、54。',2200,r=>{gSvg(r,rangeG({max:66,band:[30,40],bandLab:'三十多',okf:v=>v>30&&v<40}));rv(r,'.rg',650,200)}],
+  ['三十多顆，就是比30多、比40少。公倍數裡面，只有36在這中間。',1500,r=>{t3Zoom(r,'[data-k="k3"]');gKey(r,2);dShow(r,'rband');lfxAt(900,()=>{dShow(r,'rm18');dShow(r,'rm54');LFX.no()});lfxAt(1800,()=>{dShow(r,'rm36');LFX.win()})}],
+  ['這包軟糖有36顆。',1200,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq('6和9的公倍數：18、36、54　→　三十多的是36');gKeys(r,'ok')}],
+  ['注意：這一題雖然是分給人，可是問的是全部有幾顆，所以要找的是公倍數，不是公因數。',1500],
+  ['記住：分給6人、分給9人都剛好分完，問全部有幾個，就是找公倍數。',1500]]);
+
+const LQ8=GQ('8 都剩下2人，最少幾人',{st:'一群小朋友分組玩遊戲，每6人分成一組或每9人分成一組，都剩下2人，這群小朋友最少有幾人？',unit:'人',
+  ph:[['每6人分成一組','a','k1'],['每9人分成一組','a','k2'],['都剩下2人','n','k3'],['這群小朋友最少有幾人？','q','q']]},KL(['每6人一組','每9人一組','都剩下2人']),[
+  ['關鍵是：每6人一組、每9人一組，可是都剩下2人。',1200,r=>{gZ(r,'k1','k2','k3');gKeys(r)}],
+  ['我們看20人：每6人一組，3組剩2人；每9人一組，2組也剩2人。',2600,r=>{gSvg(r,bagG(20,{u:'人',remOk:1}));lfxAt(1300,LFX.pop);lfxAt(2500,LFX.pop)}],
+  ['先把剩下的2人請到旁邊。剩下的18人，每6人一組、每9人一組，都剛好分完。',2600,r=>{gSvg(r,bagG(18,{u:'人'}));bagSnd(r,18)}],
+  ['剛好分完的人數，最少是6和9的最小公倍數，18人。',1500,(r,eq)=>eq(EQL)],
+  ['再把旁邊的2人加回來，18加2等於20，最少有20人。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq('18＋2＝20人');gKeys(r,'ok');LFX.win()}],
+  ['記住：都剩下幾個，先拿走，找最小公倍數，再加回來。',1500]]);
+
+const LQ9=GQ('9 拼成正方形，邊長最小',{st:'用長9公分、寬6公分的長方形色紙拼成正方形，拼成的正方形中，邊長最小是多少公分？',unit:'公分',
+  ph:[['長方形色紙拼成正方形','a','k1'],['邊長最小是多少公分？','q','q']]},['① 用長方形拼成正方形','② 長和寬要一樣長','③ 問：邊長最小'],[
+  ['關鍵是：用一樣的長方形，拼成正方形。正方形的長和寬要一樣長。',1200,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0);later(()=>gKey(r,1),800);gSvg(r,tileG());tq(r,['00'])}],
+  ['橫的方向，一張一張接：9、18、27，是9的倍數。',2200,r=>{tq(r,['10','20'],700);[1,2,3].forEach((a,i)=>lfxAt(i*700,()=>dShow(r,'tt'+a)))}],
+  ['直的方向，一張一張疊：6、12、18，是6的倍數。',2400,r=>{tq(r,['01','02','03'],700);[1,2,3,4].forEach((b,i)=>lfxAt(i*600,()=>dShow(r,'ts'+b)))}],
+  ['長和寬要一樣，所以邊長要是9和6的公倍數。最小的是18公分。',1800,(r,eq)=>{tq(r,['11','12'],400);lfxAt(1000,()=>{dShow(r,'tsq');LFX.win()});t3Zoom(r,'[data-k="q"]');gKeys(r,'ok');eq('9和6的最小公倍數＝18　→　邊長最小18公分')}],
+  ['記住：用長方形拼成正方形，問邊長最小，就是找最小公倍數。',1500]]);
+
+const LQ10=GQ('10 最少需要幾張',{st:'把長9公分、寬6公分的長方形紙片排成一個正方形，最少需要用到幾張長方形紙片才能排成一個正方形？',unit:'張',
+  ph:[['排成一個正方形','a','k1'],['最少需要用到幾張長方形紙片','q','q']]},['① 排成正方形','② 正方形最小','③ 問：最少幾張'],[
+  ['張數最少，正方形就要最小。最小的正方形，邊長是9和6的最小公倍數，18公分。',2000,(r,eq)=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0);later(()=>gKey(r,1),800);gSvg(r,tileG());tq(r,['00','10','01','11','02','12'],300);lfxAt(2000,()=>dShow(r,'tsq'));eq(EQL)}],
+  ['橫的方向，18除以9等於2，排2張；直的方向，18除以6等於3，排3張。',1500,(r,eq)=>{[1,2].forEach(a=>dShow(r,'tt'+a));[1,2,3].forEach(b=>dShow(r,'ts'+b));eq('18÷9＝2　18÷6＝3')}],
+  ['我們一張一張數：一共6張。2乘3等於6。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');[...r.querySelectorAll('.tq.sh .tn')].forEach((e,i)=>lfxAt(i*350,()=>{e.classList.add('sh');LFX.step(i*2)}));eq('2×3＝6張');gKeys(r,'ok')}],
+  ['記住：先找最小的正方形，再算要幾張。',1500]]);
+
+const LQ11=GQ('11 是公因數還是公倍數',{st:'「用長9公分、寬6公分的長方形圖畫紙，排成一個正方形，排成的正方形邊長可能是多少公分？」這是一個要求（公因數，公倍數）的題目。',
+  say:'用長9公分、寬6公分的長方形圖畫紙，排成一個正方形，排成的正方形邊長可能是多少公分？這是一個要求公因數，還是公倍數的題目？',
+  ph:[['排成一個正方形','a','k1'],['邊長可能是多少公分','a','k2'],['（公因數，公倍數）','q','q']]},['① 長方形排成正方形','② 越排越大'],[
+  ['這種題目不用算，只要看懂。關鍵是：用長方形排成一個正方形。',1200,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0);gSvg(r,tileG());tq(r,['00'])}],
+  ['長方形一張一張排，正方形會越排越大，邊長要是9的倍數，也是6的倍數。',2600,r=>{gKey(r,1);tq(r,['10','01','11','02','12'],350);lfxAt(2000,()=>dShow(r,'tsq'))}],
+  ['所以排成的正方形邊長，可能是18、36、54公分，都是9和6的公倍數。',1500,(r,eq)=>eq('可能是18、36、54……公分　→　公倍數')],
+  ['你覺得是公因數，還是公倍數？',2200,r=>{t3Zoom(r,'[data-k="q"]');gSvg(r,pickG2('公因數','公倍數'))}],
+  ['答案是公倍數。',1200,r=>{pickOn2(r,1);gKeys(r,'ok')}],
+  ['記住：剪開、分開，常常是因數；排起來、拼起來，常常是倍數。',1500]]);
+
+const LQ12=GQ('12 下一次同時有，距離起點多遠',{st:'有一條馬路，從起點開始每6公尺設置一個垃圾桶，每9公尺設置一盞路燈，現在起點同時有垃圾桶與路燈，下一次同時有垃圾桶與路燈是距離起點多少公尺的地方？',unit:'公尺',
+  ph:[['每6公尺設置一個垃圾桶','a','k1'],['每9公尺設置一盞路燈','a','k2'],['起點同時有垃圾桶與路燈','a','k3'],['下一次同時有垃圾桶與路燈是距離起點多少公尺的地方？','q','q']]},KL(['每6公尺一個垃圾桶','每9公尺一盞路燈','下一次同時有']),[
+  ['每6公尺一個垃圾桶，每9公尺一盞路燈，起點兩個都有，問下一次同時有。',1200,r=>{gZ(r,'k1','k2','k3');gKeys(r);gSvg(r,lineG({labA:'垃圾桶',labB:'路燈',fmt:v=>`${v}公尺`,fsz:11}))}],
+  ['垃圾桶在6、12、18公尺；路燈在9、18公尺。',3000,r=>{lnShow(r,'ja',450);lfxAt(1200,()=>lnShow(r,'jb',550))}],
+  ['18公尺的地方，垃圾桶和路燈第一次又在一起。',1200,r=>lnX(r,18)],
+  ['這就是6和9的最小公倍數，18公尺。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq(EQL+'　→　18公尺');gKeys(r,'ok')}],
+  ['記住：每隔幾公尺放一個，問下一次同時有，就是找最小公倍數。',1500]]);
+
+const LQ13=GQ('13 繞一圈，走了多少公尺',{st:'圓形公園的周圍，每隔6公尺種植一棵榕樹，每隔9公尺設置一盞路燈，哥哥繞著圓形公園走了一圈，發現共有12個地方同時有路燈和榕樹，哥哥一共走了多少公尺？',unit:'公尺',
+  ph:[['每隔6公尺種植一棵榕樹','a','k1'],['每隔9公尺設置一盞路燈','a','k2'],['共有12個地方同時有路燈和榕樹','n','k3'],['哥哥一共走了多少公尺？','q','q']]},KL(['每6公尺一棵榕樹','每9公尺一盞路燈','12個地方同時有']),[
+  ['先看一小段。榕樹在6、12、18公尺，路燈在9、18公尺，每隔18公尺，就有一個地方同時有。',3000,r=>{gZ(r,'k1','k2');gKey(r,0);gKey(r,1);gSvg(r,lineG({labA:'榕樹',labB:'路燈',fmt:v=>`${v}公尺`,fsz:11}));lnShow(r,'ja',400);lfxAt(1000,()=>lnShow(r,'jb',500,()=>{lnX(r,18);later(()=>lnX(r,36),600)}))}],
+  ['18是6和9的最小公倍數。',1200,(r,eq)=>eq(EQL)],
+  ['公園一圈有12個這樣的地方，每兩個中間都是18公尺。',5200,r=>{t3Zoom(r,'[data-k="k3"]');gKey(r,2);gSvg(r,ringG());[...r.querySelectorAll('.rp')].forEach((e,i)=>lfxAt(i*350,()=>{e.classList.add('sh');LFX.step(i)}));lfxAt(4400,()=>dShow(r,'rarc'))}],
+  ['18乘12等於216，哥哥一共走了216公尺。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq('18×12＝216公尺');gKeys(r,'ok');LFX.win()}],
+  ['記住：先找最小公倍數，再看一圈有幾段。',1500]]);
+
+const LQ14=GQ('14 挑戰：一起在星期六',{st:'大姐每6天回家一趟，小妹每9天回家一趟，今天她們剛好一起在星期六回家，下一次一起在星期六回家是幾天後？',unit:'天',
+  ph:[['每6天回家一趟','a','k1'],['每9天回家一趟','a','k2'],['一起在星期六回家','a','k3'],['下一次一起在星期六回家是幾天後？','q','q']]},KL(['每6天一趟','每9天一趟','還要是星期六']),[
+  ['這是挑戰題。每6天、每9天，下一次一起回家，是18天後。',1500,(r,eq)=>{gZ(r,'k1','k2');gKey(r,0);gKey(r,1);eq(EQL)}],
+  ['可是題目還要是星期六。星期六要每7天，才會再出現一次。',1000,r=>{t3Zoom(r,'[data-k="k3"]');gKey(r,2)}],
+  ['所以，一起回家又要是星期六，天數要是18的倍數，也要是7的倍數。',1200,(r,eq)=>eq('18的倍數，也是7的倍數')],
+  ['一個一個看：18天後、36天後、54天後……一直到108天後，都不是星期六。',4200,r=>{gSvg(r,weekG());[...r.querySelectorAll('.wk')].slice(0,6).forEach((e,i)=>lfxAt(i*600,()=>{e.classList.add('sh');LFX.no()}))}],
+  ['126天後，剛好是星期六！18乘7等於126。',1500,(r,eq)=>{const L=r.querySelectorAll('.wk');if(L[6])L[6].classList.add('sh');LFX.win();t3Zoom(r,'[data-k="q"]');eq('18×7＝126　→　126天後');gKeys(r,'ok')}],
+  ['記住：遇到星期幾，還要再找7的倍數。',1500]]);
+
+const LQ15=GQ('15 挑戰：餘3、不足3',{st:'有一個數除以6餘3，除以9不足3，這個數最小是多少？',
+  ph:[['除以6餘3','n','k1'],['除以9不足3','n','k2'],['這個數最小是多少？','q','q']]},KL(['除以6餘3','除以9不足3','問：最小']),[
+  ['這是挑戰題。我們用15來看。除以6餘3，就是每6個一袋，還剩3個，也就是差3個，才又裝滿一袋。',2600,r=>{t3Zoom(r,'[data-k="k1"]');gKey(r,0);gSvg(r,bagG(15,{u:'個',ghost:1}))}],
+  ['除以9不足3，就是每9個一袋，最後一袋還差3個，才裝滿。',1500,r=>{t3Zoom(r,'[data-k="k2"]');gKey(r,1)}],
+  ['兩種都是差3個，所以這個數補上3個，就是6和9的公倍數。',2600,r=>{gSvg(r,bagG(18,{u:'個'}));bagSnd(r,18)}],
+  ['最小的公倍數是18，18減3等於15，這個數最小是15。',1500,(r,eq)=>{t3Zoom(r,'[data-k="q"]');eq(EQL+'　18－3＝15');gKeys(r,'ok');LFX.win()}],
+  ['檢查：15除以6等於2，餘3；15除以9等於1，餘6，還差3才是18。對了！',1500,(r,eq)=>eq('15÷6＝2……3　15÷9＝1……6（不足3）')],
+  ['記住：都差幾個，先補上，找最小公倍數，再減回來。',1500]]);
+
 const LESSON_KW={k:'c8',name:'看懂題目',steps:[GQ1,GQ2,GQ3,GQ4,GQ5,GQ6,GQ7,GQ8,GQ9,GQ10,GQ11,GQ12,GQ13,GQ14,GQ15]};
 LESSON.splice(LESSON.findIndex(c=>c.k==='c7'),0,LESSON_KW);
+const LESSON_KW2={k:'c8b',name:'看懂題目：最小公倍數',steps:[LQ1,LQ2,LQ3,LQ4,LQ5,LQ6,LQ7,LQ8,LQ9,LQ10,LQ11,LQ12,LQ13,LQ14,LQ15]};
+LESSON.splice(LESSON.findIndex(c=>c.k==='c8')+1,0,LESSON_KW2);
 
 /* ===== 2026-12 找重點：偵探模式、自己框重點 ===== */
 const KINTRO=['星期六的早上，','天氣很好，','為了準備園遊會，','放學以後，','大家都很開心，','學校辦活動，'];
@@ -3489,7 +3715,7 @@ function go(id){
 }
 function showOv(id){closeOv();$('#'+id).classList.add('on')}
 function closeOv(){$$('.ov').forEach(o=>o.classList.remove('on'))}
-function syncVoice(){$$('.vbtn').forEach(b=>b.innerHTML=(S.voice?'🔊':'🔇')+' 語音：'+(S.voice?'<b style="color:#2b8a3e">開</b>／<span style="opacity:.35">關</span>':'<span style="opacity:.35">開</span>／<b style="color:#c92a2a">關</b>'))}
+function syncVoice(){try{syncLfx()}catch(_){}$$('.vbtn').forEach(b=>b.innerHTML=(S.voice?'🔊':'🔇')+' 語音：'+(S.voice?'<b style="color:#2b8a3e">開</b>／<span style="opacity:.35">關</span>':'<span style="opacity:.35">開</span>／<b style="color:#c92a2a">關</b>'))}
 function toggleVoice(){S.voice=!S.voice;syncVoice();if(!S.voice)TTS.stop();else speakSeq(['聲音開了'])}
 const USED={};
 function fresh(key,list){const u=USED[key]=USED[key]||[];let c=list.filter(x=>!u.includes(x));if(!c.length){USED[key]=[];c=list}const v=pick(c);USED[key].push(v);return v}
@@ -3620,7 +3846,7 @@ const CLS={scene:0};
 function openClass(){go('class');CLS.scene=0;renderClass()}
 function renderClass(){spUnfreeze();$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));lessonStop();TTS.stop();
   const st=$('#clsStage');st.classList.remove('free');[clsLesson,clsFac,clsCom,clsKw,clsTkw][CLS.scene](st)}
-function clsKw(st){const c=LESK.c8;st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:c.steps,chaps:c.steps.map((x,i)=>({at:i,name:x.name}))})}
+function clsKw(st){const A=LESK.c8.steps,B=LESK.c8b.steps,L=A.concat(B);st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps:L,chaps:L.map((x,i)=>({at:i,name:(i<A.length?'最大公因數 ':'最小公倍數 ')+x.name}))})}
 function clsLesson(st){const steps=[],chaps=[];LESSON.forEach((c,n)=>{chaps.push({at:steps.length,name:c.name});c.steps.forEach((s,j)=>{if(j)return steps.push(s);
     steps.push({name:s.name,f:S=>{S.stage(`<div class="chapcard"><small>第${n+1}段</small><b>${c.name}</b></div>`);S.sp([...(n===0?[{t:'歡迎來到名師教室。今天我們學質數、質因數分解、最大公因數和最小公倍數。'}]:[]),{t:`第${n+1}段，${c.name.replace(/[？?]$/,'')}。`,gap:1200}],()=>s.f(S))}})})});
   st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps})}
