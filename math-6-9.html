@@ -905,6 +905,14 @@ svg.cf .dim{opacity:.25}
 #vfChrome .vfc-t{flex:1;line-height:1.4}#vfChrome .btn{min-height:2.4em;white-space:nowrap}
 #vfChrome .vfc-x{position:absolute;right:.4em;top:.3em;border:0;background:none;font-size:1.3em;color:#868e96}
 
+.kqw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.3);width:100%;height:100%;min-height:0}
+.kq39{display:flex;flex-direction:column;gap:.15em;font-size:calc(var(--u)*.74);font-weight:900;flex:none;max-width:96%}
+.kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
+.kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
+.kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
+.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.lprob .kev{background:#d3f9d8;border-bottom:4px solid #2b8a3e;border-radius:.2em;display:inline-block}.lprob .fr.kev{outline:3px solid #2b8a3e;border-radius:.2em;background:#d3f9d8}.evb{display:flex;flex-direction:column;gap:.22em;width:100%;max-width:36em;max-height:100%;font-weight:900;font-size:calc(var(--u)*.72);margin:auto}.kqw:has(.evb) .kq39{display:none}.kqf:has(.evb){overflow-y:auto;align-items:flex-start}@media (max-width:700px){.evb{font-size:calc(var(--u)*1.0)}}.evh{color:#5f3dc4;font-size:1.15em;text-align:center}.evr{background:#fff;border:2px dashed #ced4da;border-radius:.5em;padding:.18em .6em;line-height:1.25;color:#adb5bd;transition:all .4s}.evr.on{border-style:solid;border-color:#f08c00;color:#1d2b3a;background:#fff9db}.evt.on{border-color:#e03131;background:#ffe3e3}.evs.on{border-color:#2b8a3e;background:#ebfbee}.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em;transition:background .4s}.lprob .kwq{outline:3px solid #e03131;outline-offset:1px;border-radius:.25em;background:#ffe3e3;color:#c92a2a}.lprob .ku1{color:#1c7ed6;text-decoration:underline 3px}.lprob .ku2{color:#e8590c;text-decoration:underline 3px}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
+@media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
+@media (min-width:700px){.tkg{grid-template-columns:repeat(5,minmax(0,1fr))}.tkc{padding:.12em .1em}}@media (min-width:1000px){.tkg{grid-template-columns:repeat(7,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -938,7 +946,7 @@ svg.cf .dim{opacity:.25}
 
  <section class="scr" id="class">
   <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
-  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">放大縮小機</button><button class="btn">比例尺</button><button class="btn">關鍵字</button></div>
+  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">放大縮小機</button><button class="btn">比例尺</button><button class="btn">看懂題目</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
 
@@ -2068,7 +2076,7 @@ function shapeFig(o){
   const SH=o.shapes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   SH.forEach(s=>{const [ox,oy]=s.off||[0,0];s.p.forEach(([x,y])=>{x0=Math.min(x0,x+ox);y0=Math.min(y0,y+oy);x1=Math.max(x1,x+ox);y1=Math.max(y1,y+oy)})});
   if(o.grid){x0=Math.floor(x0)-1;y0=Math.floor(y0)-1;x1=Math.ceil(x1)+1;y1=Math.ceil(y1)+1}else{const pd=o.pad||.6;x0-=pd;y0-=pd;x1+=pd;y1+=pd}
-  const nb=SH.some(s=>s.nb),W=360,u=Math.min((W-8)/(x1-x0),((o.maxH||230)-(nb?36:0))/(y1-y0),o.maxU||46),H=(y1-y0)*u+8+(nb?36:0),ox0=(W-(x1-x0)*u)/2;
+  const nb=SH.some(s=>s.nb),W=360,mg=SH.some(s=>s.side)?46:0,u=Math.min((W-8-2*mg)/(x1-x0),((o.maxH||230)-(nb?36:0))/(y1-y0),o.maxU||46),H=(y1-y0)*u+8+(nb?36:0),ox0=(W-(x1-x0)*u)/2;
   const X=x=>ox0+(x-x0)*u,Y=y=>4+(y-y0)*u;
   let s='';
   if(o.grid){for(let x=x0;x<=x1;x++)s+=`<line x1="${f1(X(x))}" y1="${f1(Y(y0))}" x2="${f1(X(x))}" y2="${f1(Y(y1))}" stroke="#dbe4f0" stroke-width="1"/>`;
@@ -2083,7 +2091,7 @@ function shapeFig(o){
       s+=`<circle class="vd" data-i="${i}" data-k="${k}" cx="${f1(px)}" cy="${f1(py)}" r="3.6" fill="${sc}" opacity="${on?1:0}"/>`;
       s+=tx(px+dx/d*14,py+dy/d*14+5,t,{cls:'vl',data:` data-i="${i}" data-k="${k}"`,fs:15,col:sc,sw:3,op:on?1:0,st:'transition:opacity .4s'})});
     if(sh.side)Object.keys(sh.side).forEach(k=>{k=+k;const a=P[k],b=P[(k+1)%n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=mx-cx,dy=my-cy,d=Math.hypot(dx,dy)||1;
-      s+=tx(mx+dx/d*15,my+dy/d*15+5,sh.side[k],{cls:'sl',data:` data-i="${i}" data-k="${k}"`,fs:13,col:K9.ink,sw:3,op:sh.sideOn?1:0,st:'transition:opacity .5s'})});
+      const hz=Math.abs(dx)>Math.abs(dy)*1.5,dd=hz?7:15;s+=tx(mx+dx/d*dd,my+dy/d*dd+5,sh.side[k],{cls:'sl',data:` data-i="${i}" data-k="${k}"`,fs:13,col:K9.ink,sw:3,a:hz?(dx>0?'start':'end'):'middle',op:sh.sideOn?1:0,st:'transition:opacity .5s'})});
     if(sh.nm&&sh.nb){const bx=(Math.min(...P.map(p=>p[0]))+Math.max(...P.map(p=>p[0])))/2,by=Math.max(...P.map(p=>p[1]))+(sh.side?34:22);s+=tx(bx,by,sh.nm,{cls:'nm',data:` data-i="${i}"`,fs:sh.nmFs||15,col:sc,sw:3,op:on?1:0,st:'transition:opacity .5s'})}
     else if(sh.nm)s+=tx(cx,cy+6,sh.nm,{cls:'nm',data:` data-i="${i}"`,fs:sh.nmFs||16,col:sc,sw:3,op:on?1:0,st:'transition:opacity .5s'});
   });
@@ -3235,6 +3243,463 @@ function init(){
   window.__M56={S,go,startFloor,startBoss,startDaily,startGroup,GCFG,QM,LV,buildQs,buildBoss,CLK,RUN:()=>RUN,openClass,openSettings};
   go('cover');
 }
+/* ===== 2026-12 看懂題目 6-9 START ===== */
+/* ===== 2026-12 看懂題目（6-9）：小偵探，題目都來自課本、習作、考卷 ===== */
+function lfx(){tap8()}
+{const _sp9=spoken;spoken=function(s){s=String(s).replace(/是（　　）形/g,'是什麼形').replace(/（　　）倍/g,'幾倍').replace(/（　　）/g,'多少').replace(/（　）/g,'').replace(/（對的打○，錯的打✗）/g,'。對的打圈，錯的打叉。').replace(/\((\d)\)/g,'，第$1小題，').replace(/第([①②③④])個/g,(m,c)=>'第'+'一二三四'['①②③④'.indexOf(c)]+'個').replace(/選([①②③④])/g,(m,c)=>'選'+'一二三四'['①②③④'.indexOf(c)]).replace(/①/g,'，選項一，').replace(/②/g,'，選項二，').replace(/③/g,'，選項三，').replace(/④/g,'，選項四，').replace(/○/g,'圈').replace(/✗/g,'叉').replace(/(\d+(?:\.\d+)?)％/g,'百分之$1').replace(/(\d)cm/g,'$1公分').replace(/≈/g,'大約').replace(/(^|[^\d.])2張/g,'$1兩張');return _sp9(s).replace(/邊長度/g,'邊長').replace(/周長度/g,'周長')}}
+const kqHTML=rows=>`<div class="kq39">${rows.map((t,i)=>`<div data-i="${i}">${tokH(t)}</div>`).join('')}</div>`;
+const kqOn=(r,i)=>{const e=r&&r.querySelector(`.kq39 div[data-i="${i}"]`);if(e){e.classList.add('on');lfx()}};
+const kqStage=(rows,fig)=>`<div class="kqw">${kqHTML(rows)}<div class="kqf">${fig}</div></div>`;
+const kqSwap=(r,fig)=>{const f=r&&r.querySelector('.kqf');if(f)f.innerHTML=fig};
+function kwMark(root,word,cls){if(!root||!word)return null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,first=null;const hits=[];
+  while((n=w.nextNode())){if(n.parentNode&&n.parentNode.closest&&(n.parentNode.closest('.fr')||n.parentNode.closest('.lpt')))continue;if(n.nodeValue.indexOf(word)>=0)hits.push(n)}
+  hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
+const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
+function frMark(root,ab){if(!root)return;const[a,b]=ab.split('/');const e=[...root.querySelectorAll('.fr')].find(f=>{const i=f.querySelectorAll('i');return i.length===2&&i[0].textContent===a&&i[1].textContent===b});if(e){e.classList.add('kev');if(e.animate)e.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:800})}}
+const evBoard=d=>`<div class="evb"><div class="evh">🕵️ 小偵探證據板</div><div class="evr evt">任務：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">證據${j+1}：？</div>`).join('')}<div class="evr evs">破案：？</div></div>`;
+function evSet(r,sel,html){const e=r.querySelector('.evb '+sel);if(!e)return;e.innerHTML=html;e.classList.add('on');try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});lfx()}
+const DTL=(d,ask,swap)=>{const kws=d.kw.map(x=>`「${x}」`).join('、'),n=d.ev.length,L=[
+  {t:`小偵探，我們來破案！先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{kwMark(kwP(r),d.q,'kqs');lfx()}},
+  {t:`任務的關鍵詞是${kws}。${d.m}`,gap:1400,on:r=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx()},i*700));evSet(r,'.evt','任務：'+d.kw.join('、')+' → '+tokH(d.m))}},
+  {t:`這個任務要找${n}個證據。小偵探，拿出放大鏡，我們一個一個找。`,gap:900}];
+  d.ev.forEach((e,j)=>{if(ask)L.push({t:`證據${j+1}在哪裡呢？`,gap:2200});
+    const said=e.u?`兩種單位「${d.u[0]}」和「${d.u[1]}」`:(e.s||e.mk);
+    L.push({t:`證據${j+1}：${e.u?'':'「'}${said}${e.u?'':'」'}。找到了！${e.m}。`,gap:1300,on:r=>{const p=kwP(r);if(e.u){kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),700)}else if(e.fr)frMark(p,e.fr);else{const x=kwMark(p,e.mk,'kev');if(x&&x.animate)x.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:800})}
+      evSet(r,`.eve[data-j="${j}"]`,`證據${j+1}：${tokH(e.u?d.u[0]+' 和 '+d.u[1]:(e.s||e.mk))} → ${tokH(e.m)}`)}})});
+  L.push({t:`證據都找齊了，破案！${d.solve}。`,gap:1400,on:r=>evSet(r,'.evs','破案：'+tokH(d.solve))});
+  if(d.ch)L.push({t:d.ch+'。',gap:1500,on:r=>{const e=r.querySelector('.evb .evs');if(e){e.insertAdjacentHTML('beforeend','<br>'+tokH(d.ch));try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}}lfx()}});
+  L.push({t:'接著，我們用圖再看一次。',gap:900,on:r=>{if(swap)later(()=>swap(r),1500)}});return L};
+const KQ=(id,name,prob,rows,fig,lines,ask)=>{STEPNAME[id]=name;const d=Object.assign({},KWD[id],DTE[id]);const kl=DTL(d,ask,r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,fig())});
+  if(lines[0]){const o=lines[0],f0=o.on;lines=[Object.assign({},o,{on:(r,eq)=>{if(r.querySelector('.kqf .evb'))kqSwap(r,fig());f0&&f0(r,eq)}}),...lines.slice(1)]}
+  LSTEP[id]={f:S=>{S.prob(prob);S.stage(kqStage(rows,evBoard(d)));lsRun(S,[{t:prob,gap:900},...kl,...lines],()=>S.ready())}}};
+/* 一句說明：[唸的話, 畫面算式, 圖的變動, 等多久, 亮第幾行] */
+const X=(t,e,f,g,ri)=>({t,gap:g==null?1100:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e));if(ri!=null)kqOn(r,ri)}});
+const XS=a=>a.map(x=>X(...x));
+
+/* ---------- 圖：圖形上的小幫手 ---------- */
+function edgeSplit(r,i,k,n,col){const sv=shpSv(r);if(!sv)return;const e=sv.querySelector(`.se[data-i="${i}"][data-k="${k}"]`),g=sv.querySelector(`.hl[data-i="${i}"]`);if(!e||!g)return;
+  const x1=+e.getAttribute('x1'),y1=+e.getAttribute('y1'),x2=+e.getAttribute('x2'),y2=+e.getAttribute('y2'),c=col||K9.r;let s=`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x1+(x2-x1)/n)}" y2="${f1(y1+(y2-y1)/n)}" stroke="${c}" stroke-width="8" stroke-linecap="round" opacity=".75"/>`;
+  for(let j=1;j<n;j++){const x=x1+(x2-x1)*j/n,y=y1+(y2-y1)*j/n;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="5" fill="#fff" stroke="${c}" stroke-width="3"/>`}g.insertAdjacentHTML('beforeend',s);tap8()}
+const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.5)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)',transformOrigin:'center',transformBox:'fill-box'}],{duration:700})};
+function sideSet(r,i,k,t){const sv=shpSv(r);if(!sv)return;const e=sv.querySelector(`.sl[data-i="${i}"][data-k="${k}"]`);if(e){e.textContent=t;e.setAttribute('opacity',1);e.setAttribute('fill',K9.r);POP(e)}tap8()}
+/* 兩個圓 */
+function circFig(o){const W=380,R=[o.A.r,o.B.r],M=Math.max(...R),cy=M+14,nl=Math.max((o.A.lab||[]).length,(o.B.lab||[]).length),H=cy+M+40+nl*20,X=[30+R[0]+10,W-30-R[1]-10];let s='';
+  [o.A,o.B].forEach((c,i)=>{const cx=X[i],Rr=R[i],on=c.hide?0:1,col=i?K9.b:K9.a;
+    s+=`<g class="cg" data-i="${i}" opacity="${on}" style="transition:opacity .7s"><circle class="cc" data-i="${i}" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(Rr)}" fill="${i?'#e7f5ff':'#fff4e6'}" stroke="${col}" stroke-width="3" style="transition:fill .6s"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="3" fill="${K9.ink}"/>${tx(cx,cy+Rr+22,c.nm||'',{fs:15,col,sw:3})}</g>`;
+    s+=`<line class="cdl" data-i="${i}" x1="${f1(cx-Rr)}" y1="${f1(cy)}" x2="${f1(cx+Rr)}" y2="${f1(cy)}" stroke="${K9.g}" stroke-width="5" stroke-linecap="round" opacity="0" style="transition:opacity .5s"/>`;
+    s+=`<line class="crl" data-i="${i}" x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(cx+Rr)}" y2="${f1(cy)}" stroke="${K9.r}" stroke-width="5" stroke-linecap="round" opacity="0" style="transition:opacity .5s"/>`;
+    (c.lab||[]).forEach((t,k)=>s+=tx(cx,cy+Rr+44+k*20,t,{cls:'clb',data:` data-i="${i}" data-k="${k}"`,fs:14,col:K9.ink,sw:3,op:c.labOn?1:0,st:'transition:opacity .5s'}))});
+  return svg8(W,f1(H),s,'circ')}
+const cq=(r,s)=>{const sv=sp8(r,'circ');return sv?[...sv.querySelectorAll(s)]:[]};
+const cShow=(r,i)=>{cq(r,`.cg[data-i="${i}"]`).forEach(e=>e.setAttribute('opacity',1));tap8()};
+const cRad=(r,i)=>{cq(r,`.crl[data-i="${i}"]`).forEach(e=>e.setAttribute('opacity',1));tap8()};
+const cDia=(r,i)=>{cq(r,`.cdl[data-i="${i}"]`).forEach(e=>e.setAttribute('opacity',1));tap8()};
+const cLab=(r,i,k)=>{cq(r,`.clb[data-i="${i}"][data-k="${k}"]`).forEach(e=>{e.setAttribute('opacity',1);POP(e)});tap8()};
+const cFill=(r,i,c)=>{cq(r,`.cc[data-i="${i}"]`).forEach(e=>e.setAttribute('fill',c||'#74c0fc'));tap8()};
+/* 一連串的放大、縮小：甲 → 乙 → 丙 */
+function chainFig(items,arrows,o){o=o||{};const W=380,n=items.length,gap=64,tot=items.reduce((a,b)=>a+b.w,0)+(n-1)*gap,sc=Math.min(1,(W-16)/tot),mh=Math.max(...items.map(b=>b.h))*sc,base=10+mh;let x=(W-tot*sc)/2,s='';
+  items.forEach((b,i)=>{const w=b.w*sc,h=b.h*sc,on=(o.all||i===0)?1:0,[fc,sc2]=SHC[i%5];
+    s+=`<g class="chi" data-i="${i}" opacity="${on}" style="transition:opacity .7s"><rect x="${f1(x)}" y="${f1(base-h)}" width="${f1(w)}" height="${f1(h)}" rx="2" fill="${fc}" stroke="${sc2}" stroke-width="2.5"/>${tx(x+w/2,base+20,b.nm,{fs:15,col:sc2,sw:3})}${tx(x+w/2,base+40,b.lab||'',{fs:12.5,col:K9.ink,sw:3})}</g>`;
+    if(i<n-1){const ax=x+w+5,bx=x+w+gap*sc-5,ay=base-mh/2,a=arrows[i],m=a.match(/^(.*?)(\[\d+\/\d+\])$/);
+      s+=`<g class="cha" data-i="${i}" opacity="${o.all?1:0}" style="transition:opacity .6s"><line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx-7)}" y2="${f1(ay)}" stroke="${K9.r}" stroke-width="3"/><path d="M${f1(bx)} ${f1(ay)} l-10 -6 v12z" fill="${K9.r}"/>${m?tx((ax+bx)/2-8,ay-12,m[1],{fs:15,col:K9.r,sw:3})+svgTok(f1((ax+bx)/2+8),f1(ay-18),m[2],{fs:12,col:K9.r}):tx((ax+bx)/2,ay-10,a,{fs:15,col:K9.r,sw:3})}</g>`}
+    x+=w+gap*sc});
+  return svg8(W,f1(base+50),s,'chain')}
+function chainOn(r,i){const sv=sp8(r,'chain');if(!sv)return;const a=sv.querySelector(`.cha[data-i="${i-1}"]`);a&&a.setAttribute('opacity',1);later(()=>{const g=sv.querySelector(`.chi[data-i="${i}"]`);g&&g.setAttribute('opacity',1);tap8()},600)}
+/* 正方形放大：邊長×k，一格一格數面積 */
+function sqFig(k,o){const cs=Math.min(30,180/k),x0=180,y0=12,S=cs*k;let s=`<rect class="sqs" x="34" y="${y0}" width="${f1(cs)}" height="${f1(cs)}" fill="#ffd8a8" stroke="${K9.a}" stroke-width="2.5"/>`+tx(34+cs/2,y0+cs+20,o.n1,{fs:14,col:K9.a,sw:3})+tx(34+cs/2,y0+cs+38,o.l1||'',{fs:12.5,col:K9.ink,sw:3});
+  s+=tx(120,y0+28,`邊長×${k}`,{fs:14,col:K9.p,sw:3})+`<path d="M92 ${y0+38} h52" stroke="${K9.p}" stroke-width="3"/><path d="M152 ${y0+38} l-10 -6 v12z" fill="${K9.p}"/>`;
+  for(let i=0;i<k;i++)for(let j=0;j<k;j++)s+=`<rect class="sqc" data-k="${i*k+j}" x="${f1(x0+j*cs)}" y="${f1(y0+i*cs)}" width="${f1(cs)}" height="${f1(cs)}" fill="#fff" stroke="#a5d8ff" stroke-width="1.4" style="transition:fill .3s"/>`;
+  s+=`<rect class="sqo" x="${f1(x0)}" y="${y0}" width="${f1(S)}" height="${f1(S)}" fill="none" stroke="${K9.b}" stroke-width="3" style="transition:stroke .4s"/>`;
+  s+=`<g class="sqp" opacity="0" style="transition:opacity .5s">${tx(x0+S/2,y0-2,`${k}個邊長`,{fs:12,col:K9.r,sw:3})}${tx(x0+S+6,y0+S/2+4,`${k}個`,{fs:12,col:K9.r,sw:3,a:'start'})}</g>`;
+  s+=tx(x0+S/2,y0+S+20,o.n2,{fs:14,col:K9.b,sw:3})+tx(x0+S/2,y0+S+38,o.l2||'',{cls:'sql',fs:12.5,col:K9.ink,sw:3})+tx(x0+S/2,y0+S+56,'',{cls:'sqn',fs:14,col:K9.r,sw:3});
+  return svg8(380,f1(y0+S+64),s,'sqf')}
+function sqPeri(r){const sv=sp8(r,'sqf');if(!sv)return;sv.querySelector('.sqo').setAttribute('stroke',K9.r);sv.querySelector('.sqo').setAttribute('stroke-width',5);sv.querySelector('.sqp').setAttribute('opacity',1);tap8()}
+function sqArea(r,ms,lab){const sv=sp8(r,'sqf');if(!sv)return;const R=[...sv.querySelectorAll('.sqc')],k=Math.round(Math.sqrt(R.length)),t=sv.querySelector('.sqn'),st=ms||Math.max(50,2400/R.length);
+  R.forEach((e,i)=>later(()=>{e.setAttribute('fill',(Math.floor(i/k)+i%k)%2?'#a5d8ff':'#d0ebff');if(i%k===k-1)tap8();t.textContent=`${i+1}格`},i*st));later(()=>{t.textContent=lab||`${k}×${k}＝${k*k}格`},R.length*st+300)}
+/* 換單位：公分 → 公尺 → 公里 */
+function unitFig(B,ops){const n=B.length,gap=56,bw=(372-(n-1)*gap)/n;let s='';
+  B.forEach((b,i)=>{const x=4+i*(bw+gap);s+=`<g class="ub" data-i="${i}" opacity="${i?0:1}" style="transition:opacity .5s"><rect x="${f1(x)}" y="20" width="${f1(bw)}" height="72" rx="10" fill="${i===n-1?'#ebfbee':'#fff3bf'}" stroke="${K9.ink}" stroke-width="2"/>${tx(x+bw/2,50,b.v,{fs:String(b.v).length>8?13:17,col:K9.ink,sw:3})}${tx(x+bw/2,78,b.u,{fs:15,col:K9.b,sw:3})}</g>`;
+    if(i<n-1)s+=`<g class="uo" data-i="${i}" opacity="0" style="transition:opacity .5s">${tx(x+bw+gap/2,46,ops[i],{fs:14,col:K9.r,sw:3})}<path d="M${f1(x+bw+5)} 58 h${gap-18}" stroke="${K9.r}" stroke-width="3"/><path d="M${f1(x+bw+gap-5)} 58 l-9 -5 v10z" fill="${K9.r}"/></g>`});
+  return svg8(380,104,s,'unit')}
+function unitOn(r,i){const sv=sp8(r,'unit');if(!sv)return;const a=sv.querySelector(`.uo[data-i="${i-1}"]`);a&&a.setAttribute('opacity',1);later(()=>{const b=sv.querySelector(`.ub[data-i="${i}"]`);b&&b.setAttribute('opacity',1);tap8()},500)}
+/* 雙數線：一個一個出現 */
+function dnOn(r,i){const sv=sp8(r,'dnl');if(!sv)return;const g=sv.querySelector(`.dn[data-i="${i}"]`);if(g){g.setAttribute('opacity',1);tap8()}}
+/* 尺：一段1公分 */
+function segFig(n,o){const W=380,x0=18,w=(W-36)/n,y=40;let s=tx(W/2,16,o.cap||'',{fs:14,col:K9.p,sw:3});
+  for(let j=0;j<n;j++)s+=`<rect class="sg9" data-j="${j}" x="${f1(x0+j*w)}" y="${y}" width="${f1(w)}" height="26" fill="#fff" stroke="${K9.ink}" stroke-width="2" style="transition:fill .4s"/>`+tx(x0+j*w+w/2,y+48,o.lab,{cls:'sgl',data:` data-j="${j}"`,fs:Math.min(13,w*.27),col:K9.b,sw:3,op:0,st:'transition:opacity .4s'});
+  for(let j=0;j<=n;j++)s+=tx(x0+j*w,y-4,String(j),{fs:12,col:K9.ink,sw:3});
+  s+=tx(W-6,y+20,'',{cls:'sgu',fs:11,col:K9.ink,sw:3,a:'end'})+`<g class="sgb"></g>`;return svg8(W,y+96,s,'seg9',` data-w="${f1(w)}"`)}
+function segOn(r,a,b,ms,col,nl){const sv=sp8(r,'seg9');if(!sv)return;for(let j=a;j<b;j++)later(()=>{const e=sv.querySelector(`.sg9[data-j="${j}"]`),t=sv.querySelector(`.sgl[data-j="${j}"]`);e&&e.setAttribute('fill',col||'#ffd8a8');if(!nl&&t)t.setAttribute('opacity',1);tap8()},(j-a)*(ms||450))}
+function segTot(r,a,b,t,col){const sv=sp8(r,'seg9');if(!sv)return;const w=+sv.dataset.w,x1=18+a*w,x2=18+b*w,c=col||K9.r;sv.querySelector('.sgb').insertAdjacentHTML('beforeend',`<path d="M${f1(x1)} 116 v8 H${f1(x2)} v-8" fill="none" stroke="${c}" stroke-width="2.5"/>`+tx((x1+x2)/2,134,t,{fs:14,col:c,sw:3}));tap8()}
+/* 長條：一條一條長出來 */
+function lenFig(rows,o){o=o||{};const W=380,L=112,mx=Math.max(...rows.map(x=>x.v)),u=(W-L-14)/mx;let s='';
+  rows.forEach((x,i)=>{const y=10+i*44,on=i<(o.show||0),[fc,sc]=SHC[(x.c==null?i:x.c)%5];s+=tx(L-8,y+17,x.lab,{fs:13,col:K9.ink,sw:3,a:'end'})+`<rect class="lnb" data-i="${i}" data-w="${f1(x.v*u)}" x="${L}" y="${y}" width="${on?f1(x.v*u):0}" height="24" rx="4" fill="${fc}" stroke="${sc}" stroke-width="2" style="transition:width 1.3s"/>`+tx(L+6,y+18,x.t,{cls:'lnt',data:` data-i="${i}"`,fs:13,col:K9.r,sw:3,a:'start',op:on?1:0,st:'transition:opacity .5s'})});
+  return svg8(W,rows.length*44+12,s,'lenf')}
+function lenOn(r,i){const sv=sp8(r,'lenf');if(!sv)return;const b=sv.querySelector(`.lnb[data-i="${i}"]`),t=sv.querySelector(`.lnt[data-i="${i}"]`);if(b)b.setAttribute('width',b.dataset.w);later(()=>{t&&t.setAttribute('opacity',1);tap8()},900)}
+/* A4、A3 紙 */
+function paperFig(){const u=2.9,a=[21*u,29.7*u],b=[29.7*u,42*u],y0=8,xa=90,xb=230;let s='';
+  s+=`<rect x="${xa}" y="${f1(y0+b[1]-a[1])}" width="${f1(a[0])}" height="${f1(a[1])}" fill="#fff4e6" stroke="${K9.a}" stroke-width="2.5"/>`+tx(xa+a[0]/2,y0+b[1]-a[1]/2+6,'A4',{fs:18,col:K9.a,sw:3});
+  s+=`<rect x="${xb}" y="${y0}" width="${f1(b[0])}" height="${f1(b[1])}" fill="#e7f5ff" stroke="${K9.b}" stroke-width="2.5"/>`+tx(xb+b[0]/2,y0+b[1]/2+6,'A3',{cls:'pa3',fs:18,col:K9.b,sw:3});
+  const E=[[xa,y0+b[1],xa+a[0],y0+b[1],'21cm',0,16],[xb,y0+b[1],xb+b[0],y0+b[1],'29.7cm',0,16],[xa,y0+b[1]-a[1],xa,y0+b[1],'29.7cm',-6,0],[xb,y0,xb,y0+b[1],'42cm',-6,0]];
+  E.forEach(([x1,y1,x2,y2,t,dx,dy],k)=>s+=`<g class="pe" data-k="${k}" opacity="0" style="transition:opacity .5s"><line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${K9.r}" stroke-width="6" stroke-linecap="round"/>${tx((x1+x2)/2+dx,(y1+y2)/2+dy+5,t,{fs:13,col:K9.r,sw:3,a:dx?'end':'middle'})}</g>`);
+  s+=`<g class="ph" opacity="0" style="transition:opacity .6s"><line x1="${xb}" y1="${f1(y0+b[1]/2)}" x2="${f1(xb+b[0])}" y2="${f1(y0+b[1]/2)}" stroke="${K9.a}" stroke-width="3" stroke-dasharray="7 5"/>${tx(xb+b[0]/2,y0+b[1]/4+6,'A4',{fs:15,col:K9.a,sw:3})}${tx(xb+b[0]/2,y0+b[1]*3/4+6,'A4',{fs:15,col:K9.a,sw:3})}</g>`;
+  return svg8(380,f1(y0+b[1]+30),s,'paper')}
+const paperHL=(r,k)=>{const sv=sp8(r,'paper');if(!sv)return;const g=sv.querySelector(`.pe[data-k="${k}"]`);g&&g.setAttribute('opacity',1);tap8()};
+const paperHalf=r=>{const sv=sp8(r,'paper');if(!sv)return;sv.querySelector('.ph').setAttribute('opacity',1);const t=sv.querySelector('.pa3');t&&t.setAttribute('opacity',0);tap8()};
+/* 高塔模型 */
+const towerFig=()=>svg8(380,210,emo(120,98,'🗼',150)+`<path d="M210 24 h12 v150 h-12" fill="none" stroke="${K9.r}" stroke-width="3"/>`+tx(230,104,'高26.5公分',{fs:15,col:K9.r,sw:3,a:'start'})+tx(120,200,'高塔模型',{fs:15,col:K9.p,sw:3})+tx(300,40,'比例尺 1：2400',{fs:14,col:K9.ink,sw:3}),'tower');
+/* 長方形：圖上（縮圖）和實際 */
+const landFig=(A,B,o)=>shapeFig({shapes:[Object.assign({c:0,nb:true,show:true,sideOn:true},A),Object.assign({c:1,nb:true,show:false},B,{off:[A.p[1][0]+(o&&o.gap||1),0]})],maxH:(o&&o.maxH)||190,pad:.8});
+
+/* ---------- 小偵探的任務和證據 ---------- */
+const KWD={
+ k01:{q:'長要畫成（　　）公分，寬要畫成（　　）公分',say:'長要畫成多少公分，寬要畫成多少公分？',kw:['長要畫成','寬要畫成'],m:'要算出2倍放大圖的長和寬，答案寫「公分」'},
+ k02:{q:'長要畫成（　　）公分，寬要畫成（　　）公分',say:'長要畫成多少公分，寬要畫成多少公分？',kw:['長要畫成','寬要畫成'],m:'要算出縮圖的長和寬，答案寫「公分」'},
+ k03:{q:'長要畫成（　　）公尺，寬要畫成（　　）公尺',say:'長要畫成多少公尺，寬要畫成多少公尺？',kw:['公尺'],m:'要算出放大圖的長和寬，答案要寫「公尺」',u:['公分','公尺']},
+ k04:{q:'半徑是（　　）公分，直徑是（　　）公分，面積大約是（　　）平方公分',say:'3倍放大圖的半徑是多少公分，直徑是多少公分，面積大約是多少平方公分？',kw:['半徑','直徑','面積'],m:'這一題要填3個空格：半徑、直徑、面積'},
+ k05:{q:'邊長是（　　）公分，每個角是（　　）度，形狀是（　　）形',say:'2倍放大圖的邊長是多少公分，每個角是多少度，形狀是什麼形？',kw:['邊長','每個角','形狀'],m:'這一題要填3個空格：邊長、角度、形狀'},
+ k06:{q:'周長是乙正方形周長的（　　）倍，甲正方形的面積是乙正方形面積的（　　）倍',say:'甲正方形的周長是乙正方形周長的幾倍？甲正方形的面積是乙正方形面積的幾倍？',kw:['周長','面積','倍'],m:'要分別找出周長和面積變成幾倍'},
+ k07:{q:'丙圖的每個角都是丁圖對應角的幾倍',kw:['每個角','對應角'],m:'問的是角度變成幾倍，最後再對照選項'},
+ k08:{q:'乙圖就是甲圖的幾倍放大圖',kw:['幾倍放大圖'],m:'要倒過來看，乙圖是甲圖的幾倍，最後再對照選項'},
+ k09:{q:'下列敘述何者正確',kw:['何者正確'],m:'要先算出丙圖和甲圖的關係，再一個一個檢查選項'},
+ k10:{q:'下列敘述何者正確',say:'直徑4公分的圓和半徑4公分的圓，下列敘述何者正確？',kw:['何者正確'],m:'選項裡有「前者」、「後者」，要先知道指的是哪一個圓，再一個一個檢查選項'},
+ k11:{q:'丙的周長是甲的（　　）倍。(2)丙的面積是甲的（　　）倍',say:'第1小題，丙的周長是甲的幾倍？第2小題，丙的面積是甲的幾倍？',kw:['周長','面積','甲的'],m:'要跳過乙，直接比丙和甲；周長和面積分開算'},
+ k12:{q:'面積會變成多少平方公分',kw:['面積','平方公分'],m:'問的是放大以後的面積，答案寫「平方公分」，最後再對照選項'},
+ k13:{q:'這個地圖的比例尺是多少',kw:['比例尺是多少'],m:'比例尺是圖上長度比實際長度，最後再對照選項',u:['公尺','公分']},
+ k14:{q:'此縮圖的比例尺是多少？（用比值表示）',say:'此縮圖的比例尺是多少？用比值表示。',kw:['比例尺','用比值表示'],m:'要算出比例尺，再寫成比值，就是幾分之幾',u:['公尺','公分']},
+ k15:{q:'實際距離是幾公里',say:'甲地到乙地的實際距離是幾公里？',kw:['實際距離','幾公里'],m:'要從地圖上的長度，算出實際的距離，答案寫「公里」，最後對照選項',u:['公分','公里']},
+ k16:{q:'在比例尺是1：5000的縮圖上，它的長度是多少公分',say:'在比例尺是1：5000的縮圖上，它的長度是多少公分？',kw:['縮圖上','多少公分'],m:'要從實際長度，算出縮圖上的長度，答案寫「公分」，最後對照選項',u:['公尺','公分']},
+ k17:{q:'它的實際高度大約是多少公尺',kw:['實際高度','公尺'],m:'要從模型的高度，算出真的高塔有多高，答案寫「公尺」',u:['公分','公尺']},
+ k18:{q:'的縮圖上，面積是多少平方公分',say:'它在比例尺是[1/200]的縮圖上，面積是多少平方公分？',kw:['縮圖上','面積','平方公分'],m:'要算出縮圖上的面積，答案寫「平方公分」',u:['公尺','公分']},
+ k19:{q:'實際面積是多少平方公尺',kw:['實際面積','平方公尺'],m:'要算出土地真的面積，答案寫「平方公尺」',u:['公分','公尺']},
+ k20:{q:'哪一張地圖看的範圍較小、較詳細？哪一張地圖看的範圍較大、較簡略',say:'哪一張地圖看的範圍較小、較詳細？哪一張地圖看的範圍較大、較簡略？',kw:['範圍較小','範圍較大'],m:'要比兩個比例尺，看哪一張畫得詳細、哪一張畫得簡略'},
+ k21:{q:'如果這兩個模型一樣大，那麼客機和戰鬥機哪一個比較大',say:'如果這兩個模型一樣大，那麼客機和戰鬥機哪一個比較大？',kw:['一樣大','哪一個比較大'],m:'要比真的飛機，不是比模型，最後再對照選項'},
+ k22:{q:'那麼在比例尺1：5000的地圖上，甲、乙兩地的距離是多少公分',say:'在比例尺1：5000的地圖上，甲、乙兩地的距離是多少公分？',kw:['1：5000的地圖上','多少公分'],m:'要算出在另一張地圖上的長度，最後再對照選項'},
+ k23:{q:'則兩燈塔的實際距離是多少公里',kw:['實際距離','公里'],m:'要從地圖上的7公分，算出實際有幾公里',u:['公分','公里']},
+ k24:{q:'要在機器輸入下列哪一個放大倍率',kw:['放大倍率'],m:'放大倍率是看邊長變成幾倍，最後再對照選項'},
+ k25:{q:'它的實際面積是多少平方公尺',kw:['實際面積','平方公尺'],m:'要先算出地圖上的長和寬，再算實際的長和寬，最後算面積',u:['公分','公尺']}};
+const DTE={
+ k01:{ev:[{mk:'長7公分、寬3公分',m:'原來的長方形，長7公分，寬3公分'},{mk:'2倍放大圖',m:'每一條邊都變成2倍，就是乘以2'}],solve:'長是7×2＝14公分，寬是3×2＝6公分'},
+ k02:{ev:[{mk:'長36公分、寬28公分',m:'原來的長方形，長36公分，寬28公分'},{fr:'1/4',s:'[1/4]倍縮圖',m:'每一條邊都乘以[1/4]，就是除以4'}],solve:'長是36÷4＝9公分，寬是28÷4＝7公分'},
+ k03:{ev:[{mk:'長11公分、寬4公分',m:'原來的長方形，長11公分，寬4公分'},{mk:'40倍放大圖',m:'每一條邊都乘以40'},{u:1,m:'題目給「公分」，答案要寫「公尺」，算完要換單位'}],solve:'長是11×40＝440公分＝4.4公尺，寬是4×40＝160公分＝1.6公尺'},
+ k04:{ev:[{mk:'半徑8公分',m:'原來的圓，半徑8公分'},{mk:'3倍放大圖',m:'半徑變成3倍'},{mk:'圓周率用3.14計算',m:'算面積要用3.14'}],solve:'半徑是8×3＝24公分，直徑是24×2＝48公分，面積是24×24×3.14＝1808.64平方公分'},
+ k05:{ev:[{mk:'周長72公分',m:'這是周長，不是邊長'},{mk:'正三角形',m:'3條邊一樣長，每個角都是60度'},{mk:'2倍放大圖',m:'邊長乘以2，角度不變'}],solve:'邊長是72÷3＝24公分，24×2＝48公分；每個角60度；形狀還是正三角形'},
+ k06:{ev:[{mk:'4倍放大圖',m:'甲正方形的每一條邊，都是乙正方形的4倍'}],solve:'周長是4倍；面積是4×4＝16倍'},
+ k07:{ev:[{mk:'2倍放大圖',m:'丙圖的每一條邊是丁圖的2倍'},{mk:'對應角',m:'放大以後，形狀一樣，角的大小不變'}],solve:'丙圖的每個角，和丁圖的對應角一樣大，就是1倍',ch:'對照選項，1倍是第③個，答案選③'},
+ k08:{ev:[{fr:'1/3',s:'甲圖是乙圖的[1/3]倍縮圖',m:'甲圖的每一條邊，是乙圖的[1/3]'}],solve:'倒過來看，乙圖的每一條邊是甲圖的3倍，乙圖是甲圖的3倍放大圖',ch:'對照選項，3倍是第④個，答案選④'},
+ k09:{ev:[{mk:'6倍放大圖',m:'乙圖的邊長是甲圖的6倍'},{fr:'1/3',s:'丙圖是乙圖的[1/3]倍縮圖',m:'丙圖的邊長是乙圖的[1/3]'}],solve:'丙圖的邊長是甲圖的6×[1/3]＝2倍，丙圖是甲圖的2倍放大圖',ch:'一個一個檢查選項，只有第②個是對的，答案選②'},
+ k10:{ev:[{mk:'直徑4公分的圓',m:'先說的，叫做「前者」，直徑4公分'},{mk:'半徑4公分的圓',m:'後說的，叫做「後者」，直徑是4×2＝8公分'}],solve:'前者直徑4公分，後者直徑8公分，4是8的[1/2]，前者是後者的[1/2]倍縮圖',ch:'對照選項，答案選③'},
+ k11:{ev:[{mk:'長、寬分別是3公分、2公分',m:'甲是長3公分、寬2公分的長方形'},{mk:'乙是甲的2倍放大圖',m:'甲到乙，邊長×2'},{mk:'丙是乙的3倍放大圖',m:'乙到丙，邊長×3'}],solve:'丙的邊長是甲的2×3＝6倍；周長是6倍，面積是6×6＝36倍'},
+ k12:{ev:[{mk:'邊長5公分的正方形',m:'原來的正方形，邊長5公分'},{mk:'每邊長放大5倍',m:'每一條邊都乘以5'}],solve:'邊長是5×5＝25公分，面積是25×25＝625平方公分',ch:'對照選項，625平方公分是第④個，答案選④'},
+ k13:{ev:[{mk:'實際長度1000公尺',m:'實際的長度'},{mk:'在地圖上是以5公分表示',m:'圖上的長度'},{u:1,m:'單位不一樣，要先換成一樣的「公分」才能比'}],solve:'1000公尺＝100000公分，5：100000＝1：20000',ch:'對照選項，1：20000是第④個，答案選④'},
+ k14:{ev:[{mk:'半徑是50公尺',m:'實際的圓，給的是半徑'},{mk:'直徑是10公分',m:'縮圖上的圓，給的是直徑；兩個要用一樣的，都看直徑'},{u:1,m:'單位不一樣，要換成「公分」'}],solve:'實際直徑50×2＝100公尺＝10000公分，10：10000＝1：1000，比值是[1/1000]'},
+ k15:{ev:[{mk:'比例尺1：600000',m:'圖上1公分，表示實際600000公分'},{mk:'距離是12公分',m:'地圖上量出來12公分'},{u:1,m:'算出來是「公分」，要換成「公里」'}],solve:'12×600000＝7200000公分＝72公里',ch:'對照選項，72公里是第②個，答案選②'},
+ k16:{ev:[{mk:'長3500公尺',m:'大橋實際的長度'},{mk:'比例尺是1：5000',m:'實際5000公分，畫成圖上1公分'},{u:1,m:'要先把「公尺」換成「公分」'}],solve:'3500公尺＝350000公分，350000÷5000＝70公分',ch:'對照選項，70公分是第③個，答案選③'},
+ k17:{ev:[{mk:'比例尺是1：2400',m:'模型1公分，表示真的2400公分'},{mk:'高是26.5公分',m:'模型的高度'},{u:1,m:'算出來是「公分」，要換成「公尺」'}],solve:'26.5×2400＝63600公分＝636公尺，大約是636公尺'},
+ k18:{ev:[{mk:'長4公尺、寬3公尺',m:'土地實際的長和寬'},{fr:'1/200',s:'比例尺是[1/200]',m:'縮圖上的長度，是實際的[1/200]，就是1：200'},{u:1,m:'要先把「公尺」換成「公分」'}],solve:'長400÷200＝2公分，寬300÷200＝1.5公分，面積2×1.5＝3平方公分'},
+ k19:{ev:[{mk:'比例尺是1：3500',m:'圖上1公分，表示實際3500公分'},{mk:'長4公分、寬2公分',m:'地圖上的長和寬'},{u:1,m:'要把「公分」換成「公尺」'}],solve:'長4×3500＝14000公分＝140公尺，寬2×3500＝7000公分＝70公尺，面積140×70＝9800平方公尺'},
+ k20:{ev:[{mk:'1：100',m:'圖上1公分，表示實際100公分'},{mk:'1：500',m:'圖上1公分，表示實際500公分'}],solve:'1：100的地圖範圍較小、較詳細；1：500的地圖範圍較大、較簡略'},
+ k21:{ev:[{mk:'1：36的客機模型',m:'模型1公分，表示真的客機36公分'},{mk:'1：24的戰鬥機模型',m:'模型1公分，表示真的戰鬥機24公分'}],solve:'一樣大的模型，客機要乘以36，戰鬥機只乘以24，客機比較大',ch:'對照選項，客機是第①個，答案選①'},
+ k22:{ev:[{mk:'比例尺1：3000',m:'第一張地圖，圖上1公分是實際3000公分'},{mk:'距離是30公分',m:'第一張地圖上量到30公分'},{mk:'1：5000的地圖上',m:'第二張地圖，圖上1公分是實際5000公分'}],solve:'實際距離30×3000＝90000公分，90000÷5000＝18公分',ch:'對照選項，18公分是第①個，答案選①'},
+ k23:{ev:[{mk:'實際距離是20公里，在地圖上是5公分',m:'地圖上5公分，表示實際20公里'},{mk:'在地圖上的距離是7公分',m:'兩燈塔在地圖上是7公分'}],solve:'1公分表示20÷5＝4公里，7公分是7×4＝28公里'},
+ k24:{ev:[{mk:'21cm×29.7cm',m:'A4紙的短邊21cm，長邊29.7cm'},{mk:'29.7cm×42cm',m:'A3紙的短邊29.7cm，長邊42cm'},{mk:'放大成A3',m:'A4的邊，對應A3的邊'}],solve:'29.7÷21大約是1.41，42÷29.7也大約是1.41，邊長放大1.41倍，就是141％',ch:'對照選項，141％是第②個，答案選②'},
+ k25:{ev:[{mk:'比例尺是1：3000',m:'圖上1公分，表示實際3000公分'},{mk:'周長是36公分',m:'地圖上長方形的周長'},{fr:'5/4',s:'長、寬的比值是[5/4]',m:'長比寬等於5比4，長5份，寬4份'}],solve:'長＋寬＝18公分，1份是2公分，長10公分、寬8公分；實際長300公尺、寬240公尺，面積72000平方公尺'}};
+
+/* ---------- 25題 ---------- */
+const P=KQ;
+P('k01','1 放大圖的長和寬','一個長7公分、寬3公分的長方形，如果要畫它的2倍放大圖，長要畫成（　　）公分，寬要畫成（　　）公分。',
+ ['原圖：長7公分　寬3公分','2倍放大圖：每一條邊×2','長：7×2＝14（公分）','寬：3×2＝6（公分）','答案：14、6'],
+ ()=>pairFig(SHP.rect(3.5,1.5),2,{s1:{0:'長7公分',1:'寬3公分'},s1on:true,s2:{0:'長14公分',1:'寬6公分'},n2:'2倍放大圖',maxH:200,show2:false}),XS([
+ ['左邊是原來的長方形，長7公分，寬3公分。','長7公分　寬3公分',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b)},1200,0],
+ ['2倍放大圖，就是長方形的每一條邊，都變成2倍，形狀不變。','每一條邊 ×2',null,900,1],
+ ['先看長：放大以後的長，是2個7公分，所以7乘以2，等於14公分。','長：7×2＝14（公分）',r=>shapeDraw(r,1,600,()=>{sideOn(r,1,0);edgeHL(r,1,0,K9.r)}),3000,2],
+ ['再看寬：放大以後的寬，是2個3公分，所以3乘以2，等於6公分。','寬：3×2＝6（公分）',r=>{sideOn(r,1,1);edgeHL(r,1,1,K9.b)},1400,3],
+ ['所以，長要畫成14公分，寬要畫成6公分。',null,null,1500,4]]),1);
+P('k02','2 縮圖的長和寬','一個長36公分、寬28公分的長方形，如果要畫它的[1/4]倍縮圖，長要畫成（　　）公分，寬要畫成（　　）公分。',
+ ['原圖：長36公分　寬28公分','[1/4]倍縮圖：平分成4份，取1份','長：36÷4＝9（公分）','寬：28÷4＝7（公分）','答案：9、7'],
+ ()=>pairFig(SHP.rect(3.6,2.8),[1,4],{s1:{0:'長36公分',1:'寬28公分'},s1on:true,s2:{0:'9公分',1:'7公分'},maxH:200,show2:false,gap:1.6}),XS([
+ ['左邊是原來的長方形，長36公分，寬28公分。','長36公分　寬28公分',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b)},1200,0],
+ ['四分之一倍縮圖，就是把長方形的每一條邊，平分成4份，只取其中的1份，也就是除以4。','×[1/4]　就是　÷4',r=>edgeSplit(r,0,0,4,K9.a),1800,1],
+ ['長：36公分平分成4份，1份是36除以4，等於9公分。','長：36÷4＝9（公分）',r=>shapeDraw(r,1,600,()=>sideOn(r,1,0)),3000,2],
+ ['寬：28公分平分成4份，1份是28除以4，等於7公分。','寬：28÷4＝7（公分）',r=>{edgeSplit(r,0,1,4,K9.b);sideOn(r,1,1)},1500,3],
+ ['所以，長要畫成9公分，寬要畫成7公分。縮圖的形狀不變，只是變小了。',null,null,1500,4]]),1);
+P('k03','3 放大圖要換單位','一個長11公分、寬4公分的長方形，如果要畫它的40倍放大圖，長要畫成（　　）公尺，寬要畫成（　　）公尺。',
+ ['原圖：長11公分　寬4公分','長：11×40＝440（公分）','寬：4×40＝160（公分）','1公尺＝100公分，÷100','答案：4.4、1.6（公尺）'],
+ ()=>shapeFig({shapes:[{p:SHP.rect(1.65,.6),c:0,nb:true,nm:'原圖',side:{0:'11公分',1:'4公分'},sideOn:true,show:true},{p:SHP.rect(4.4,1.6),off:[3,0],c:1,nb:true,nm:'40倍放大圖',side:{0:'？',1:'？'},show:false}],maxH:190,pad:.9}),XS([
+ ['左邊是原來的長方形，長11公分，寬4公分。','長11公分　寬4公分',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b)},1200,0],
+ ['40倍放大圖，每一條邊都要乘以40。長：11乘以40，等於440公分。','長：11×40＝440（公分）',r=>shapeDraw(r,1,600,()=>sideSet(r,1,0,'440公分')),3000,1],
+ ['寬：4乘以40，等於160公分。','寬：4×40＝160（公分）',r=>sideSet(r,1,1,'160公分'),1300,2],
+ ['小心！空格後面寫的是公尺。1公尺是100公分，公分換成公尺，要除以100。','1公尺＝100公分　→　÷100',r=>kqSwap(r,unitFig([{v:'440',u:'公分'},{v:'4.4',u:'公尺'}],['÷100'])),1500,3],
+ ['440除以100，等於4.4公尺。','440÷100＝4.4（公尺）',r=>unitOn(r,1),1800],
+ ['160除以100，等於1.6公尺。','160÷100＝1.6（公尺）',r=>kqSwap(r,unitFig([{v:'160',u:'公分'},{v:'1.6',u:'公尺'}],['÷100'])),900],
+ ['所以，長要畫成4.4公尺，寬要畫成1.6公尺。',null,r=>unitOn(r,1),1800,4]]),1);
+P('k04','4 圓的放大圖','有一個半徑8公分的圓形，它的3倍放大圖的半徑是（　　）公分，直徑是（　　）公分，面積大約是（　　）平方公分。（圓周率用3.14計算）',
+ ['原圖：半徑8公分','半徑：8×3＝24（公分）','直徑：24×2＝48（公分）','面積：24×24×3.14＝1808.64','答案：24、48、1808.64'],
+ ()=>circFig({A:{r:26,nm:'原圖',lab:['半徑8公分'],labOn:true},B:{r:78,nm:'3倍放大圖',lab:['半徑24公分','直徑48公分','面積1808.64平方公分'],hide:true}}),XS([
+ ['左邊是原來的圓形，半徑8公分。','半徑8公分',r=>cRad(r,0),1200,0],
+ ['3倍放大圖，圓的半徑也變成3倍：8乘以3，等於24公分。','半徑：8×3＝24（公分）',r=>{cShow(r,1);later(()=>{cRad(r,1);cLab(r,1,0)},800)},2400,1],
+ ['直徑是半徑的2倍：24乘以2，等於48公分。','直徑：24×2＝48（公分）',r=>{cDia(r,1);cLab(r,1,1)},1500,2],
+ ['圓面積是半徑乘以半徑乘以圓周率：24乘以24乘以3.14，等於1808.64平方公分。','面積：24×24×3.14＝1808.64（平方公分）',r=>{cFill(r,1);cLab(r,1,2)},1800,3],
+ ['所以答案是：半徑24公分，直徑48公分，面積大約1808.64平方公分。',null,null,1500,4]]),1);
+P('k05','5 正三角形的放大圖','有一個周長72公分的正三角形，它的2倍放大圖的邊長是（　　）公分，每個角是（　　）度，形狀是（　　）形。',
+ ['原圖邊長：72÷3＝24（公分）','放大圖邊長：24×2＝48（公分）','每個角：60度（不變）','形狀：正三角形','答案：48、60、正三角'],
+ ()=>pairFig(SHP.tri(2,1.73),2,{s1:{0:'24公分',1:'24公分',2:'24公分'},s2:{0:'48公分',1:'48公分',2:'48公分'},n1:'原圖（周長72公分）',n2:'2倍放大圖',maxH:200,show2:false}),XS([
+ ['左邊是原來的正三角形，周長72公分。正三角形的3條邊一樣長，所以每一條邊是72除以3，等於24公分。','邊長：72÷3＝24（公分）',r=>{sideOn(r,0);edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.r);edgeHL(r,0,2,K9.r)},1500,0],
+ ['2倍放大圖，每一條邊都乘以2：24乘以2，等於48公分。','24×2＝48（公分）',r=>shapeDraw(r,1,600,()=>sideOn(r,1)),3000,1],
+ ['正三角形的每個角都是60度。放大以後，形狀不變，角的大小也不變，還是60度。','每個角＝60°',r=>{[0,1,2].forEach(k=>later(()=>{angHL(r,0,k,K9.v,'60°');angHL(r,1,k,K9.v,'60°')},k*500))},2200,2],
+ ['形狀也不變，還是正三角形。','形狀：正三角形',null,1200,3],
+ ['所以答案是：邊長48公分，每個角60度，形狀是正三角形。',null,null,1500,4]]),1);
+P('k06','6 周長和面積變幾倍','甲正方形是乙正方形的4倍放大圖，甲正方形的周長是乙正方形周長的（　　）倍，甲正方形的面積是乙正方形面積的（　　）倍。',
+ ['乙正方形的邊長當作1個','甲正方形：每一條邊是4個','周長：4倍','面積：4×4＝16倍','答案：4、16'],
+ ()=>sqFig(4,{n1:'乙正方形',l1:'邊長1個',n2:'甲正方形',l2:'邊長4個'}),XS([
+ ['左邊小的是乙正方形，我們把乙正方形的邊長，當作1個。','乙：邊長1個',null,1200,0],
+ ['甲正方形是乙正方形的4倍放大圖，甲正方形的每一條邊，都是4個乙正方形的邊長。','甲：每一條邊是4個',null,1200,1],
+ ['周長：甲正方形有4條邊，每一條邊都變成4倍，所以周長也是4倍。','周長：4倍',r=>sqPeri(r),1500,2],
+ ['面積：我們一格一格數。一排有4格，有4排，4乘以4，等於16格。','面積：4×4＝16（倍）',r=>sqArea(r,180),3600,3],
+ ['所以，周長是4倍，面積是16倍。面積不是4倍喔。',null,null,1500,4]]),1);
+P('k07','7 對應角變幾倍','（　）丙圖是丁圖的2倍放大圖，丙圖的每個角都是丁圖對應角的幾倍？①2倍②[1/2]倍③1倍④4倍',
+ ['丙圖是丁圖的2倍放大圖','邊長變2倍','角的大小不變','一樣大就是1倍','答案：③'],
+ ()=>pairFig(SHP.tri(2.4,1.6,.7),2,{n1:'丁圖',n2:'丙圖（2倍放大圖）',v1:['A','B','C'],v2:['D','E','F'],maxH:200}),XS([
+ ['左邊是丁圖，右邊是丙圖。丙圖是丁圖的2倍放大圖。',null,null,1000,0],
+ ['丙圖的每一條邊，都是丁圖的2倍。','邊長 ×2',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,1,0,K9.r)},1200,1],
+ ['可是角呢？我們一組一組比對應角：∠A和∠D一樣大，∠B和∠E一樣大，∠C和∠F也一樣大。','∠A＝∠D　∠B＝∠E　∠C＝∠F',r=>{[[0,K9.v],[1,K9.g],[2,K9.a]].forEach(([k,c],j)=>later(()=>{angHL(r,0,k,c);angHL(r,1,k,c)},j*900))},3000,2],
+ ['形狀一樣，角的大小就不變。一樣大，就是1倍，不是2倍。','角度 ×1（不變）',null,1300,3],
+ ['所以答案選③，1倍。',null,null,1500,4]]),1);
+P('k08','8 倒過來看','（　）甲圖是乙圖的[1/3]倍縮圖，乙圖就是甲圖的幾倍放大圖？①[1/9]倍②9倍③[1/3]倍④3倍',
+ ['乙圖每一條邊平分成3份','甲圖是其中的1份','倒過來：3個甲圖的邊＝乙圖的邊','乙圖是甲圖的3倍放大圖','答案：④'],
+ ()=>pairFig(SHP.rect(3,1.8),[1,3],{n1:'乙圖',n2:'甲圖',maxH:190,gap:1.4}),XS([
+ ['左邊是乙圖，右邊是甲圖。甲圖是乙圖的三分之一倍縮圖。',null,null,1000],
+ ['把乙圖的每一條邊，平分成3份。',null,r=>edgeSplit(r,0,0,3,K9.a),1300,0],
+ ['甲圖的邊，就是其中的1份。','甲圖的邊＝乙圖的[1/3]',r=>edgeHL(r,1,0,K9.a),1300,1],
+ ['倒過來看：要3個甲圖的邊，才是乙圖的邊。','1份 ×3 ＝ 乙圖的邊',r=>{edgeSplit(r,0,1,3,K9.b);edgeHL(r,1,1,K9.b)},1500,2],
+ ['所以，乙圖是甲圖的3倍放大圖。','乙圖是甲圖的 3倍放大圖',null,1200,3],
+ ['對照選項，答案選④。小心，不要選三分之一倍。',null,null,1500,4]]),1);
+P('k09','9 放大再縮小','（　）乙圖是甲圖的6倍放大圖，丙圖是乙圖的[1/3]倍縮圖，下列敘述何者正確？①丙圖和甲圖一樣大②丙圖是甲圖的2倍放大圖③丙圖是甲圖的[1/2]倍縮圖④甲圖是丙圖的[1/3]倍縮圖',
+ ['甲圖：邊長1份','乙圖：1×6＝6份','丙圖：6÷3＝2份','丙圖是甲圖的2倍放大圖','答案：②'],
+ ()=>chainFig([{nm:'甲圖',w:14,h:14,lab:'1份'},{nm:'乙圖',w:84,h:84,lab:'6份'},{nm:'丙圖',w:28,h:28,lab:'2份'}],['×6','×[1/3]']),XS([
+ ['我們把甲圖的邊長當作1份。','甲圖：1份',null,1100,0],
+ ['乙圖是甲圖的6倍放大圖，邊長是1份乘以6，等於6份。','乙圖：1×6＝6（份）',r=>chainOn(r,1),2000,1],
+ ['丙圖是乙圖的三分之一倍縮圖，邊長是6份的三分之一，6除以3，等於2份。','丙圖：6×[1/3]＝6÷3＝2（份）',r=>chainOn(r,2),2000,2],
+ ['比一比丙圖和甲圖：丙圖2份，甲圖1份，丙圖是甲圖的2倍，丙圖是甲圖的2倍放大圖。','丙圖2份 ÷ 甲圖1份 ＝ 2',null,1400,3],
+ ['再檢查選項：第①個說一樣大，不對；第③個和第④個說反了，甲圖才是丙圖的二分之一倍縮圖。只有第②個是對的，答案選②。',null,null,1800,4]]),1);
+P('k10','10 前者和後者','（　）直徑4公分的圓和半徑4公分的圓，下列敘述何者正確？①前者是後者的2倍放大圖②前者是後者的4倍放大圖③前者是後者的[1/2]倍縮圖④前者是後者的[1/4]倍縮圖',
+ ['前者：直徑4公分的圓','後者：半徑4公分 → 直徑8公分','4是8的[1/2]','前者是後者的[1/2]倍縮圖','答案：③'],
+ ()=>circFig({A:{r:34,nm:'前者',lab:['直徑4公分'],labOn:true},B:{r:68,nm:'後者',lab:['半徑4公分','直徑8公分']}}),XS([
+ ['先說的「直徑4公分的圓」，叫做前者；後說的「半徑4公分的圓」，叫做後者。','前者：直徑4公分　後者：半徑4公分',r=>{cDia(r,0);cRad(r,1);cLab(r,1,0)},1500,0],
+ ['要比大小，兩個圓都要看直徑。後者的半徑是4公分，直徑是4乘以2，等於8公分。','後者直徑：4×2＝8（公分）',r=>{cDia(r,1);cLab(r,1,1)},1500,1],
+ ['前者直徑4公分，後者直徑8公分。4是8的二分之一。','4÷8＝[1/2]',null,1300,2],
+ ['所以，前者是後者的二分之一倍縮圖。','前者是後者的[1/2]倍縮圖',r=>cFill(r,0,'#ffc078'),1300,3],
+ ['對照選項，答案選③。',null,null,1500,4]]),1);
+P('k11','11 甲、乙、丙三個長方形','甲是一個長、寬分別是3公分、2公分的長方形，乙是甲的2倍放大圖，丙是乙的3倍放大圖。(1)丙的周長是甲的（　　）倍。(2)丙的面積是甲的（　　）倍。',
+ ['甲 →×2→ 乙 →×3→ 丙','丙的邊長是甲的2×3＝6倍','(1)周長：6倍','(2)面積：6×6＝36倍','答案：6、36'],
+ ()=>chainFig([{nm:'甲',w:18,h:12,lab:'長3寬2'},{nm:'乙',w:36,h:24,lab:'長6寬4'},{nm:'丙',w:108,h:72,lab:'長18寬12'}],['×2','×3']),XS([
+ ['甲是長3公分、寬2公分的長方形。乙是甲的2倍放大圖：長6公分，寬4公分。','乙：長3×2＝6　寬2×2＝4',r=>chainOn(r,1),2000,0],
+ ['丙是乙的3倍放大圖：長6乘以3，等於18公分；寬4乘以3，等於12公分。','丙：長6×3＝18　寬4×3＝12',r=>chainOn(r,2),2000],
+ ['比丙和甲：丙的長18公分，是甲的3公分的6倍。也就是2乘以3，等於6倍。','丙的邊長是甲的 2×3＝6（倍）',null,1300,1],
+ ['第1小題，周長：邊長變6倍，周長也變6倍。驗算：甲的周長10公分，丙的周長60公分，60除以10，等於6。','(1) 周長：6倍',null,1500,2],
+ ['第2小題，面積：一排有6格，有6排，6乘以6，等於36倍。','(2) 面積：6×6＝36（倍）',r=>{kqSwap(r,sqFig(6,{n1:'甲',l1:'1格',n2:'丙',l2:'邊長6倍'}));later(()=>sqArea(r,70),500)},3800,3],
+ ['驗算：甲的面積是3乘以2，等於6平方公分；丙的面積是18乘以12，等於216平方公分；216除以6，等於36。答案是6倍和36倍。','216÷6＝36',null,1800,4]]),1);
+P('k12','12 每邊長放大5倍的面積','（　）把一個邊長5公分的正方形每邊長放大5倍，面積會變成多少平方公分？①25平方公分②100平方公分③125平方公分④625平方公分',
+ ['原圖：邊長5公分','放大後邊長：5×5＝25（公分）','面積：25×25＝625（平方公分）','小心：25是原來的面積','答案：④'],
+ ()=>sqFig(5,{n1:'原圖',l1:'邊長5公分',n2:'放大5倍',l2:'邊長25公分'}),XS([
+ ['左邊是原來的正方形，邊長5公分。','邊長5公分',null,1100,0],
+ ['每邊長放大5倍：5乘以5，等於25公分。','5×5＝25（公分）',r=>sqPeri(r),1500,1],
+ ['面積是邊長乘以邊長：25乘以25，等於625平方公分。也可以數一數：一排5格，有5排，是原來的25倍。','25×25＝625（平方公分）',r=>sqArea(r,110,'25格，每格25平方公分'),3800,2],
+ ['小心，25平方公分是原來正方形的面積，不是放大以後的。','原來：5×5＝25',null,1300,3],
+ ['對照選項，答案選④。',null,null,1500,4]]),1);
+P('k13','13 求比例尺','（　）當實際長度1000公尺，在地圖上是以5公分表示時，這個地圖的比例尺是多少？①1：200②1：1000③5：1000④1：20000',
+ ['1000公尺＝100000公分','圖上：實際＝5：100000','兩邊都÷5：1：20000','小心：5：1000單位不一樣','答案：④'],
+ ()=>mapFig({a:['🏠','甲地'],b:['🏫','乙地']}),XS([
+ ['地圖上，量一量是5公分。','圖上：5公分',r=>mapMeasure(r,'圖上5公分'),2400],
+ ['比例尺是圖上長度比實際長度，兩個單位要一樣。1公尺是100公分，1000公尺是1000乘以100，等於100000公分。','1000×100＝100000（公分）',r=>{kqSwap(r,unitFig([{v:'1000',u:'公尺'},{v:'100000',u:'公分'}],['×100']));later(()=>unitOn(r,1),500)},2000,0],
+ ['圖上5公分比實際100000公分，就是5比100000。','5：100000',r=>kqSwap(r,dnlFig([0,1,5],[0,'20000','100000'],'圖上（公分）','實際（公分）',{hide:true})),1300,1],
+ ['看雙數線：圖上5公分，對應實際100000公分。',null,r=>dnOn(r,2),1300],
+ ['把前面變成1，兩邊都除以5：100000除以5，等於20000。比例尺是1比20000。','5：100000＝1：20000',r=>dnOn(r,1),1600,2],
+ ['小心，選項③的5比1000，單位一個是公分、一個是公尺，不能這樣寫。',null,null,1600,3],
+ ['所以，答案選④。',null,null,1200,4]]),1);
+P('k14','14 比例尺用比值表示','有一個圓形場地的半徑是50公尺，在縮圖上的直徑是10公分，此縮圖的比例尺是多少？（用比值表示）',
+ ['實際直徑：50×2＝100（公尺）','100公尺＝10000公分','10：10000＝1：1000','比值：[1/1000]','答案：[1/1000]'],
+ ()=>circFig({A:{r:80,nm:'實際的圓形場地',lab:['半徑50公尺','直徑100公尺']},B:{r:16,nm:'縮圖',lab:['直徑10公分'],labOn:true}}),XS([
+ ['左邊是實際的圓形場地，半徑50公尺；右邊是縮圖，直徑10公分。一個給半徑，一個給直徑，要用一樣的，都看直徑。',null,r=>{cRad(r,0);cLab(r,0,0);cDia(r,1)},1600],
+ ['實際的直徑是半徑的2倍：50乘以2，等於100公尺。','直徑：50×2＝100（公尺）',r=>{cDia(r,0);cLab(r,0,1)},1500,0],
+ ['單位也要一樣，100公尺是100乘以100，等於10000公分。','100×100＝10000（公分）',r=>{kqSwap(r,unitFig([{v:'100',u:'公尺'},{v:'10000',u:'公分'}],['×100']));later(()=>unitOn(r,1),500)},2000,1],
+ ['圖上比實際：10比10000。兩邊都除以10，等於1比1000。','10：10000＝1：1000',null,1400,2],
+ ['用比值表示，就是1除以1000，一千分之一。','比值：1÷1000＝[1/1000]',null,1400,3],
+ ['所以，比例尺用比值表示是一千分之一。',null,null,1500,4]]),1);
+P('k15','15 求實際距離','（　）在比例尺1：600000的地圖上，量出甲地到乙地的距離是12公分，則甲地到乙地的實際距離是幾公里？①7.2公里②72公里③720公里④7200公里',
+ ['圖上1公分 → 實際600000公分','12×600000＝7200000（公分）','1公里＝100000公分','7200000÷100000＝72（公里）','答案：②'],
+ ()=>mapFig({a:['📍','甲地'],b:['📍','乙地'],bar:'1：600000'}),XS([
+ ['比例尺1比600000：地圖上1公分，表示實際600000公分。','圖上1公分 → 實際600000公分',null,1300,0],
+ ['用尺量，甲地到乙地是12公分。','圖上：12公分',r=>mapMeasure(r,'圖上12公分'),2400],
+ ['我們用雙數線來看：圖上1公分，對應實際600000公分。',null,r=>kqSwap(r,dnlFig([0,1,12],[0,'600000','7200000'],'圖上（公分）','實際（公分）',{hide:true,show0:1})),1300],
+ ['12公分，就是12個600000公分，所以用乘的：12乘以600000，等於7200000公分。','12×600000＝7200000（公分）',r=>dnOn(r,2),1500,1],
+ ['問的是公里。1公尺是100公分，1公里是1000公尺，也就是100000公分。公分先除以100，變成公尺；再除以1000，變成公里。','1公里＝1000公尺＝100000公分',r=>kqSwap(r,unitFig([{v:'7200000',u:'公分'},{v:'72000',u:'公尺'},{v:'72',u:'公里'}],['÷100','÷1000'])),1600,2],
+ ['7200000除以100，是72000公尺；72000除以1000，是72公里。','7200000÷100000＝72（公里）',r=>{unitOn(r,1);later(()=>unitOn(r,2),1600)},2600,3],
+ ['對照選項，72公里是第②個，答案選②。',null,null,1500,4]]),1);
+P('k16','16 求圖上長度','（　）觀光大橋長3500公尺，在比例尺是1：5000的縮圖上，它的長度是多少公分？①0.7公分②7公分③70公分④700公分',
+ ['3500公尺＝350000公分','實際5000公分 → 圖上1公分','350000÷5000＝70（公分）','答案：③'],
+ ()=>unitFig([{v:'3500',u:'公尺'},{v:'350000',u:'公分'}],['×100']),XS([
+ ['大橋實際長3500公尺。先把公尺換成公分：3500乘以100，等於350000公分。','3500×100＝350000（公分）',r=>unitOn(r,1),2000,0],
+ ['比例尺1比5000：實際每5000公分，在縮圖上畫成1公分。','實際5000公分 → 圖上1公分',r=>kqSwap(r,dnlFig([0,1,'？'],[0,'5000','350000'],'縮圖上（公分）','實際（公分）',{hide:true,show0:1})),1500,1],
+ ['350000公分裡，有幾個5000公分？用除的：350000除以5000，等於70。','350000÷5000＝70（公分）',r=>dnOn(r,2),1600,2],
+ ['所以，縮圖上的大橋長70公分。','縮圖上：70公分',r=>kqSwap(r,mapFig({a:['🌉','橋頭'],b:['🌉','橋尾'],bar:'1：5000'})),1000],
+ ['對照選項，答案選③。',null,r=>mapMeasure(r,'縮圖上70公分'),2400,3]]),1);
+P('k17','17 模型的實際高度','小彤到東京旅遊，買了高塔的模型當伴手禮，模型的比例尺是1：2400，高是26.5公分。它的實際高度大約是多少公尺？',
+ ['模型1公分 → 實際2400公分','26.5×2400＝63600（公分）','63600÷100＝636（公尺）','答案：約636公尺'],
+ ()=>towerFig(),XS([
+ ['高塔模型高26.5公分，比例尺1比2400：模型上1公分，表示真的高塔2400公分。','模型1公分 → 實際2400公分',r=>kqSwap(r,dnlFig([0,1,26.5],[0,'2400','63600'],'模型（公分）','實際（公分）',{hide:true,show0:1})),1500,0],
+ ['26.5公分，就是26.5個2400公分，所以用乘的：26.5乘以2400，等於63600公分。','26.5×2400＝63600（公分）',r=>dnOn(r,2),1600,1],
+ ['問的是公尺，公分換成公尺要除以100：63600除以100，等於636公尺。','63600÷100＝636（公尺）',r=>{kqSwap(r,unitFig([{v:'63600',u:'公分'},{v:'636',u:'公尺'}],['÷100']));later(()=>unitOn(r,1),600)},2200,2],
+ ['所以，高塔的實際高度大約是636公尺。',null,null,1500,3]]),1);
+P('k18','18 縮圖上的面積','有一塊長4公尺、寬3公尺的長方形土地，它在比例尺是[1/200]的縮圖上，面積是多少平方公分？',
+ ['4公尺＝400公分，3公尺＝300公分','長：400÷200＝2（公分）','寬：300÷200＝1.5（公分）','面積：2×1.5＝3（平方公分）','答案：3平方公分'],
+ ()=>landFig({p:SHP.rect(4,3),nm:'實際的土地',side:{0:'4公尺',1:'3公尺'}},{p:SHP.rect(1,.75),nm:'縮圖',side:{0:'2公分',1:'1.5公分'}},{gap:2.6}),XS([
+ ['左邊是實際的土地，長4公尺，寬3公尺。先換成公分：4公尺是400公分，3公尺是300公分。','400公分、300公分',r=>{sideSet(r,0,0,'400公分');later(()=>sideSet(r,0,1,'300公分'),700)},1600,0],
+ ['比例尺二百分之一，就是1比200，縮圖上的長度是實際的二百分之一，要除以200。長：400除以200，等於2公分。','長：400÷200＝2（公分）',r=>shapeDraw(r,1,500,()=>sideOn(r,1,0)),2600,1],
+ ['寬：300除以200，等於1.5公分。','寬：300÷200＝1.5（公分）',r=>sideOn(r,1,1),1300,2],
+ ['縮圖上的面積：長乘以寬，2乘以1.5，等於3平方公分。','面積：2×1.5＝3（平方公分）',null,1400,3],
+ ['所以，縮圖上的面積是3平方公分。要先算出縮圖上的長和寬，再算面積喔。',null,null,1500,4]]),1);
+P('k19','19 實際面積','在比例尺是1：3500的地圖上，長4公分、寬2公分的長方形土地，實際面積是多少平方公尺？',
+ ['長：4×3500＝14000（公分）＝140（公尺）','寬：2×3500＝7000（公分）＝70（公尺）','面積：140×70＝9800（平方公尺）','答案：9800平方公尺'],
+ ()=>landFig({p:SHP.rect(1.2,.6),nm:'地圖上',side:{0:'4公分',1:'2公分'}},{p:SHP.rect(4.2,2.1),nm:'實際的土地',side:{0:'？',1:'？'}},{gap:2.2,maxH:170}),XS([
+ ['左邊是地圖上的土地，長4公分，寬2公分。比例尺1比3500：圖上1公分，表示實際3500公分。','圖上1公分 → 實際3500公分',null,1400],
+ ['實際的長：4乘以3500，等於14000公分。公分換公尺，除以100，是140公尺。','長：4×3500＝14000（公分）＝140（公尺）',r=>shapeDraw(r,1,500,()=>sideSet(r,1,0,'140公尺')),2800,0],
+ ['實際的寬：2乘以3500，等於7000公分，就是70公尺。','寬：2×3500＝7000（公分）＝70（公尺）',r=>sideSet(r,1,1,'70公尺'),1400,1],
+ ['實際面積：140乘以70，等於9800平方公尺。','面積：140×70＝9800（平方公尺）',null,1400,2],
+ ['所以，實際面積是9800平方公尺。',null,null,1500,3]]),1);
+P('k20','20 看的範圍','媽媽在網路上查詢地圖，將地圖縮放成比例尺1：100和1：500的大小，哪一張地圖看的範圍較小、較詳細？哪一張地圖看的範圍較大、較簡略？',
+ ['1：100 → 1公分是100公分','1：500 → 1公分是500公分','後面的數越大，範圍越大、越簡略','答案：1：100較詳細；1：500較簡略'],
+ ()=>zoomFig('1：100','1：500'),XS([
+ ['比例尺1比100：圖上1公分，表示實際100公分。','1：100 → 1公分是100公分',null,1200,0],
+ ['比例尺1比500：圖上1公分，表示實際500公分，1公分裡裝了更多地方。','1：500 → 1公分是500公分',null,1200,1],
+ ['一樣大的螢幕，1比500可以放進比較多的地方，看的範圍較大，可是每個東西都畫得很小，比較簡略。',null,null,1200,2],
+ ['1比100，東西畫得比較大，看的範圍較小，比較詳細。','1：100：範圍較小、較詳細　1：500：範圍較大、較簡略',r=>zoomOn(r),1600],
+ ['所以，1比100的地圖範圍較小、較詳細；1比500的地圖範圍較大、較簡略。',null,null,1500,3]]),1);
+P('k21','21 兩個模型一樣大','（　）爸爸有一個1：36的客機模型和一個1：24的戰鬥機模型，如果這兩個模型一樣大，那麼客機和戰鬥機哪一個比較大？①客機②戰鬥機③一樣大④無法比較',
+ ['假設兩個模型都是10公分','客機：10×36＝360（公分）','戰鬥機：10×24＝240（公分）','360＞240，客機比較大','答案：①'],
+ ()=>lenFig([{lab:'客機模型',v:10,t:'10公分'},{lab:'戰鬥機模型',v:10,t:'10公分',c:1},{lab:'真的客機',v:36,t:'10×36＝360公分'},{lab:'真的戰鬥機',v:24,t:'10×24＝240公分',c:3}],{show:2}),XS([
+ ['兩個模型一樣大。我們假設兩個模型都是10公分。','模型都是10公分',null,1200,0],
+ ['客機模型是1比36：模型1公分，表示真的客機36公分。10公分就是10乘以36，等於360公分。','客機：10×36＝360（公分）',r=>lenOn(r,2),2000,1],
+ ['戰鬥機模型是1比24：10公分就是10乘以24，等於240公分。','戰鬥機：10×24＝240（公分）',r=>lenOn(r,3),2000,2],
+ ['360公分比240公分長，真的客機比較大。比例尺後面的數越大，真的東西越大。','360＞240',null,1300,3],
+ ['對照選項，答案選①。',null,null,1500,4]]),1);
+P('k22','22 換一張地圖','（　）在比例尺1：3000的地圖上，甲、乙兩地的距離是30公分，那麼在比例尺1：5000的地圖上，甲、乙兩地的距離是多少公分？①18公分②30公分③40公分④50公分',
+ ['先算實際：30×3000＝90000（公分）','再畫到1：5000：90000÷5000＝18（公分）','答案：①'],
+ ()=>lenFig([{lab:'1：3000地圖',v:30,t:'30公分'},{lab:'實際距離',v:100,t:'30×3000＝90000公分',c:2},{lab:'1：5000地圖',v:18,t:'90000÷5000＝18公分',c:1}],{show:1}),XS([
+ ['第一張地圖是1比3000，甲、乙兩地是30公分。',null,null,1100],
+ ['先算實際的距離：30公分，就是30個3000公分，30乘以3000，等於90000公分。','實際：30×3000＝90000（公分）',r=>lenOn(r,1),2000,0],
+ ['第二張地圖是1比5000：實際5000公分，畫成1公分。90000裡有幾個5000？90000除以5000，等於18公分。','90000÷5000＝18（公分）',r=>lenOn(r,2),2000,1],
+ ['比例尺後面的數變大，地圖上的長度就變短。對照選項，答案選①。',null,null,1500,2]]),1);
+P('k23','23 用一樣的地圖算距離','快樂車站和幸福車站兩地的實際距離是20公里，在地圖上是5公分。若貓燈塔和鼠燈塔在地圖上的距離是7公分，則兩燈塔的實際距離是多少公里？',
+ ['地圖上5公分 → 實際20公里','1公分：20÷5＝4（公里）','7公分：7×4＝28（公里）','答案：28公里'],
+ ()=>segFig(7,{cap:'地圖上，一格是1公分',lab:'4公里'}),XS([
+ ['兩個車站在地圖上是5公分，實際是20公里。','5公分 → 20公里',r=>{segOn(r,0,5,250,'#ffd8a8',1);later(()=>segTot(r,0,5,'5公分是20公里',K9.a),1400)},2200,0],
+ ['1公分表示幾公里？20公里平分成5份：20除以5，等於4公里。','1公分：20÷5＝4（公里）',r=>{const sv=sp8(r,'seg9');sv&&sv.querySelectorAll('.sgl').forEach((t,j)=>{if(j<5)later(()=>{t.setAttribute('opacity',1);tap8()},j*350)})},2200,1],
+ ['兩座燈塔在地圖上是7公分，就是7個4公里：7乘以4，等於28公里。','7公分：7×4＝28（公里）',r=>segOn(r,0,7,300,'#a5d8ff'),3000,2],
+ ['所以，兩燈塔的實際距離是28公里。',null,r=>{const b=sp8(r,'seg9')&&sp8(r,'seg9').querySelector('.sgb');if(b){b.innerHTML='';segTot(r,0,7,'7公分是28公里',K9.b)}},1500,3]]),1);
+P('k24','24 影印機的放大倍率','（　）已知A4紙張的邊長是21cm×29.7cm，A3紙張的邊長是29.7cm×42cm，老師想用影印機把A4大小的考卷放大成A3大小，要在機器輸入下列哪一個放大倍率？①122％②141％③200％④400％',
+ ['A4短邊21cm → A3短邊29.7cm','29.7÷21≈1.41','42÷29.7≈1.41','1.41倍＝141％','答案：②'],
+ ()=>paperFig(),XS([
+ ['放大倍率，是看紙的邊長變成幾倍。A4的短邊21公分，放大以後，變成A3的短邊29.7公分。','A4短邊21cm → A3短邊29.7cm',r=>{paperHL(r,0);later(()=>paperHL(r,1),700)},1600,0],
+ ['29.7除以21，大約是1.41倍。','29.7÷21≈1.41',null,1200,1],
+ ['再看長邊：A4的長邊29.7公分，變成A3的長邊42公分。42除以29.7，也大約是1.41倍。','42÷29.7≈1.41',r=>{paperHL(r,2);later(()=>paperHL(r,3),700)},1600,2],
+ ['1.41倍，就是百分之141。','1.41倍＝141％',null,1200,3],
+ ['小心，A3紙剛好是2張A4紙那麼大，這是面積變2倍，不是邊長。所以不能選200％。答案選②。','面積2倍 ≠ 邊長2倍',r=>paperHalf(r),2000,4]]),1);
+P('k25','25 用比值求實際面積','在比例尺是1：3000的地圖上，有一塊周長是36公分的長方形土地，長、寬的比值是[5/4]，它的實際面積是多少平方公尺？',
+ ['長：寬＝5：4，長5份，寬4份','長＋寬＝36÷2＝18（公分），1份＝18÷9＝2（公分）','圖上：長10公分，寬8公分','實際：長300公尺，寬240公尺','面積：300×240＝72000（平方公尺）'],
+ ()=>shapeFig({grid:true,shapes:[{p:SHP.rect(5,4),c:1,nm:'地圖上的土地',side:{0:'長5份',1:'寬4份'},show:true}],maxH:200}),XS([
+ ['長、寬的比值是四分之五，就是長比寬等於5比4。長有5份，寬有4份。','長：寬＝5：4',r=>{sideOn(r,0);edgeSplit(r,0,0,5,K9.r);edgeSplit(r,0,1,4,K9.b)},1600,0],
+ ['周長36公分，是2個長加2個寬。1個長加1個寬，是36除以2，等於18公分。','長＋寬＝36÷2＝18（公分）',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b)},1500],
+ ['1個長加1個寬，一共5加4，等於9份。1份是18除以9，等於2公分。','1份：18÷9＝2（公分）',null,1400,1],
+ ['地圖上的長：5份乘以2，等於10公分；寬：4份乘以2，等於8公分。','長：5×2＝10　寬：4×2＝8（公分）',r=>{sideSet(r,0,0,'長10公分');later(()=>sideSet(r,0,1,'寬8公分'),700)},1600,2],
+ ['比例尺1比3000。實際的長：10乘以3000，等於30000公分，是300公尺；實際的寬：8乘以3000，等於24000公分，是240公尺。','長：10×3000＝30000（公分）＝300（公尺）　寬：8×3000＝24000（公分）＝240（公尺）',r=>{sideSet(r,0,0,'300公尺');later(()=>sideSet(r,0,1,'240公尺'),700)},2000,3],
+ ['實際面積：300乘以240，等於72000平方公尺。','300×240＝72000（平方公尺）',null,1600,4]]),1);
+LES_SET.kw=['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25'];
+LES_NAME.kw='看懂題目';CLS_CH.push('kw');
+function clsKw69(st){const ids=LES_SET.kw,steps=lessonSteps('kw'),names=ids.map(id=>STEPNAME[id]||'');st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps:ids.map((id,i)=>({at:i,name:STEPNAME[id]})),names})}
+
+TKW.length=0;TKW.push(
+ {k:'要畫成',g:'邊長×倍數',c:'o',m:'問句問「長要畫成幾公分」，就是把原來的長，乘以放大或縮小的倍數。',e:'長7公分的長方形，畫2倍放大圖，長要畫成幾公分？',p:'7×2＝14'},
+ {k:'幾分之一倍縮圖',g:'÷幾',c:'o',m:'[1/4]倍縮圖：每一條邊平分成4份，取其中的1份，就是除以4。',e:'長36公分的長方形，畫[1/4]倍縮圖，長要畫成幾公分？',p:'36÷4＝9'},
+ {k:'幾倍放大圖',g:'倒過來看',c:'o',m:'甲圖是乙圖的[1/3]倍縮圖，倒過來看，乙圖就是甲圖的3倍放大圖。',e:'甲圖是乙圖的[1/3]倍縮圖，乙圖就是甲圖的幾倍放大圖？',p:'[1/3] ↔ 3'},
+ {k:'每個角',g:'不變',c:'t',m:'問「每個角是幾度」、「是對應角的幾倍」：放大或縮小，角的大小都不變，就是1倍。',e:'丙圖是丁圖的2倍放大圖，丙圖的每個角都是丁圖對應角的幾倍？',p:'∠ ×1'},
+ {k:'形狀',g:'不變',c:'t',m:'放大圖、縮圖的形狀不變：正方形還是正方形，正三角形還是正三角形。',e:'正三角形的2倍放大圖，形狀是什麼形？',p:'△ → △'},
+ {k:'周長',g:'和邊長一樣倍',c:'t',m:'邊長變成幾倍，周長也變成幾倍。',e:'甲正方形是乙正方形的4倍放大圖，甲正方形的周長是乙正方形周長的幾倍？',p:'×4 → ×4'},
+ {k:'面積',g:'倍數×倍數',c:'t',m:'邊長變成幾倍，面積要乘兩次：4倍放大圖，面積是4×4＝16倍。',e:'甲正方形是乙正方形的4倍放大圖，甲正方形的面積是乙正方形面積的幾倍？',p:'4×4＝16'},
+ {k:'比例尺是多少',g:'圖上：實際',c:'a',m:'比例尺＝圖上長度：實際長度。先把兩個單位換成一樣，再把前面變成1。',e:'實際長度1000公尺，在地圖上是5公分，這個地圖的比例尺是多少？',p:'5：100000＝1：20000'},
+ {k:'用比值表示',g:'寫成幾分之一',c:'a',m:'比例尺1：1000，用比值表示，就是1÷1000＝[1/1000]。',e:'此縮圖的比例尺是多少？（用比值表示）',p:'[1/1000]'},
+ {k:'實際距離',g:'×比例尺後面的數',c:'s',m:'知道圖上長度，問「實際距離」、「實際高度」：圖上長度乘以比例尺後面的數，再換單位。',e:'比例尺1：600000的地圖上量到12公分，實際距離是幾公里？',p:'12×600000'},
+ {k:'縮圖上',g:'÷比例尺後面的數',c:'s',m:'知道實際長度，問「縮圖上的長度」：先換成公分，再除以比例尺後面的數。',e:'大橋長3500公尺，在比例尺1：5000的縮圖上，長度是多少公分？',p:'350000÷5000'},
+ {k:'實際面積',g:'先算長和寬',c:'s',m:'問「實際面積」或「縮圖上的面積」：要先算出長和寬，再把長和寬相乘。',e:'比例尺1：3500的地圖上，長4公分、寬2公分，實際面積是多少平方公尺？',p:'140×70'},
+ {k:'公分、公尺、公里',g:'看空格的單位',c:'s',m:'看清楚空格後面的單位：1公尺＝100公分，1公里＝1000公尺＝100000公分。',e:'長要畫成幾公尺？',p:'÷100 ÷1000'},
+ {k:'範圍較大',g:'後面的數越大',c:'p',m:'比例尺後面的數越大，看的範圍越大、越簡略；後面的數越小，範圍越小、越詳細。',e:'比例尺1：100和1：500，哪一張地圖看的範圍較小、較詳細？',p:'1：100 🔍'},
+ {k:'何者正確',g:'一個一個檢查',c:'p',m:'問「何者正確」：先自己算出答案，再一個一個檢查選項。',e:'乙圖是甲圖的6倍放大圖，丙圖是乙圖的[1/3]倍縮圖，何者正確？',p:'①✗ ②✓'},
+ {k:'前者、後者',g:'先說、後說',c:'p',m:'「前者」是先說的那一個，「後者」是後說的那一個。',e:'直徑4公分的圓和半徑4公分的圓，前者是後者的幾倍縮圖？',p:'前 → 後'});
+renderClass=function(){
+  clsUnpause();
+  $$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));
+  try{lessonStop()}catch(e){}TTS.stop();
+  const st=$('#clsStage');st.classList.remove('free');
+  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsZoom(st);else if(CLS.scene===2)clsScale(st);else if(CLS.scene===3)clsKw69(st);else clsTkw(st);
+};
+
+/* ===== 名師教室：前面幾段改用課本、考卷的題目 ===== */
+/* 方格：原圖的每1格，放大後變成幾格 */
+const CCL=['#ffc9c9','#ffd8a8','#ffec99','#b2f2bb','#a5d8ff','#d0bfff','#fcc2d7','#c3fae8','#e9ecef'];
+function cellFig(w,h,k,o){o=o||{};const cs=Math.min(24,160/(w*k)),xa=34,xb=190,y0=14,H=y0+h*k*cs+64;let s='';
+  for(let i=0;i<h;i++)for(let j=0;j<w;j++){const n=i*w+j;s+=`<rect class="ce0" data-k="${n}" x="${f1(xa+j*cs)}" y="${f1(y0+i*cs)}" width="${f1(cs)}" height="${f1(cs)}" fill="#fff" stroke="${K9.a}" stroke-width="2" style="transition:fill .3s"/>`+tx(xa+j*cs+cs/2,y0+i*cs+cs/2+5,String(n+1),{cls:'ce0n',data:` data-k="${n}"`,fs:12,col:K9.ink,sw:2,op:0})}
+  s+=tx(xa+w*cs/2,y0+h*cs+22,o.n1||'原圖',{fs:14,col:K9.a,sw:3})+tx(xa+w*cs/2,y0+h*cs+40,o.l1||'',{fs:12.5,col:K9.ink,sw:3});
+  for(let i=0;i<h*k;i++)for(let j=0;j<w*k;j++){const g=Math.floor(i/k)*w+Math.floor(j/k);s+=`<rect class="ce1" data-g="${g}" x="${f1(xb+j*cs)}" y="${f1(y0+i*cs)}" width="${f1(cs)}" height="${f1(cs)}" fill="#fff" stroke="#a5d8ff" stroke-width="1.3" opacity="${o.hide?0:1}" style="transition:fill .3s,opacity .4s"/>`}
+  s+=`<rect class="ceo" x="${xb}" y="${y0}" width="${f1(w*k*cs)}" height="${f1(h*k*cs)}" fill="none" stroke="${K9.b}" stroke-width="3" opacity="${o.hide?0:1}" style="transition:opacity .4s"/>`;
+  s+=tx(xb+w*k*cs/2,y0+h*k*cs+22,o.n2||`${k}倍放大圖`,{fs:14,col:K9.b,sw:3})+tx(xb+w*k*cs/2,y0+h*k*cs+42,'',{cls:'cen',fs:14,col:K9.r,sw:3});
+  return svg8(380,f1(H),s,'cell')}
+function cellSmall(r,ms){const sv=sp8(r,'cell');if(!sv)return;[...sv.querySelectorAll('.ce0')].forEach((e,i)=>later(()=>{e.setAttribute('fill',CCL[i%9]);const t=sv.querySelector(`.ce0n[data-k="${i}"]`);t&&t.setAttribute('opacity',1);tap8()},i*(ms||500)))}
+function cellBigOn(r){const sv=sp8(r,'cell');if(!sv)return;sv.querySelectorAll('.ce1,.ceo').forEach(e=>e.setAttribute('opacity',1));tap8()}
+function cellBig(r,ms,lab){const sv=sp8(r,'cell');if(!sv)return;const n=sv.querySelectorAll('.ce0').length,t=sv.querySelector('.cen');let c=0;
+  for(let g=0;g<n;g++)later(()=>{sv.querySelectorAll(`.ce1[data-g="${g}"]`).forEach(e=>{e.setAttribute('fill',CCL[g%9]);c++});t.textContent=`${c}格`;tap8()},g*(ms||600));later(()=>{if(lab)t.textContent=lab},n*(ms||600)+200)}
+
+Object.assign(LSTEP,{
+/* 課本：企鵝明信片，哪一張和原圖最像 */
+s1:{f:S=>{
+  S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(3,2),c:0,nm:'原圖',show:true},{p:SHP.rect(6,2),off:[4,0],c:3,nm:'甲圖',show:false},{p:SHP.rect(3,4),off:[0,3],c:2,nm:'乙圖',show:false},{p:SHP.rect(6,4),off:[4,3],c:1,nm:'丙圖',show:false}],maxH:240}));
+  S.prob('豆豆在動物園買了一張企鵝的明信片（原圖）。說說看，甲圖和原圖有什麼關係？乙圖呢？丙圖呢？甲、乙、丙三張圖，哪一張和原圖最像？');
+  lsRun(S,[{t:'原圖的長有3格，寬有2格。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,3,K9.b);eq('原圖：長3格　寬2格')}},
+    {t:'甲圖的寬和原圖一樣，是2格；但是長放大為原圖的2倍，3乘以2，等於6格。所以甲圖看起來胖胖的。',gap:3600,on:(r,eq)=>{shapeDraw(r,1,700);eq('甲圖：長3×2＝6格　寬2格（沒變）')}},
+    {t:'乙圖的長和原圖一樣，是3格；但是寬放大為原圖的2倍，2乘以2，等於4格。所以乙圖看起來瘦瘦的。',gap:3600,on:(r,eq)=>{shapeDraw(r,2,700);eq('乙圖：長3格（沒變）　寬2×2＝4格')}},
+    {t:'丙圖的長和寬，都是原圖的2倍：長6格，寬4格。',gap:3600,on:(r,eq)=>{shapeDraw(r,3,700);eq('丙圖：長3×2＝6格　寬2×2＝4格')}},
+    {t:'丙圖和原圖的形狀一樣，只是變大了，所以丙圖和原圖最像。',on:(r,eq)=>EQ(eq,'丙圖和原圖最像 ✔')},
+    {t:'像這樣，當丙圖的長和寬都是原圖的2倍時，我們說：丙圖是原圖的2倍放大圖。',on:(r,eq)=>eq('丙圖是原圖的<b>2倍放大圖</b>')},
+    keyLine('same'),keyLine('all','還有：')],()=>S.ready());
+}},
+/* 考卷：哪一個圖是甲圖的放大圖 */
+s1q:qStep9(shapeFig({grid:true,shapes:[{p:SHP.rect(2,1),c:0,nm:'甲',show:true},{p:SHP.rect(4,1),off:[3,0],c:3,nm:'乙',show:true},{p:SHP.rect(3,3),off:[8,0],c:2,nm:'丙',show:true},{p:SHP.rect(4,2),off:[12,0],c:1,nm:'丁',show:true}],maxH:170}),'(1)哪一個圖是甲圖的放大圖？(2)接第(1)題，它是幾倍的放大圖？',
+  {say:'乙、丙、丁三個圖，哪一個圖是甲圖的放大圖？',opts:['丁','乙','丙'],hint:'長和寬都要變成同一個倍數，形狀才會一樣。',good:['對！甲圖長2格、寬1格。丁圖長4格、寬2格，長和寬都是甲圖的2倍，丁圖是甲圖的2倍放大圖。',{t:'乙圖只有長變長；丙圖的長變成1.5倍，寬變成3倍，倍數不一樣，形狀都和甲圖不一樣。',on:(r,eq)=>eq('(1) 丁圖　(2) 2倍')}]}),
+/* 課本：反過來說，原圖是丙圖的二分之一倍縮圖 */
+s2:{f:S=>{
+  S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(6,4),c:1,nm:'丙圖',show:true},{p:SHP.rect(3,2),off:[7,0],c:0,nm:'原圖',show:false}],maxH:200}));
+  S.prob('丙圖的長和寬都是原圖的2倍，丙圖是原圖的2倍放大圖。反過來說，原圖是丙圖的幾倍縮圖？');
+  lsRun(S,[{t:'丙圖的長是6格，寬是4格。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b);eq('丙圖：長6格　寬4格')}},
+    {t:'原圖的長是3格。把丙圖的長平分成2份，原圖的長就是其中的1份，是二分之一。',gap:3400,on:(r,eq)=>{shapeDraw(r,1,700);edgeSplit(r,0,0,2,K9.a);EQ(eq,'長：6×[1/2]＝3格')}},
+    {t:'原圖的寬是2格，也是丙圖的寬4格的二分之一。',on:(r,eq)=>{edgeSplit(r,0,1,2,K9.g);EQ(eq,'寬：4×[1/2]＝2格')}},
+    {t:'原圖的長和寬，都是丙圖的二分之一，所以原圖是丙圖的二分之一倍縮圖。',on:(r,eq)=>EQ(eq,'原圖是丙圖的<b>[1/2]倍縮圖</b>')},
+    {t:'放大圖和縮圖是倒過來的：丙圖是原圖的2倍放大圖，原圖就是丙圖的二分之一倍縮圖。',on:(r,eq)=>EQ(eq,'丙圖 ×[1/2] → 原圖　　原圖 ×2 → 丙圖')},
+    keyLine('back')],()=>S.ready());
+}},
+/* 課本：原圖長3公分、寬2公分，2倍放大圖的面積是幾倍 */
+s6:{f:S=>{
+  S.stage(cellFig(3,2,2,{l1:'長3公分、寬2公分',hide:true}));
+  S.prob('在方格紙上，畫出原圖的2倍放大圖。原圖長3公分、寬2公分，2倍放大圖的面積是原圖面積的幾倍？');
+  lsRun(S,[{t:'原圖長3公分，寬2公分，每一格是1平方公分。數一數，原圖有6格，面積是3乘以2，等於6平方公分。',gap:3400,on:(r,eq)=>{cellSmall(r,450);eq('原圖：3×2＝6（平方公分）')}},
+    {t:'2倍放大圖：長是3乘以2，等於6公分；寬是2乘以2，等於4公分。',on:(r,eq)=>{cellBigOn(r);eq('放大圖：長3×2＝6　寬2×2＝4（公分）')}},
+    {t:'2倍放大圖的面積：6乘以4，等於24平方公分。',on:(r,eq)=>eq('面積：6×4＝24（平方公分）')},
+    {t:'24除以6，等於4。2倍放大圖的面積，是原圖面積的4倍。',on:(r,eq)=>eq('24÷6＝4（倍）')},
+    {t:'看格子的顏色：原圖的每1格，放大以後，都變成2乘以2，等於4格。',gap:4400,on:(r,eq)=>{cellBig(r,600,'24格，是6格的4倍');eq('1格 → 2×2＝4格')}},
+    keyLine('peri'),keyLine('area','面積要記住：')],()=>S.ready());
+}}
+});
+STEPNAME.s1='哪一張最像';STEPNAME.s2='反過來是縮圖';STEPNAME.s6='面積變幾倍';
+
+/* ===== 2026-12 看懂題目 6-9 END ===== */
 init();
 
 /* ================= 點數、角色、獎勵商店（三個數學遊戲共用同一份點數） ================= */
