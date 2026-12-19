@@ -2929,9 +2929,9 @@ s2:{f:S=>{
 }},
 /* 3 對應點 */
 s3:{f:S=>{
-  S.stage(shapeFig({grid:true,shapes:[{p:[[0,2],[3,2],[1,0]],c:0,v:['A','B','C'],show:true},{p:[[0,4],[6,4],[2,0]],off:[5,0],c:1,v:['D','E','F'],show:true}],maxH:200}));
+  S.stage(shapeFig({grid:true,shapes:[{p:[[0,2],[3,2],[1,0]],c:0,v:['A','B','C'],show:true},{p:[[0,4],[6,4],[2,0]],off:[5,0],c:1,v:['D','E','F'],show:false}],maxH:200}));
   S.prob('三角形DEF是三角形ABC的2倍放大圖。點A、點B、點C，各對應哪一個點？');
-  lsRun(S,[{t:'三角形DEF，是三角形ABC的2倍放大圖。',on:(r,eq)=>eq('三角形DEF是三角形ABC的2倍放大圖')},
+  lsRun(S,[{t:'三角形ABC放大2倍，就變成三角形DEF。三角形DEF，是三角形ABC的2倍放大圖。',gap:1200,on:(r,eq)=>{shapeGrow(r,1,0,2200);eq('三角形DEF是三角形ABC的2倍放大圖')}},
     {t:'放大以後，形狀一樣，每一個點都有一個「同一個位置」的點，叫做對應點。',gap:900},
     {t:'三角形ABC左下角的點A，和三角形DEF左下角的點D，在同一個位置。點A的對應點是點D。',on:(r,eq)=>{ptHL(r,0,0,K9.r);ptHL(r,1,0,K9.r);eq('點A ↔ 點D')}},
     {t:'右下角的點B，對應右下角的點E。',on:(r,eq)=>{ptHL(r,0,1,K9.b);ptHL(r,1,1,K9.b);eq('點B ↔ 點E')}},
@@ -2940,9 +2940,9 @@ s3:{f:S=>{
 }},
 /* 4 對應邊、對應角 */
 s4:{f:S=>{
-  S.stage(shapeFig({shapes:[{p:[[0,2],[2,2],[0.6,0.9]],c:0,v:['A','B','C'],side:{0:'2公分'},sideOn:true,show:true},{p:[[0,4],[4,4],[1.2,1.8]],off:[3,0],c:1,v:['D','E','F'],side:{0:'？公分'},show:true}],maxH:200}));
+  S.stage(shapeFig({shapes:[{p:[[0,2],[2,2],[0.6,0.9]],c:0,v:['A','B','C'],side:{0:'2公分'},sideOn:true,show:true},{p:[[0,4],[4,4],[1.2,1.8]],off:[3,0],c:1,v:['D','E','F'],side:{0:'？公分'},show:false}],maxH:200}));
   S.prob('三角形DEF是三角形ABC的2倍放大圖。AB＝2公分，∠A＝63°，DE和∠D是多少？');
-  lsRun(S,[{t:'點A對應點D，點B對應點E。所以邊AB的對應邊，就是邊DE。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,1,0,K9.r);eq('邊AB ↔ 邊DE')}},
+  lsRun(S,[{t:'三角形ABC放大2倍，變成三角形DEF。',gap:1200,on:r=>shapeGrow(r,1,0,2200)},{t:'點A對應點D，點B對應點E。所以邊AB的對應邊，就是邊DE。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,1,0,K9.r);eq('邊AB ↔ 邊DE')}},
     {t:'2倍放大圖，對應邊變成2倍。AB是2公分，DE就是2乘以2，等於4公分。',on:(r,eq)=>{sideOn(r,1);eq('DE＝2×2＝4（公分）')}},
     {t:'∠A在點A，它的對應角，是在點D的∠D。',on:(r,eq)=>{angHL(r,0,0,K9.v,'63°');angHL(r,1,0,K9.v);eq('∠A ↔ ∠D')}},
     {t:'放大以後，形狀一樣，角的大小不會變。∠D也是63度，不是126度喔。',on:(r,eq)=>eq('∠D＝63°（不變）')},
@@ -2957,7 +2957,7 @@ s5:{f:S=>{
   lsRun(S,[{t:'長方形的長是7公分，寬是3公分。',on:(r,eq)=>eq('長7公分　寬3公分')},
     {t:'2倍放大圖，長和寬都要乘以2。',on:(r,eq)=>eq('長×2，寬×2')},
     {t:'長：7乘以2，等於14公分。為什麼乘以2？因為放大後的長，是2個7公分。',on:(r,eq)=>eq('長：7×2＝14（公分）')},
-    {t:'寬：3乘以2，等於6公分。',gap:3500,on:(r,eq)=>{eq('寬：3×2＝6（公分）');shapeDraw(r,1,700,()=>sideOn(r,1))}},
+    {t:'寬：3乘以2，等於6公分。',gap:3500,on:(r,eq)=>{eq('寬：3×2＝6（公分）');shapeGrow(r,1,0,1900,()=>sideOn(r,1))}},
     {t:'縮圖也一樣：二分之一倍縮圖，就是每一條邊都乘以二分之一，也就是除以2。',on:(r,eq)=>EQ(eq,'[1/2]倍縮圖：7×[1/2]＝3.5　3×[1/2]＝1.5')},
     keyLine('all')],()=>S.ready());
 }},
@@ -3309,7 +3309,7 @@ function chainFig(items,arrows,o){o=o||{};const W=380,n=items.length,gap=64,tot=
       s+=`<g class="cha" data-i="${i}" opacity="${o.all?1:0}" style="transition:opacity .6s"><line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx-7)}" y2="${f1(ay)}" stroke="${K9.r}" stroke-width="3"/><path d="M${f1(bx)} ${f1(ay)} l-10 -6 v12z" fill="${K9.r}"/>${m?tx((ax+bx)/2-8,ay-12,m[1],{fs:15,col:K9.r,sw:3})+svgTok(f1((ax+bx)/2+8),f1(ay-18),m[2],{fs:12,col:K9.r}):tx((ax+bx)/2,ay-10,a,{fs:15,col:K9.r,sw:3})}</g>`}
     x+=w+gap*sc});
   return svg8(W,f1(base+50),s,'chain')}
-function chainOn(r,i){const sv=sp8(r,'chain');if(!sv)return;const a=sv.querySelector(`.cha[data-i="${i-1}"]`);a&&a.setAttribute('opacity',1);later(()=>{const g=sv.querySelector(`.chi[data-i="${i}"]`);g&&g.setAttribute('opacity',1);tap8()},600)}
+let chainOn=function(r,i){const sv=sp8(r,'chain');if(!sv)return;const a=sv.querySelector(`.cha[data-i="${i-1}"]`);a&&a.setAttribute('opacity',1);later(()=>{const g=sv.querySelector(`.chi[data-i="${i}"]`);g&&g.setAttribute('opacity',1);tap8()},600)}
 /* 正方形放大：邊長×k，一格一格數面積 */
 function sqFig(k,o){const cs=Math.min(30,180/k),x0=180,y0=12,S=cs*k;let s=`<rect class="sqs" x="34" y="${y0}" width="${f1(cs)}" height="${f1(cs)}" fill="#ffd8a8" stroke="${K9.a}" stroke-width="2.5"/>`+tx(34+cs/2,y0+cs+20,o.n1,{fs:14,col:K9.a,sw:3})+tx(34+cs/2,y0+cs+38,o.l1||'',{fs:12.5,col:K9.ink,sw:3});
   s+=tx(120,y0+28,`邊長×${k}`,{fs:14,col:K9.p,sw:3})+`<path d="M92 ${y0+38} h52" stroke="${K9.p}" stroke-width="3"/><path d="M152 ${y0+38} l-10 -6 v12z" fill="${K9.p}"/>`;
@@ -3417,7 +3417,7 @@ P('k01','1 放大圖的長和寬','一個長7公分、寬3公分的長方形，�
  ()=>pairFig(SHP.rect(3.5,1.5),2,{s1:{0:'長7公分',1:'寬3公分'},s1on:true,s2:{0:'長14公分',1:'寬6公分'},n2:'2倍放大圖',maxH:200,show2:false}),XS([
  ['左邊是原來的長方形，長7公分，寬3公分。','長7公分　寬3公分',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b)},1200,0],
  ['2倍放大圖，就是長方形的每一條邊，都變成2倍，形狀不變。','每一條邊 ×2',null,900,1],
- ['先看長：放大以後的長，是2個7公分，所以7乘以2，等於14公分。','長：7×2＝14（公分）',r=>shapeDraw(r,1,600,()=>{sideOn(r,1,0);edgeHL(r,1,0,K9.r)}),3000,2],
+ ['先看長：放大以後的長，是2個7公分，所以7乘以2，等於14公分。','長：7×2＝14（公分）',r=>shapeGrow(r,1,0,1900,()=>{sideOn(r,1,0);edgeHL(r,1,0,K9.r)}),3000,2],
  ['再看寬：放大以後的寬，是2個3公分，所以3乘以2，等於6公分。','寬：3×2＝6（公分）',r=>{sideOn(r,1,1);edgeHL(r,1,1,K9.b)},1400,3],
  ['所以，長要畫成14公分，寬要畫成6公分。',null,null,1500,4]]),1);
 P('k02','2 縮圖的長和寬','一個長36公分、寬28公分的長方形，如果要畫它的[1/4]倍縮圖，長要畫成（　　）公分，寬要畫成（　　）公分。',
@@ -3425,14 +3425,14 @@ P('k02','2 縮圖的長和寬','一個長36公分、寬28公分的長方形，�
  ()=>pairFig(SHP.rect(3.6,2.8),[1,4],{s1:{0:'長36公分',1:'寬28公分'},s1on:true,s2:{0:'9公分',1:'7公分'},maxH:200,show2:false,gap:1.6}),XS([
  ['左邊是原來的長方形，長36公分，寬28公分。','長36公分　寬28公分',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b)},1200,0],
  ['四分之一倍縮圖，就是把長方形的每一條邊，平分成4份，只取其中的1份，也就是除以4。','×[1/4]　就是　÷4',r=>edgeSplit(r,0,0,4,K9.a),1800,1],
- ['長：36公分平分成4份，1份是36除以4，等於9公分。','長：36÷4＝9（公分）',r=>shapeDraw(r,1,600,()=>sideOn(r,1,0)),3000,2],
+ ['長：36公分平分成4份，1份是36除以4，等於9公分。','長：36÷4＝9（公分）',r=>shapeGrow(r,1,0,1900,()=>sideOn(r,1,0)),3000,2],
  ['寬：28公分平分成4份，1份是28除以4，等於7公分。','寬：28÷4＝7（公分）',r=>{edgeSplit(r,0,1,4,K9.b);sideOn(r,1,1)},1500,3],
  ['所以，長要畫成9公分，寬要畫成7公分。縮圖的形狀不變，只是變小了。',null,null,1500,4]]),1);
 P('k03','3 放大圖要換單位','一個長11公分、寬4公分的長方形，如果要畫它的40倍放大圖，長要畫成（　　）公尺，寬要畫成（　　）公尺。',
  ['原圖：長11公分　寬4公分','長：11×40＝440（公分）','寬：4×40＝160（公分）','1公尺＝100公分，÷100','答案：4.4、1.6（公尺）'],
  ()=>shapeFig({shapes:[{p:SHP.rect(1.65,.6),c:0,nb:true,nm:'原圖',side:{0:'11公分',1:'4公分'},sideOn:true,show:true},{p:SHP.rect(4.4,1.6),off:[3,0],c:1,nb:true,nm:'40倍放大圖',side:{0:'？',1:'？'},show:false}],maxH:190,pad:.9}),XS([
  ['左邊是原來的長方形，長11公分，寬4公分。','長11公分　寬4公分',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b)},1200,0],
- ['40倍放大圖，每一條邊都要乘以40。長：11乘以40，等於440公分。','長：11×40＝440（公分）',r=>shapeDraw(r,1,600,()=>sideSet(r,1,0,'440公分')),3000,1],
+ ['40倍放大圖，每一條邊都要乘以40。長：11乘以40，等於440公分。','長：11×40＝440（公分）',r=>shapeGrow(r,1,0,1900,()=>sideSet(r,1,0,'440公分'),'40倍'),3000,1],
  ['寬：4乘以40，等於160公分。','寬：4×40＝160（公分）',r=>sideSet(r,1,1,'160公分'),1300,2],
  ['小心！空格後面寫的是公尺。1公尺是100公分，公分換成公尺，要除以100。','1公尺＝100公分　→　÷100',r=>kqSwap(r,unitFig([{v:'440',u:'公分'},{v:'4.4',u:'公尺'}],['÷100'])),1500,3],
  ['440除以100，等於4.4公尺。','440÷100＝4.4（公尺）',r=>unitOn(r,1),1800],
@@ -3442,7 +3442,7 @@ P('k04','4 圓的放大圖','有一個半徑8公分的圓形，它的3倍放大�
  ['原圖：半徑8公分','半徑：8×3＝24（公分）','直徑：24×2＝48（公分）','面積：24×24×3.14＝1808.64','答案：24、48、1808.64'],
  ()=>circFig({A:{r:26,nm:'原圖',lab:['半徑8公分'],labOn:true},B:{r:78,nm:'3倍放大圖',lab:['半徑24公分','直徑48公分','面積1808.64平方公分'],hide:true}}),XS([
  ['左邊是原來的圓形，半徑8公分。','半徑8公分',r=>cRad(r,0),1200,0],
- ['3倍放大圖，圓的半徑也變成3倍：8乘以3，等於24公分。','半徑：8×3＝24（公分）',r=>{cShow(r,1);later(()=>{cRad(r,1);cLab(r,1,0)},800)},2400,1],
+ ['3倍放大圖，圓的半徑也變成3倍：8乘以3，等於24公分。','半徑：8×3＝24（公分）',r=>{cGrow(r,1,0,1900,()=>{cRad(r,1);cLab(r,1,0)})},2400,1],
  ['直徑是半徑的2倍：24乘以2，等於48公分。','直徑：24×2＝48（公分）',r=>{cDia(r,1);cLab(r,1,1)},1500,2],
  ['圓面積是半徑乘以半徑乘以圓周率：24乘以24乘以3.14，等於1808.64平方公分。','面積：24×24×3.14＝1808.64（平方公分）',r=>{cFill(r,1);cLab(r,1,2)},1800,3],
  ['所以答案是：半徑24公分，直徑48公分，面積大約1808.64平方公分。',null,null,1500,4]]),1);
@@ -3450,7 +3450,7 @@ P('k05','5 正三角形的放大圖','有一個周長72公分的正三角形，�
  ['原圖邊長：72÷3＝24（公分）','放大圖邊長：24×2＝48（公分）','每個角：60度（不變）','形狀：正三角形','答案：48、60、正三角'],
  ()=>pairFig(SHP.tri(2,1.73),2,{s1:{0:'24公分',1:'24公分',2:'24公分'},s2:{0:'48公分',1:'48公分',2:'48公分'},n1:'原圖（周長72公分）',n2:'2倍放大圖',maxH:200,show2:false}),XS([
  ['左邊是原來的正三角形，周長72公分。正三角形的3條邊一樣長，所以每一條邊是72除以3，等於24公分。','邊長：72÷3＝24（公分）',r=>{sideOn(r,0);edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.r);edgeHL(r,0,2,K9.r)},1500,0],
- ['2倍放大圖，每一條邊都乘以2：24乘以2，等於48公分。','24×2＝48（公分）',r=>shapeDraw(r,1,600,()=>sideOn(r,1)),3000,1],
+ ['2倍放大圖，每一條邊都乘以2：24乘以2，等於48公分。','24×2＝48（公分）',r=>shapeGrow(r,1,0,1900,()=>sideOn(r,1)),3000,1],
  ['正三角形的每個角都是60度。放大以後，形狀不變，角的大小也不變，還是60度。','每個角＝60°',r=>{[0,1,2].forEach(k=>later(()=>{angHL(r,0,k,K9.v,'60°');angHL(r,1,k,K9.v,'60°')},k*500))},2200,2],
  ['形狀也不變，還是正三角形。','形狀：正三角形',null,1200,3],
  ['所以答案是：邊長48公分，每個角60度，形狀是正三角形。',null,null,1500,4]]),1);
@@ -3464,16 +3464,16 @@ P('k06','6 周長和面積變幾倍','甲正方形是乙正方形的4倍放大�
  ['所以，周長是4倍，面積是16倍。面積不是4倍喔。',null,null,1500,4]]),1);
 P('k07','7 對應角變幾倍','（　）丙圖是丁圖的2倍放大圖，丙圖的每個角都是丁圖對應角的幾倍？①2倍②[1/2]倍③1倍④4倍',
  ['丙圖是丁圖的2倍放大圖','邊長變2倍','角的大小不變','一樣大就是1倍','答案：③'],
- ()=>pairFig(SHP.tri(2.4,1.6,.7),2,{n1:'丁圖',n2:'丙圖（2倍放大圖）',v1:['A','B','C'],v2:['D','E','F'],maxH:200}),XS([
- ['左邊是丁圖，右邊是丙圖。丙圖是丁圖的2倍放大圖。',null,null,1000,0],
+ ()=>pairFig(SHP.tri(2.4,1.6,.7),2,{n1:'丁圖',n2:'丙圖（2倍放大圖）',v1:['A','B','C'],v2:['D','E','F'],maxH:200,show2:false}),XS([
+ ['左邊是丁圖。丁圖放大2倍，就變成右邊的丙圖。',null,r=>shapeGrow(r,1,0,2000),1800,0],
  ['丙圖的每一條邊，都是丁圖的2倍。','邊長 ×2',r=>{edgeHL(r,0,0,K9.r);edgeHL(r,1,0,K9.r)},1200,1],
  ['可是角呢？我們一組一組比對應角：∠A和∠D一樣大，∠B和∠E一樣大，∠C和∠F也一樣大。','∠A＝∠D　∠B＝∠E　∠C＝∠F',r=>{[[0,K9.v],[1,K9.g],[2,K9.a]].forEach(([k,c],j)=>later(()=>{angHL(r,0,k,c);angHL(r,1,k,c)},j*900))},3000,2],
  ['形狀一樣，角的大小就不變。一樣大，就是1倍，不是2倍。','角度 ×1（不變）',null,1300,3],
  ['所以答案選③，1倍。',null,null,1500,4]]),1);
 P('k08','8 倒過來看','（　）甲圖是乙圖的[1/3]倍縮圖，乙圖就是甲圖的幾倍放大圖？①[1/9]倍②9倍③[1/3]倍④3倍',
  ['乙圖每一條邊平分成3份','甲圖是其中的1份','倒過來：3個甲圖的邊＝乙圖的邊','乙圖是甲圖的3倍放大圖','答案：④'],
- ()=>pairFig(SHP.rect(3,1.8),[1,3],{n1:'乙圖',n2:'甲圖',maxH:190,gap:1.4}),XS([
- ['左邊是乙圖，右邊是甲圖。甲圖是乙圖的三分之一倍縮圖。',null,null,1000],
+ ()=>pairFig(SHP.rect(3,1.8),[1,3],{n1:'乙圖',n2:'甲圖',maxH:190,gap:1.4,show2:false}),XS([
+ ['左邊是乙圖。乙圖縮小成三分之一倍，就變成右邊的甲圖。',null,r=>shapeGrow(r,1,0,2000),1800],
  ['把乙圖的每一條邊，平分成3份。',null,r=>edgeSplit(r,0,0,3,K9.a),1300,0],
  ['甲圖的邊，就是其中的1份。','甲圖的邊＝乙圖的[1/3]',r=>edgeHL(r,1,0,K9.a),1300,1],
  ['倒過來看：要3個甲圖的邊，才是乙圖的邊。','1份 ×3 ＝ 乙圖的邊',r=>{edgeSplit(r,0,1,3,K9.b);edgeHL(r,1,1,K9.b)},1500,2],
@@ -3560,7 +3560,7 @@ P('k18','18 縮圖上的面積','有一塊長4公尺、寬3公尺的長方形土
  ['4公尺＝400公分，3公尺＝300公分','長：400÷200＝2（公分）','寬：300÷200＝1.5（公分）','面積：2×1.5＝3（平方公分）','答案：3平方公分'],
  ()=>landFig({p:SHP.rect(4,3),nm:'實際的土地',side:{0:'4公尺',1:'3公尺'}},{p:SHP.rect(1,.75),nm:'縮圖',side:{0:'2公分',1:'1.5公分'}},{gap:2.6}),XS([
  ['左邊是實際的土地，長4公尺，寬3公尺。先換成公分：4公尺是400公分，3公尺是300公分。','400公分、300公分',r=>{sideSet(r,0,0,'400公分');later(()=>sideSet(r,0,1,'300公分'),700)},1600,0],
- ['比例尺二百分之一，就是1比200，縮圖上的長度是實際的二百分之一，要除以200。長：400除以200，等於2公分。','長：400÷200＝2（公分）',r=>shapeDraw(r,1,500,()=>sideOn(r,1,0)),2600,1],
+ ['比例尺二百分之一，就是1比200，縮圖上的長度是實際的二百分之一，要除以200。長：400除以200，等於2公分。','長：400÷200＝2（公分）',r=>shapeGrow(r,1,0,1900,()=>sideOn(r,1,0)),2600,1],
  ['寬：300除以200，等於1.5公分。','寬：300÷200＝1.5（公分）',r=>sideOn(r,1,1),1300,2],
  ['縮圖上的面積：長乘以寬，2乘以1.5，等於3平方公分。','面積：2×1.5＝3（平方公分）',null,1400,3],
  ['所以，縮圖上的面積是3平方公分。要先算出縮圖上的長和寬，再算面積喔。',null,null,1500,4]]),1);
@@ -3568,7 +3568,7 @@ P('k19','19 實際面積','在比例尺是1：3500的地圖上，長4公分、�
  ['長：4×3500＝14000（公分）＝140（公尺）','寬：2×3500＝7000（公分）＝70（公尺）','面積：140×70＝9800（平方公尺）','答案：9800平方公尺'],
  ()=>landFig({p:SHP.rect(1.2,.6),nm:'地圖上',side:{0:'4公分',1:'2公分'}},{p:SHP.rect(4.2,2.1),nm:'實際的土地',side:{0:'？',1:'？'}},{gap:2.2,maxH:170}),XS([
  ['左邊是地圖上的土地，長4公分，寬2公分。比例尺1比3500：圖上1公分，表示實際3500公分。','圖上1公分 → 實際3500公分',null,1400],
- ['實際的長：4乘以3500，等於14000公分。公分換公尺，除以100，是140公尺。','長：4×3500＝14000（公分）＝140（公尺）',r=>shapeDraw(r,1,500,()=>sideSet(r,1,0,'140公尺')),2800,0],
+ ['實際的長：4乘以3500，等於14000公分。公分換公尺，除以100，是140公尺。','長：4×3500＝14000（公分）＝140（公尺）',r=>shapeGrow(r,1,0,1900,()=>sideSet(r,1,0,'140公尺'),'3500倍'),2800,0],
  ['實際的寬：2乘以3500，等於7000公分，就是70公尺。','寬：2×3500＝7000（公分）＝70（公尺）',r=>sideSet(r,1,1,'70公尺'),1400,1],
  ['實際面積：140乘以70，等於9800平方公尺。','面積：140×70＝9800（平方公尺）',null,1400,2],
  ['所以，實際面積是9800平方公尺。',null,null,1500,3]]),1);
@@ -3826,6 +3826,31 @@ LSTEP.pg={f:S=>{S.stage(grFig([1,2,3,4]));S.prob('正方形放大以後，周長
 STEPNAME.pa='為什麼角不變';STEPNAME.pg='周長和面積的道理';
 LES_SET.e4=['s4','pa','s4q'];LES_SET.e6=['s6','pg','s6q'];
 
+/* ===== 放大、縮小的動態過程：原圖一邊移動、一邊長大（或縮小） ===== */
+function shapeGrow(r,i,j,ms,cb,lab){const sv=shpSv(r);if(!sv)return;j=j||0;const pa=sv.querySelector(`.sf[data-i="${j}"]`),pb=sv.querySelector(`.sf[data-i="${i}"]`);
+  const P=e=>e.getAttribute('points').trim().split(/\s+/).map(q=>q.split(',').map(Number));if(!pa||!pb||P(pa).length!==P(pb).length){shapeDraw(r,i,500,cb);return}
+  const A=P(pa),B=P(pb),W=Q=>Math.max(...Q.map(p=>p[0]))-Math.min(...Q.map(p=>p[0])),H=Q=>Math.max(...Q.map(p=>p[1]))-Math.min(...Q.map(p=>p[1])),kx=W(B)/W(A),ky=H(B)/H(A);
+  const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'polygon'),t=document.createElementNS(ns,'text');
+  g.setAttribute('fill',pb.getAttribute('fill'));g.setAttribute('fill-opacity','.75');g.setAttribute('stroke',K9.ink);g.setAttribute('stroke-width','2.5');g.setAttribute('stroke-dasharray','7 4');
+  t.setAttribute('text-anchor','middle');t.setAttribute('font-size','17');t.setAttribute('font-weight','900');t.setAttribute('fill',K9.r);t.setAttribute('stroke','#fff');t.setAttribute('stroke-width','4');t.setAttribute('paint-order','stroke');
+  sv.appendChild(g);sv.appendChild(t);
+  anim(ms||1900,tt=>{const e=ease(tt),Q=A.map((p,k)=>[p[0]+(B[k][0]-p[0])*e,p[1]+(B[k][1]-p[1])*e]);g.setAttribute('points',Q.map(p=>f1(p[0])+','+f1(p[1])).join(' '));
+    const cx=Q.reduce((a,p)=>a+p[0],0)/Q.length,cy=Q.reduce((a,p)=>a+p[1],0)/Q.length;t.setAttribute('x',f1(cx));t.setAttribute('y',f1(cy+6));
+    const fx=1+(kx-1)*e,fy=1+(ky-1)*e;let s='';
+    if(lab===false)s='';else if(typeof lab==='string')s=lab;else if(kx<.99||ky<.99)s='';else if(Math.abs(kx-ky)<.02)s=nk(fx)+'倍';else if(Math.abs(ky-1)<.02)s='橫'+nk(fx)+'倍';else if(Math.abs(kx-1)<.02)s='直'+nk(fy)+'倍';
+    t.textContent=s},()=>{g.remove();t.remove();shapeShow(r,i);tap8();cb&&cb()})}
+function cGrow(r,i,j,ms,cb){const sv=svQ(r,'circ');if(!sv)return;j=j||0;const a=sv.querySelector(`.cc[data-i="${j}"]`),b=sv.querySelector(`.cc[data-i="${i}"]`);if(!a||!b){cShow(r,i);return}
+  const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'circle'),t=document.createElementNS(ns,'text'),A=['cx','cy','r'].map(k=>+a.getAttribute(k)),B=['cx','cy','r'].map(k=>+b.getAttribute(k)),k=B[2]/A[2];
+  g.setAttribute('fill',b.getAttribute('fill'));g.setAttribute('fill-opacity','.75');g.setAttribute('stroke',K9.ink);g.setAttribute('stroke-width','2.5');g.setAttribute('stroke-dasharray','7 4');
+  t.setAttribute('text-anchor','middle');t.setAttribute('font-size','17');t.setAttribute('font-weight','900');t.setAttribute('fill',K9.r);t.setAttribute('stroke','#fff');t.setAttribute('stroke-width','4');t.setAttribute('paint-order','stroke');
+  sv.appendChild(g);sv.appendChild(t);
+  anim(ms||1900,tt=>{const e=ease(tt),C=A.map((v,n)=>v+(B[n]-v)*e);g.setAttribute('cx',f1(C[0]));g.setAttribute('cy',f1(C[1]));g.setAttribute('r',f1(C[2]));t.setAttribute('x',f1(C[0]));t.setAttribute('y',f1(C[1]-C[2]/2));t.textContent=k>=1?nk(1+(k-1)*e)+'倍':''},
+    ()=>{g.remove();t.remove();cShow(r,i);cb&&cb()})}
+/* 一連串的放大縮小：下一個圖，從上一個圖的大小長大（或縮小） */
+chainOn=function(r,i){const sv=sp8(r,'chain');if(!sv)return;const a=sv.querySelector(`.cha[data-i="${i-1}"]`);a&&a.setAttribute('opacity',1);
+  later(()=>{const g=sv.querySelector(`.chi[data-i="${i}"]`),p=sv.querySelector(`.chi[data-i="${i-1}"] rect`);if(!g)return;const q=g.querySelector('rect'),T=['x','y','width','height'].map(k=>+q.getAttribute(k)),F=['x','y','width','height'].map(k=>+p.getAttribute(k));
+    g.setAttribute('opacity',1);g.style.transition='none';anim(1500,tt=>{const e=ease(tt);['x','y','width','height'].forEach((k,n)=>q.setAttribute(k,f1(F[n]+(T[n]-F[n])*e)))},()=>tap8())},600)};
+
 TKW.length=0;TKW.push(
  {k:'要畫成',g:'邊長×倍數',c:'o',m:'問句問「長要畫成幾公分」，就是把原來的長，乘以放大或縮小的倍數。',e:'長7公分的長方形，畫2倍放大圖，長要畫成幾公分？',p:'7×2＝14'},
  {k:'幾分之一倍縮圖',g:'÷幾',c:'o',m:'[1/4]倍縮圖：每一條邊平分成4份，取其中的1份，就是除以4。',e:'長36公分的長方形，畫[1/4]倍縮圖，長要畫成幾公分？',p:'36÷4＝9'},
@@ -3872,9 +3897,9 @@ s1:{f:S=>{
   S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(3,2),c:0,nm:'原圖',show:true},{p:SHP.rect(6,2),off:[4,0],c:3,nm:'甲圖',show:false},{p:SHP.rect(3,4),off:[0,3],c:2,nm:'乙圖',show:false},{p:SHP.rect(6,4),off:[4,3],c:1,nm:'丙圖',show:false}],maxH:240}));
   S.prob('豆豆在動物園買了一張企鵝的明信片（原圖）。說說看，甲圖和原圖有什麼關係？乙圖呢？丙圖呢？甲、乙、丙三張圖，哪一張和原圖最像？');
   lsRun(S,[{t:'原圖的長有3格，寬有2格。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,3,K9.b);eq('原圖：長3格　寬2格')}},
-    {t:'甲圖的寬和原圖一樣，是2格；但是長放大為原圖的2倍，3乘以2，等於6格。所以甲圖看起來胖胖的。',gap:3600,on:(r,eq)=>{shapeDraw(r,1,700);eq('甲圖：長3×2＝6格　寬2格（沒變）')}},
-    {t:'乙圖的長和原圖一樣，是3格；但是寬放大為原圖的2倍，2乘以2，等於4格。所以乙圖看起來瘦瘦的。',gap:3600,on:(r,eq)=>{shapeDraw(r,2,700);eq('乙圖：長3格（沒變）　寬2×2＝4格')}},
-    {t:'丙圖的長和寬，都是原圖的2倍：長6格，寬4格。',gap:3600,on:(r,eq)=>{shapeDraw(r,3,700);eq('丙圖：長3×2＝6格　寬2×2＝4格')}},
+    {t:'甲圖的寬和原圖一樣，是2格；但是長放大為原圖的2倍，3乘以2，等於6格。所以甲圖看起來胖胖的。',gap:3600,on:(r,eq)=>{shapeGrow(r,1,0,2000);eq('甲圖：長3×2＝6格　寬2格（沒變）')}},
+    {t:'乙圖的長和原圖一樣，是3格；但是寬放大為原圖的2倍，2乘以2，等於4格。所以乙圖看起來瘦瘦的。',gap:3600,on:(r,eq)=>{shapeGrow(r,2,0,2000);eq('乙圖：長3格（沒變）　寬2×2＝4格')}},
+    {t:'丙圖的長和寬，都是原圖的2倍：長6格，寬4格。',gap:3600,on:(r,eq)=>{shapeGrow(r,3,0,2000);eq('丙圖：長3×2＝6格　寬2×2＝4格')}},
     {t:'丙圖和原圖的形狀一樣，只是變大了，所以丙圖和原圖最像。',on:(r,eq)=>EQ(eq,'丙圖和原圖最像 ✔')},
     {t:'像這樣，當丙圖的長和寬都是原圖的2倍時，我們說：丙圖是原圖的2倍放大圖。',on:(r,eq)=>eq('丙圖是原圖的<b>2倍放大圖</b>')},
     keyLine('same'),keyLine('all','還有：')],()=>S.ready());
@@ -3887,7 +3912,7 @@ s2:{f:S=>{
   S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(6,4),c:1,nm:'丙圖',show:true},{p:SHP.rect(3,2),off:[7,0],c:0,nm:'原圖',show:false}],maxH:200}));
   S.prob('丙圖的長和寬都是原圖的2倍，丙圖是原圖的2倍放大圖。反過來說，原圖是丙圖的幾倍縮圖？');
   lsRun(S,[{t:'丙圖的長是6格，寬是4格。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b);eq('丙圖：長6格　寬4格')}},
-    {t:'原圖的長是3格。把丙圖的長平分成2份，原圖的長就是其中的1份，是二分之一。',gap:3400,on:(r,eq)=>{shapeDraw(r,1,700);edgeSplit(r,0,0,2,K9.a);EQ(eq,'長：6×[1/2]＝3格')}},
+    {t:'原圖的長是3格。把丙圖的長平分成2份，原圖的長就是其中的1份，是二分之一。',gap:3400,on:(r,eq)=>{shapeGrow(r,1,0,2000);edgeSplit(r,0,0,2,K9.a);EQ(eq,'長：6×[1/2]＝3格')}},
     {t:'原圖的寬是2格，也是丙圖的寬4格的二分之一。',on:(r,eq)=>{edgeSplit(r,0,1,2,K9.g);EQ(eq,'寬：4×[1/2]＝2格')}},
     {t:'原圖的長和寬，都是丙圖的二分之一，所以原圖是丙圖的二分之一倍縮圖。',on:(r,eq)=>EQ(eq,'原圖是丙圖的<b>[1/2]倍縮圖</b>')},
     {t:'放大圖和縮圖是倒過來的：丙圖是原圖的2倍放大圖，原圖就是丙圖的二分之一倍縮圖。',on:(r,eq)=>EQ(eq,'丙圖 ×[1/2] → 原圖　　原圖 ×2 → 丙圖')},
