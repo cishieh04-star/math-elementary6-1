@@ -3268,10 +3268,15 @@ const DTL=(d,ask,swap)=>{const kws=d.kw.map(x=>`「${x}」`).join('、'),n=d.ev.
       evSet(r,`.eve[data-j="${j}"]`,`證據${j+1}：${tokH(e.u?d.u[0]+' 和 '+d.u[1]:(e.s||e.mk))} → ${tokH(e.m)}`)}})});
   L.push({t:`證據都找齊了，破案！${d.solve}。`,gap:1400,on:r=>evSet(r,'.evs','破案：'+tokH(d.solve))});
   if(d.ch)L.push({t:d.ch+'。',gap:1500,on:r=>{const e=r.querySelector('.evb .evs');if(e){e.insertAdjacentHTML('beforeend','<br>'+tokH(d.ch));try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}}lfx()}});
-  L.push({t:'接著，我們用圖再看一次。',gap:900,on:r=>{if(swap)later(()=>swap(r),1500)}});return L};
-const KQ=(id,name,prob,rows,fig,lines,ask)=>{STEPNAME[id]=name;const d=Object.assign({},KWD[id],DTE[id]);const kl=DTL(d,ask,r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,fig())});
-  if(lines[0]){const o=lines[0],f0=o.on;lines=[Object.assign({},o,{on:(r,eq)=>{if(r.querySelector('.kqf .evb'))kqSwap(r,fig());f0&&f0(r,eq)}}),...lines.slice(1)]}
-  LSTEP[id]={f:S=>{S.prob(prob);S.stage(kqStage(rows,evBoard(d)));lsRun(S,[{t:prob,gap:900},...kl,...lines],()=>S.ready())}}};
+  L.push({t:d.pr?'為什麼可以這樣想呢？我們先用圖，把道理看清楚。':'接著，我們用圖再看一次。',gap:900,on:r=>{if(swap)later(()=>swap(r),1500)}});return L};
+const PR={};
+const kqFirst=(o,pre)=>Object.assign({},o,{on:(r,eq)=>{pre(r);o.on&&o.on(r,eq)}});
+const KQ=(id,name,prob,rows,fig,lines,ask)=>{STEPNAME[id]=name;
+  LSTEP[id]={f:S=>{const pr=PR[id],d=Object.assign({pr:!!pr},KWD[id],DTE[id]);
+    const kl=DTL(d,ask,r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr?pr.fig():fig())});
+    let pl=[];if(pr){pl=pr.L.slice();pl[0]=kqFirst(pl[0],r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr.fig())});pl.push({t:'道理懂了，接著我們用圖，一步一步算。',gap:900})}
+    const ml=lines.slice();if(ml[0])ml[0]=kqFirst(ml[0],r=>{if(pr||r.querySelector('.kqf .evb'))kqSwap(r,fig())});
+    S.prob(prob);S.stage(kqStage(rows,evBoard(d)));lsRun(S,[{t:prob,gap:900},...kl,...pl,...ml],()=>S.ready())}}};
 /* 一句說明：[唸的話, 畫面算式, 圖的變動, 等多久, 亮第幾行] */
 const X=(t,e,f,g,ri)=>({t,gap:g==null?1100:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e));if(ri!=null)kqOn(r,ri)}});
 const XS=a=>a.map(x=>X(...x));
@@ -3617,6 +3622,209 @@ P('k25','25 用比值求實際面積','在比例尺是1：3000的地圖上，有
 LES_SET.kw=['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25'];
 LES_NAME.kw='看懂題目';CLS_CH.push('kw');
 function clsKw69(st){const ids=LES_SET.kw,steps=lessonSteps('kw'),names=ids.map(id=>STEPNAME[id]||'');st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps:ids.map((id,i)=>({at:i,name:STEPNAME[id]})),names})}
+
+/* ===== 原理動畫：讓它長大，自己發現道理 ===== */
+function anim(ms,f,done){const n=Math.max(1,Math.round(ms/33));for(let i=1;i<=n;i++)later(()=>{f(i/n);if(i===n&&done)done()},i*33)}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const svQ=(r,c)=>sp8(r,c);
+const nk=k=>Math.abs(k-Math.round(k))<.01?String(Math.round(k)):k.toFixed(1);
+
+/* A 角：兩條邊長大，角不變 */
+function angFig(deg){const vx=34,vy=214,L=56,a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);let s='';
+  /* 量角器 */
+  let tk='';for(let d=0;d<=180;d+=10){const x1=vx+40*Math.cos(d*Math.PI/180),y1=vy-40*Math.sin(d*Math.PI/180),x2=vx+(d%30?36:32)*Math.cos(d*Math.PI/180),y2=vy-(d%30?36:32)*Math.sin(d*Math.PI/180);tk+=`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="#adb5bd" stroke-width="1"/>`}
+  s+=`<path d="M${vx-40} ${vy} A40 40 0 0 1 ${vx+40} ${vy}Z" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5"/>${tk}`;
+  s+=`<path d="M${vx+24} ${vy} A24 24 0 0 0 ${f1(vx+24*c)} ${f1(vy-24*sn)}Z" fill="#d0bfff" stroke="${K9.v}" stroke-width="2"/>`;
+  s+=tx(vx+56*Math.cos(a/2),vy-56*Math.sin(a/2)+5,deg+'°',{cls:'agd',fs:16,col:K9.v,sw:3});
+  s+=`<line class="agg" x1="${f1(vx+L)}" y1="${vy}" x2="${f1(vx+L*c)}" y2="${f1(vy-L*sn)}" stroke="${K9.a}" stroke-width="2.5" stroke-dasharray="6 4" opacity="0" style="transition:opacity .5s"/>`;
+  s+=`<line class="ag2" x1="0" y1="0" x2="0" y2="0" stroke="${K9.g}" stroke-width="4" opacity="0" style="transition:opacity .5s"/>`;
+  s+=`<line class="ag0" x1="${vx}" y1="${vy}" x2="${f1(vx+L)}" y2="${vy}" stroke="${K9.r}" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<line class="ag1" x1="${vx}" y1="${vy}" x2="${f1(vx+L*c)}" y2="${f1(vy-L*sn)}" stroke="${K9.b}" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<circle cx="${vx}" cy="${vy}" r="4" fill="${K9.ink}"/>`;
+  s+=tx(vx+L+6,vy+20,'1倍',{cls:'agl0',fs:14,col:K9.r,sw:3,a:'start'})+tx(vx+L*c+6,vy-L*sn-6,'1倍',{cls:'agl1',fs:14,col:K9.b,sw:3,a:'start'});
+  s+=tx(0,0,'',{cls:'ag2t',fs:13,col:K9.g,sw:3,a:'start'});
+  /* 表格 */
+  const x0=262;s+=`<rect x="${x0-6}" y="16" width="118" height="${30+3*30}" rx="8" fill="#fff" stroke="#ced4da"/>`+tx(x0+24,38,'邊長',{fs:14,col:K9.ink,sw:2})+tx(x0+84,38,'角',{fs:14,col:K9.ink,sw:2});
+  [1,2,3].forEach((k,i)=>s+=`<g class="agt" data-i="${k}" opacity="0" style="transition:opacity .5s">${tx(x0+24,68+i*30,k+'倍',{fs:15,col:K9.r,sw:2})}${tx(x0+84,68+i*30,deg+'°',{fs:15,col:K9.v,sw:2})}</g>`);
+  return svg8(380,236,s,'angg',` data-k="1" data-deg="${deg}"`)}
+function angPos(sv,k){const deg=+sv.dataset.deg,a=deg*Math.PI/180,vx=34,vy=214,L=56*k,c=Math.cos(a),sn=Math.sin(a);
+  const b=sv.querySelector('.ag0'),r=sv.querySelector('.ag1'),l0=sv.querySelector('.agl0'),l1=sv.querySelector('.agl1');
+  b.setAttribute('x2',f1(vx+L));r.setAttribute('x2',f1(vx+L*c));r.setAttribute('y2',f1(vy-L*sn));
+  l0.setAttribute('x',f1(vx+L+6));l1.setAttribute('x',f1(vx+L*c+6));l1.setAttribute('y',f1(vy-L*sn-6));l0.textContent=l1.textContent=nk(k)+'倍'}
+function angGrow(r,k,ms){const sv=svQ(r,'angg');if(!sv)return;const k0=+sv.dataset.k;sv.dataset.k=k;anim(ms||1600,t=>angPos(sv,k0+(k-k0)*ease(t)),()=>{tap8();const d=sv.querySelector('.agd');POP(d)})}
+function angTbl(r,k){const sv=svQ(r,'angg');if(!sv)return;const g=sv.querySelector(`.agt[data-i="${k}"]`);if(g){g.setAttribute('opacity',1);tap8()}}
+function angClose(r){const sv=svQ(r,'angg');if(!sv)return;const k=+sv.dataset.k,b=sv.querySelector('.ag0'),c=sv.querySelector('.ag1'),e=sv.querySelector('.ag2'),t=sv.querySelector('.ag2t');
+  e.setAttribute('x1',b.getAttribute('x2'));e.setAttribute('y1',b.getAttribute('y2'));e.setAttribute('x2',c.getAttribute('x2'));e.setAttribute('y2',c.getAttribute('y2'));e.setAttribute('opacity',1);
+  sv.querySelector('.agg').setAttribute('opacity',1);const mx=(+b.getAttribute('x2')+ +c.getAttribute('x2'))/2,my=(+b.getAttribute('y2')+ +c.getAttribute('y2'))/2;t.setAttribute('x',f1(mx+8));t.setAttribute('y',f1(my));t.textContent=`第三條邊也是${nk(k)}倍`;tap8()}
+
+/* B、C 正方形長大：周長和面積 */
+function grFig(ks){const mk=Math.max(...ks),cs=Math.min(40,168/mk),x0=20,yb=200;let s=`<g class="grc"></g><rect class="gro" x="${x0}" y="${f1(yb-cs)}" width="${f1(cs)}" height="${f1(cs)}" fill="none" stroke="${K9.b}" stroke-width="3"/><g class="grs"></g>`;
+  s+=tx(x0,yb+22,'正方形',{fs:14,col:K9.b,sw:3,a:'start'})+tx(x0+70,yb+22,'',{cls:'grn',fs:14,col:K9.r,sw:3,a:'start'});
+  const tx0=214,rw=26;s+=`<rect class="grtb" x="${tx0}" y="14" width="162" height="${30+ks.length*rw}" rx="8" fill="#fff" stroke="#ced4da"/>`+tx(tx0+26,36,'邊長',{fs:13,col:K9.ink,sw:2})+tx(tx0+80,36,'周長',{fs:13,col:K9.ink,sw:2})+tx(tx0+134,36,'面積',{fs:13,col:K9.ink,sw:2});
+  s+=`<rect class="grhp" x="${tx0+56}" y="20" width="48" height="${24+ks.length*rw}" rx="6" fill="none" stroke="${K9.g}" stroke-width="3" opacity="0" style="transition:opacity .5s"/><rect class="grha" x="${tx0+110}" y="20" width="48" height="${24+ks.length*rw}" rx="6" fill="none" stroke="${K9.r}" stroke-width="3" opacity="0" style="transition:opacity .5s"/>`;
+  ks.forEach((k,i)=>{const y=62+i*rw;s+=`<g class="grt" data-k="${k}" opacity="0" style="transition:opacity .5s">${tx(tx0+26,y,k+'倍',{fs:14,col:K9.b,sw:2})}${tx(tx0+80,y,k+'倍',{fs:14,col:K9.g,sw:2})}${tx(tx0+134,y,(k===1?'1':k+'×'+k+'＝'+k*k)+'倍',{fs:12.5,col:K9.r,sw:2})}</g>`});
+  return svg8(380,232,s,'grow',` data-k="1" data-cs="${f1(cs)}"`)}
+function grCells(sv,k,ms,done){if(!sv)return;const cs=+sv.dataset.cs,x0=20,yb=200,g=sv.querySelector('.grc'),n=sv.querySelector('.grn');g.innerHTML='';let h='';
+  for(let i=0;i<k;i++)for(let j=0;j<k;j++)h+=`<rect data-k="${i*k+j}" x="${f1(x0+j*cs)}" y="${f1(yb-(i+1)*cs)}" width="${f1(cs)}" height="${f1(cs)}" fill="#fff" stroke="#a5d8ff" stroke-width="1.3" style="transition:fill .25s"/>`;g.innerHTML=h;
+  const R=[...g.querySelectorAll('rect')],st=Math.max(40,(ms||1600)/R.length);R.forEach((e,i)=>later(()=>{e.setAttribute('fill',(Math.floor(i/k)+i%k)%2?'#a5d8ff':'#d0ebff');n.textContent=`面積：${i+1}格`;if(i%k===k-1)tap8()},i*st));
+  later(()=>{n.textContent=`面積：${k}×${k}＝${k*k}格`;done&&done()},R.length*st+200)}
+function grSides(sv,k){const cs=+sv.dataset.cs,x0=20,yb=200,S=cs*k,g=sv.querySelector('.grs');let h='';
+  for(let j=1;j<k;j++)h+=`<line x1="${f1(x0+j*cs)}" y1="${f1(yb-S-5)}" x2="${f1(x0+j*cs)}" y2="${f1(yb-S+5)}" stroke="${K9.g}" stroke-width="2.5"/><line x1="${f1(x0+S-5)}" y1="${f1(yb-j*cs)}" x2="${f1(x0+S+5)}" y2="${f1(yb-j*cs)}" stroke="${K9.g}" stroke-width="2.5"/>`;
+  h+=tx(x0+S/2,yb-S-9,`${k}個`,{fs:12.5,col:K9.g,sw:3})+tx(x0+S+8,yb-S/2+4,`${k}個`,{fs:12.5,col:K9.g,sw:3,a:'start'});g.innerHTML=h}
+function grTo(r,k,ms){const sv=svQ(r,'grow');if(!sv)return;const k0=+sv.dataset.k,cs=+sv.dataset.cs,o=sv.querySelector('.gro');sv.dataset.k=k;sv.querySelector('.grs').innerHTML='';sv.querySelector('.grc').innerHTML='';
+  anim(900,t=>{const S=cs*(k0+(k-k0)*ease(t));o.setAttribute('width',f1(S));o.setAttribute('height',f1(S));o.setAttribute('y',f1(200-S))},()=>{tap8();grSides(sv,k);later(()=>grCells(sv,k,ms),500)})}
+function grRow(r,k){const sv=svQ(r,'grow');if(!sv)return;const g=sv.querySelector(`.grt[data-k="${k}"]`);if(g){g.setAttribute('opacity',1);tap8()}}
+function grHL(r,w){const sv=svQ(r,'grow');if(!sv)return;sv.querySelector(w==='p'?'.grhp':'.grha').setAttribute('opacity',1);tap8()}
+
+/* D 縮小再長大 */
+function rgFig(o){const W0=o.w||210,H0=o.h||126,x0=30,yb=180;let s=`<rect x="${x0}" y="${yb-H0}" width="${W0}" height="${H0}" fill="none" stroke="${K9.b}" stroke-width="2" stroke-dasharray="7 5"/>`+tx(x0+W0+8,yb-H0+16,o.big||'乙圖',{fs:14,col:K9.b,sw:3,a:'start'});
+  s+=`<rect class="rgr" x="${x0}" y="${yb-H0}" width="${W0}" height="${H0}" fill="#ffd8a8" stroke="${K9.a}" stroke-width="3"/>`+tx(x0+W0/2,yb-H0/2+6,o.big||'乙圖',{cls:'rgl',fs:16,col:K9.a,sw:3});
+  s+=`<g class="rgm"></g>`+tx(x0,yb+40,'',{cls:'rgt',fs:15,col:K9.r,sw:3,a:'start'});
+  return svg8(380,228,s,'rgro',` data-s="1" data-w="${W0}" data-h="${H0}"`)}
+function rgTo(r,s1,lab,ms,note){const sv=svQ(r,'rgro');if(!sv)return;const s0=+sv.dataset.s,W0=+sv.dataset.w,H0=+sv.dataset.h,x0=30,yb=180,e=sv.querySelector('.rgr'),l=sv.querySelector('.rgl');sv.dataset.s=s1;
+  anim(ms||1300,t=>{const s=s0+(s1-s0)*ease(t),w=W0*s,h=H0*s;e.setAttribute('width',f1(w));e.setAttribute('height',f1(h));e.setAttribute('y',f1(yb-h));l.setAttribute('x',f1(x0+w/2));l.setAttribute('y',f1(yb-h/2+6))},()=>{l.textContent=lab;POP(l);tap8();if(note!=null)sv.querySelector('.rgt').textContent=note})}
+function rgMarks(r,n){const sv=svQ(r,'rgro');if(!sv)return;const W0=+sv.dataset.w,x0=30,yb=180,g=sv.querySelector('.rgm');let h='';for(let j=1;j<=n;j++)h+=`<line x1="${f1(x0+W0*j/n)}" y1="${yb-6}" x2="${f1(x0+W0*j/n)}" y2="${yb+6}" stroke="${K9.r}" stroke-width="3"/>`+tx(x0+W0*(j-.5)/n,yb+18,`${j}`,{fs:12,col:K9.r,sw:2});g.innerHTML=h;tap8()}
+
+/* E 一小段：長大、平分、留下 */
+function chsFig(n,o){o=o||{};const x0=20,w=Math.min(56,340/n);let s=tx(x0,26,o.cap||'',{cls:'cht',fs:14,col:K9.ink,sw:3,a:'start'});
+  for(let j=0;j<n;j++)s+=`<rect class="chs" data-j="${j}" x="${f1(x0+j*w)}" y="60" width="${f1(w-3)}" height="30" rx="4" fill="${j?'#fff':'#ffd8a8'}" stroke="${K9.a}" stroke-width="2" opacity="${j?0:1}" style="transition:opacity .35s,fill .4s"/>`+tx(x0+j*w+w/2,80,String(j+1),{cls:'chn',data:` data-j="${j}"`,fs:13,col:K9.ink,sw:2,op:j?0:1});
+  s+=`<g class="chb"></g>`;return svg8(380,150,s,'chs9',` data-w="${f1(w)}"`)}
+function chShow(r,a,b,cap){const sv=svQ(r,'chs9');if(!sv)return;if(cap)sv.querySelector('.cht').textContent=cap;for(let j=a;j<b;j++)later(()=>{const e=sv.querySelector(`.chs[data-j="${j}"]`),t=sv.querySelector(`.chn[data-j="${j}"]`);e&&e.setAttribute('opacity',1);e&&e.setAttribute('fill','#ffd8a8');t&&t.setAttribute('opacity',1);tap8()},(j-a)*420)}
+function chGroup(r,n,g){const sv=svQ(r,'chs9');if(!sv)return;const w=+sv.dataset.w,x0=20,b=sv.querySelector('.chb');let h='';
+  for(let k=0;k<n/g;k++){later(()=>{for(let j=k*g;j<(k+1)*g;j++){const e=sv.querySelector(`.chs[data-j="${j}"]`);e&&e.setAttribute('fill',CCL[k*2%9])}const x1=x0+k*g*w,x2=x0+(k+1)*g*w-3;b.insertAdjacentHTML('beforeend',`<path d="M${f1(x1)} 98 v8 H${f1(x2)} v-8" fill="none" stroke="${K9.p}" stroke-width="2.5"/>`+tx((x1+x2)/2,124,`第${k+1}組`,{fs:13,col:K9.p,sw:3}));tap8()},k*600)}}
+function chKeep(r,a,b,lab){const sv=svQ(r,'chs9');if(!sv)return;sv.querySelectorAll('.chs').forEach(e=>{const j=+e.dataset.j;if(j<a||j>=b)e.setAttribute('opacity',.15)});sv.querySelectorAll('.chn').forEach(e=>{const j=+e.dataset.j;if(j<a||j>=b)e.setAttribute('opacity',.15)});if(lab)sv.querySelector('.cht').textContent=lab;tap8()}
+
+/* F 半徑轉半圈，變成直徑 */
+function rdFig(){const cx=150,cy=112,R=80;let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#e7f5ff" stroke="${K9.b}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="4" fill="${K9.ink}"/>`;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="${K9.r}" stroke-width="5" stroke-linecap="round"/>`+tx(cx+R/2,cy-10,'半徑',{fs:14,col:K9.r,sw:3});
+  s+=`<line class="rd2" x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="${K9.a}" stroke-width="5" stroke-linecap="round" opacity="0"/>`+tx(cx-R/2,cy-10,'半徑',{cls:'rd2t',fs:14,col:K9.a,sw:3,op:0});
+  s+=`<g class="rdd" opacity="0" style="transition:opacity .5s"><path d="M${cx-R} ${cy+16} v8 H${cx+R} v-8" fill="none" stroke="${K9.g}" stroke-width="2.5"/>${tx(cx,cy+44,'直徑＝半徑＋半徑＝2個半徑',{fs:14,col:K9.g,sw:3})}</g>`;
+  return svg8(380,212,s,'rdg')}
+function rdSpin(r){const sv=svQ(r,'rdg');if(!sv)return;const e=sv.querySelector('.rd2'),cx=150,cy=112,R=80;e.setAttribute('opacity',1);
+  anim(1600,t=>{const a=Math.PI*ease(t);e.setAttribute('x2',f1(cx+R*Math.cos(a)));e.setAttribute('y2',f1(cy+R*Math.sin(a)))},()=>{sv.querySelector('.rd2t').setAttribute('opacity',1);tap8()})}
+function rdDia(r){const sv=svQ(r,'rdg');if(!sv)return;sv.querySelector('.rdd').setAttribute('opacity',1);tap8()}
+
+/* G 比例尺：地圖上的1公分，長大成實際的長度 */
+function stFig(rows,o){o=o||{};let s=tx(16,22,o.w||'地圖上',{fs:13,col:K9.a,sw:3,a:'start'})+tx(150,22,'實際',{fs:13,col:K9.b,sw:3,a:'start'});
+  rows.forEach((x,i)=>{const y=40+i*52,m=typeof x.m==='number'?x.m:0;let b='';for(let j=0;j<m;j++)b+=`<rect x="${16+j*20}" y="${y}" width="17" height="22" rx="3" fill="#ffd8a8" stroke="${K9.a}" stroke-width="2"/>`;if(!m)b+=tx(40,y+17,x.m,{fs:15,col:K9.a,sw:3});
+    s+=`<g class="stg" data-i="${i}" opacity="0" style="transition:opacity .4s">${b}${tx(16,y+40,x.ml||(m+'公分'),{fs:12,col:K9.a,sw:2,a:'start'})}<rect class="stb" data-i="${i}" x="150" y="${y}" width="0" height="22" rx="3" fill="#a5d8ff" stroke="${K9.b}" stroke-width="2" data-w="${x.w||220}"/>${tx(156,y+40,x.t,{cls:'stt',data:` data-i="${i}"`,fs:12.5,col:K9.b,sw:2,a:'start',op:0,st:'transition:opacity .4s'})}<path d="M${m?Math.max(36,16+m*20)+4:70} ${y+11} H142" stroke="${K9.r}" stroke-width="2" stroke-dasharray="4 3"/>${tx(108,y-2,o.op||'',{fs:12,col:K9.r,sw:2})}</g>`});
+  return svg8(380,40+rows.length*52,s,'stg9')}
+function stOn(r,i){const sv=svQ(r,'stg9');if(!sv)return;const g=sv.querySelector(`.stg[data-i="${i}"]`);if(!g)return;g.setAttribute('opacity',1);const b=g.querySelector('.stb'),W=+b.dataset.w;
+  later(()=>anim(1200,t=>b.setAttribute('width',f1(W*ease(t))),()=>{g.querySelector('.stt').setAttribute('opacity',1);tap8()}),400)}
+
+/* H 看的範圍：螢幕一樣大，往外拉 */
+function rgnFig(){const W=380,H=230,fx=110,fy=40,fw=160,fh=100,cx=fx+fw/2,cy=fy+fh/2;let g='';
+  g+=`<rect x="${cx-2000}" y="${cy-1200}" width="4000" height="2400" fill="#ebfbee"/>`;
+  g+=`<rect x="${cx-480}" y="${cy-300}" width="960" height="600" rx="20" fill="#fff9db" stroke="#fab005" stroke-width="10"/>`+tx(cx,cy-230,'學校',{fs:80,col:'#e67700',sw:8});
+  g+=`<rect x="${cx-78}" y="${cy-48}" width="156" height="96" fill="#fff" stroke="${K9.b}" stroke-width="3"/>`+tx(cx,cy-30,'教室',{fs:15,col:K9.b,sw:3});
+  for(let i=0;i<2;i++)for(let j=0;j<4;j++)g+=emo(cx-54+j*36,cy-4+i*30,'🪑',20);
+  g+=`<ellipse cx="${cx-300}" cy="${cy+60}" rx="140" ry="190" fill="#ffc9c9" stroke="#e03131" stroke-width="10"/><ellipse cx="${cx-300}" cy="${cy+60}" rx="80" ry="130" fill="#b2f2bb"/>`+tx(cx-300,cy+80,'操場',{fs:60,col:'#c92a2a',sw:6});
+  [[300,-120],[330,150],[-150,-220],[150,230]].forEach(([x,y])=>g+=emo(cx+x,cy+y,'🌳',90)+tx(cx+x,cy+y+80,'樹',{fs:44,col:'#2b8a3e',sw:5}));
+  g+=emo(cx+700,cy-80,'🏠',120)+tx(cx+700,cy+40,'房子',{fs:50,col:K9.ink,sw:5})+emo(cx-750,cy-200,'🏪',110)+tx(cx-750,cy-90,'商店',{fs:50,col:K9.ink,sw:5});
+  let s=`<defs><clipPath id="rgnc"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="6"/></clipPath></defs><g clip-path="url(#rgnc)"><g class="rgng" transform="translate(${cx} ${cy}) scale(1) translate(${-cx} ${-cy})">${g}</g></g>`;
+  s+=`<rect x="${fx-8}" y="${fy-8}" width="${fw+16}" height="${fh+16}" rx="12" fill="none" stroke="${K9.ink}" stroke-width="5"/>`+tx(cx,fy+fh+30,'手機螢幕（一樣大）',{fs:13,col:K9.ink,sw:3});
+  s+=tx(cx,24,'比例尺 1：100',{cls:'rgns',fs:16,col:K9.r,sw:3})+tx(cx,fy+fh+52,'螢幕寬10公分 → 實際10公尺',{cls:'rgnt',fs:13,col:K9.b,sw:3});
+  return svg8(W,H,s,'rgn9',` data-s="1"`)}
+function rgnZoom(r,s1,lab,t2,ms){const sv=svQ(r,'rgn9');if(!sv)return;const s0=+sv.dataset.s,g=sv.querySelector('.rgng'),cx=190,cy=90;sv.dataset.s=s1;
+  anim(ms||2200,t=>{const s=s0+(s1-s0)*ease(t);g.setAttribute('transform',`translate(${cx} ${cy}) scale(${s.toFixed(3)}) translate(${-cx} ${-cy})`)},()=>{const l=sv.querySelector('.rgns');l.textContent=lab;POP(l);sv.querySelector('.rgnt').textContent=t2;tap8()})}
+
+/* I 周長拉成一條線，再對折 */
+function unFig(){const x0=40,y0=16,L=150,Wd=90;let s=`<rect x="${x0}" y="${y0}" width="${L}" height="${Wd}" fill="#e7f5ff" stroke="${K9.b}" stroke-width="2"/>`+tx(x0+L/2,y0-2,'長',{fs:13,col:K9.r,sw:3})+tx(x0+L+12,y0+Wd/2+5,'寬',{fs:13,col:K9.g,sw:3})+tx(x0+L/2,y0+Wd+16,'長',{fs:13,col:K9.r,sw:3})+tx(x0-12,y0+Wd/2+5,'寬',{fs:13,col:K9.g,sw:3});
+  const u=0.62,segs=[['長',L*u,K9.r],['寬',Wd*u,K9.g],['長',L*u,K9.r],['寬',Wd*u,K9.g]],y=150;let x=20;
+  segs.forEach(([n,w,c],i)=>{s+=`<g class="uns" data-i="${i}" opacity="0" style="transition:opacity .4s"><line x1="${f1(x)}" y1="${y}" x2="${f1(x+w-3)}" y2="${y}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>${tx(x+w/2,y-10,n,{fs:13,col:c,sw:3})}</g>`;x+=w});
+  const half=(L+Wd)*u;s+=`<g class="unh" opacity="0" style="transition:opacity .5s"><path d="M20 ${y+10} v8 H${f1(20+half-3)} v-8" fill="none" stroke="${K9.p}" stroke-width="2"/>${tx(20+half/2,y+34,'一半：長＋寬',{fs:13,col:K9.p,sw:3})}<path d="M${f1(20+half)} ${y+10} v8 H${f1(20+2*half-3)} v-8" fill="none" stroke="${K9.p}" stroke-width="2"/>${tx(20+half*1.5,y+34,'一半：長＋寬',{fs:13,col:K9.p,sw:3})}</g>`;
+  s+=tx(20,y+60,'周長 ÷ 2 ＝ 長 ＋ 寬',{cls:'unt',fs:15,col:K9.r,sw:3,a:'start',op:0,st:'transition:opacity .5s'});
+  return svg8(380,222,s,'unr')}
+function unRoll(r){const sv=svQ(r,'unr');if(!sv)return;[0,1,2,3].forEach(i=>later(()=>{sv.querySelector(`.uns[data-i="${i}"]`).setAttribute('opacity',1);tap8()},i*600))}
+function unHalf(r){const sv=svQ(r,'unr');if(!sv)return;sv.querySelector('.unh').setAttribute('opacity',1);later(()=>{sv.querySelector('.unt').setAttribute('opacity',1);tap8()},800);tap8()}
+
+/* ---------- 每一題的原理 ---------- */
+const PA=n=>({fig:()=>angFig(50),L:XS([
+ ['這裡有一個角，兩條邊都是1倍。用量角器量一量，這個角是50度。','邊長1倍　角50°',r=>angTbl(r,1),1300],
+ [`我們讓兩條邊一起長大成2倍。……量一量，還是50度！`,'邊長2倍　角50°',r=>{angGrow(r,2);later(()=>angTbl(r,2),1700)},2600],
+ ['再長大成3倍。……量一量，還是50度！','邊長3倍　角50°',r=>{angGrow(r,3);later(()=>angTbl(r,3),1700)},2600],
+ ['邊變長了，可是兩條邊張開的大小沒有變，所以角的大小也沒有變。','角的大小，看兩條邊張開多少，不是看邊有多長',null,1500],
+ ['把兩條邊的尾端連起來，就變成三角形。第三條邊，也剛好變成3倍，這就是三角形的3倍放大圖。',`三角形每一條邊都×3，角還是50°`,r=>angClose(r),1800],
+ [n||'所以，放大圖的每一條邊，都長大一樣的倍數，每個角的大小都不變。',null,null,1500]])});
+PR.k05=PA('所以，正三角形放大以後，每個角的大小都不變，還是60度。');
+PR.k07=PA('所以，丙圖放大以後，每個角都和丁圖的對應角一樣大。一樣大，就是1倍，沒有變大，也沒有變小。');
+const PG=(ks,end)=>({fig:()=>grFig(ks),L:[
+ X('先看一個邊長1倍的正方形：周長是1倍，面積是1格。','邊長1倍：周長1倍，面積1格',r=>{grCells(svQ(r,'grow'),1,300);grRow(r,1)},1300),
+ ...ks.slice(1).map((k,i)=>X(i===0?`讓正方形長大成${k}倍：每一條邊都是${k}個，周長也是${k}倍。數一數格子，一排${k}格，有${k}排，一共${k*k}格。`:`正方形長大成${k}倍：周長是${k}倍；面積一排${k}格，有${k}排，一共${k*k}格。`,
+   `邊長${k}倍：周長${k}倍，面積${k}×${k}＝${k*k}格`,r=>{grTo(r,k,Math.min(2600,k*k*160));later(()=>grRow(r,k),900+500+Math.min(2600,k*k*160))},Math.min(2600,k*k*160)+900)),
+ X('看表格的綠色：正方形的周長，和邊長變一樣的倍數。','周長：和邊長一樣的倍數',r=>grHL(r,'p'),1300),
+ X('看表格的紅色：面積是長和寬都變大，所以是倍數乘以倍數。','面積：倍數×倍數',r=>grHL(r,'a'),1400),
+ X(end,null,null,1500)]});
+PR.k06=PG([1,2,3,4],'甲正方形是乙正方形的4倍放大圖，周長是4倍，面積是4乘以4，等於16倍。');
+PR.k11=PG([1,2,3],'丙是甲的6倍放大圖，周長就是6倍，面積就是6乘以6，等於36倍。');
+PR.k12=PG([1,2,3,5],'正方形的每邊長放大5倍，面積就變成5乘以5，等於25倍。');
+PR.k08={fig:()=>rgFig({big:'乙圖'}),L:XS([
+ ['虛線是乙圖。乙圖的每一條邊，平分成3份，只留其中的1份，縮成三分之一，就變成甲圖。','乙圖 ×[1/3] → 甲圖',r=>{rgMarks(r,3);later(()=>rgTo(r,1/3,'甲圖',1600,'縮成三分之一'),600)},2600],
+ ['現在讓甲圖長大：長大成2倍……','甲圖 ×2',r=>rgTo(r,2/3,'2倍',1200,'甲圖長大成2倍'),1800],
+ ['長大成3倍，剛好變回乙圖！','甲圖 ×3 → 乙圖',r=>rgTo(r,1,'3倍＝乙圖',1200,'甲圖長大成3倍，變回乙圖'),1800],
+ ['縮成三分之一，要長大3倍才能變回來。所以，乙圖是甲圖的3倍放大圖。乙圖比甲圖大，倍數一定比1大。','[1/3]倍縮圖 ↔ 3倍放大圖',null,1500]])};
+PR.k02={fig:()=>rgFig({big:'原圖'}),L:XS([
+ ['虛線是原來的長方形。四分之一倍縮圖，就是長方形的每一條邊，平分成4份，只留其中的1份。','每一條邊 ×[1/4]',r=>{rgMarks(r,4);later(()=>rgTo(r,1/4,'縮圖',1600,'縮成四分之一'),600)},2600],
+ ['讓縮圖長回去：2倍、3倍、4倍，剛好變回原圖。','縮圖 ×4 → 原圖',r=>{rgTo(r,2/4,'2倍',800);later(()=>rgTo(r,3/4,'3倍',800),1000);later(()=>rgTo(r,1,'4倍',800,'長大4倍，變回原圖'),2000)},3000],
+ ['所以，縮成四分之一，每一條邊都是原來的4份裡的1份，算的時候就是除以4。','×[1/4] 就是 ÷4',null,1500]])};
+PR.k09={fig:()=>chsFig(6,{cap:'甲圖的邊：1小段'}),L:XS([
+ ['甲圖的邊，我們畫成1小段。','甲圖：1小段',null,1100],
+ ['乙圖是甲圖的6倍放大圖：1小段長大成6小段。','乙圖：6小段',r=>chShow(r,1,6,'乙圖的邊：6小段'),2600],
+ ['丙圖是乙圖的三分之一：把6小段平分成3組，每組2小段。','6小段平分成3組',r=>chGroup(r,6,2),2200],
+ ['只留下其中的1組，就是丙圖的邊：2小段。','丙圖：2小段',r=>chKeep(r,0,2,'丙圖的邊：2小段'),1400],
+ ['丙圖2小段，甲圖1小段，所以丙圖是甲圖的2倍。先長大6倍，再留下三分之一，就是6乘以三分之一，等於2。','6×[1/3]＝2',null,1600]])};
+PR.k11.L.unshift(...XS([
+ ['甲的邊，我們畫成1小段。乙是甲的2倍：長大成2小段。','甲：1小段　乙：2小段',r=>chShow(r,1,2,'乙的邊：2小段'),2200],
+ ['丙是乙的3倍：2小段變成3組，每組2小段，一共6小段。所以丙是甲的2乘以3，等於6倍。','丙：2×3＝6小段',r=>{chShow(r,2,6,'丙的邊：6小段');later(()=>chGroup(r,6,2),1800)},3600],
+ ['丙是甲的6倍放大圖。再來看，周長和面積會變幾倍？我們讓正方形長大來看看。',null,r=>kqSwap(r,grFig([1,2,3])),1200]]));
+{const f=PR.k11.L;PR.k11.fig=()=>chsFig(6,{cap:'甲的邊：1小段'});f[3]=kqFirst(f[3],r=>{if(!svQ(r,'grow'))kqSwap(r,grFig([1,2,3]))})}
+const PF={fig:()=>rdFig(),L:XS([
+ ['圓的半徑，是從圓心到圓周的一條線。','半徑：圓心到圓周',null,1100],
+ ['把半徑繞著圓心，轉半圈……','半徑轉半圈',r=>rdSpin(r),2200],
+ ['兩條半徑接起來，就是直徑。直徑是2個半徑。','直徑＝2個半徑',r=>rdDia(r),1400],
+ ['半徑只有直徑的一半。拿半徑去比直徑，就像拿半條繩子去比一整條繩子，不公平。所以要先換成一樣的，都看直徑，再來比。','要比，就要用一樣的：直徑比直徑',null,1800]])};
+PR.k10=PF;PR.k14=PF;
+const PS=(k,rows,end,w)=>{w=w||'地圖上';return{fig:()=>stFig(rows,{op:'×'+k,w}),L:[
+ X(`比例尺1比${k}，意思是：${w}的1公分，就是實際的${k}公分。我們讓${w}的1公分長大看看。`,`${w}1公分 → 實際${k}公分`,r=>stOn(r,0),2200),
+ X(`${w}2公分，就是2個${k}公分。`,`2公分 → 2個${k}公分`,r=>stOn(r,1),2200),
+ X(end[0],end[1],r=>stOn(r,2),2200),
+ X(end[2],null,null,1500)]}};
+PR.k15=PS('600000',[{m:1,t:'600000公分',w:70},{m:2,t:'2個600000公分',w:140},{m:'12',ml:'12公分',t:'12個600000公分',w:226}],['地圖上12公分，就是12個600000公分。','12公分 → 12個600000公分','從地圖上的長度算實際的長度，有幾公分，就有幾個600000公分，所以用乘的。']);
+PR.k17=PS('2400',[{m:1,t:'2400公分',w:70},{m:2,t:'2個2400公分',w:140},{m:'26.5',ml:'26.5公分',t:'26.5個2400公分',w:226}],['模型高26.5公分，就是26.5個2400公分。','26.5公分 → 26.5個2400公分','從模型算真的高度，所以用乘的。'],'模型上');
+PR.k19=PS('3500',[{m:1,t:'3500公分',w:70},{m:2,t:'2個3500公分',w:140},{m:4,t:'4個3500公分',w:226}],['地圖上的長4公分，就是4個3500公分。','4公分 → 4個3500公分','長和寬都要這樣算，算出實際的長和寬，才能算面積。']);
+PR.k16=PS('5000',[{m:1,t:'5000公分',w:70},{m:2,t:'2個5000公分',w:140},{m:'？',ml:'？公分',t:'350000公分裡有幾個5000公分？',w:226}],['倒過來：大橋實際是350000公分，要看裡面有幾個5000公分，就是縮圖上的幾公分。','350000公分裡有幾個5000公分？','從實際的長度算縮圖上的長度，要看有幾個5000公分，所以用除的。'],'縮圖上');
+PR.k22=PS('3000',[{m:1,t:'3000公分',w:70},{m:2,t:'2個3000公分',w:140},{m:'30',ml:'30公分',t:'30個3000公分',w:226}],['第一張地圖上30公分，就是30個3000公分，這是實際的距離。','30公分 → 30個3000公分','先用乘的算出實際距離；再換到1比5000的地圖，要看實際距離裡有幾個5000公分，用除的。']);
+PR.k13={fig:()=>stFig([{m:5,t:'1000公尺',w:226},{m:5,t:'100000公分',w:226},{m:1,t:'？公分',w:46}],{op:'→'}),L:XS([
+ ['地圖上5公分，表示實際1000公尺。','地圖上5公分 → 實際1000公尺',r=>stOn(r,0),2200],
+ ['比例尺是在比圖上和實際的長度，單位一定要一樣，就像比身高，不能一個用公分、一個用公尺。1000公尺換成公分，是100000公分。','單位要一樣：1000公尺＝100000公分',r=>stOn(r,1),2600],
+ ['比例尺要問的是：地圖上1公分，表示實際幾公分？把地圖上5公分，平分成5份，就是1公分。','地圖上1公分 → 實際？公分',r=>stOn(r,2),2200]])};
+PR.k20={fig:()=>rgnFig(),L:XS([
+ ['手機螢幕寬10公分。比例尺1比100：螢幕上1公分是實際100公分，10公分就是實際1000公分，也就是10公尺，剛好看到一間教室，每一張椅子都看得清清楚楚。','1：100　10公分 → 10公尺',null,2000],
+ ['把比例尺換成1比500，螢幕一樣大，我們把地圖往外拉……','1：500',r=>rgnZoom(r,.2,'比例尺 1：500','螢幕寬10公分 → 實際50公尺',3000),3800],
+ ['螢幕上10公分，變成實際5000公分，就是50公尺。看到了學校、操場、樹和房子，看的範圍變大了；可是教室變得好小，椅子都看不清楚，比較簡略。','1：500　10公分 → 50公尺',null,2000],
+ ['所以，比例尺後面的數越大，螢幕裡裝的地方越多，範圍越大、越簡略；後面的數越小，範圍越小、越詳細。',null,null,1600]])};
+PR.k21={fig:()=>stFig([{m:'10',ml:'客機模型10公分',t:'10個36公分',w:226},{m:'10',ml:'戰鬥機模型10公分',t:'10個24公分',w:150}],{op:'長大',w:'模型'}),L:XS([
+ ['兩個模型一樣大，都是10公分。客機模型是1比36：模型的1公分，長大成真的客機36公分。','客機：每1公分長大成36公分',r=>stOn(r,0),2400],
+ ['戰鬥機模型是1比24：模型的1公分，只長大成24公分。','戰鬥機：每1公分長大成24公分',r=>stOn(r,1),2400],
+ ['模型一樣大，比例尺後面的數越大，長大越多倍，真的東西就越大。',null,null,1500]])};
+PR.k24={fig:()=>grFig([1,2,3]),L:XS([
+ ['我們先想一想：影印機放大，是長和寬一起放大。用正方形來看，邊長變2倍，面積變幾倍？','',r=>{grCells(svQ(r,'grow'),1,300);grRow(r,1)},1400],
+ ['正方形長大成2倍，面積是2乘以2，等於4格；長大成3倍，面積是3乘以3，等於9格。','邊長2倍 → 面積4倍　邊長3倍 → 面積9倍',r=>{grTo(r,2,700);grRow(r,2);later(()=>{grTo(r,3,1300);grRow(r,3)},2400)},4800],
+ ['所以邊長的倍數和面積的倍數不一樣。影印機要輸入的放大倍率，是邊長的倍數，不是面積的倍數。','放大倍率＝邊長的倍數',r=>grHL(r,'p'),1800]])};
+PR.k18={fig:()=>grFig([1,2,3]),L:XS([
+ ['我們先想一想：長方形縮小的時候，長和寬都要縮小。我們用正方形來看，邊長變2倍，面積是幾倍？','',r=>{grCells(svQ(r,'grow'),1,300);grRow(r,1)},1400],
+ ['正方形長大成2倍，面積是2乘以2，等於4格；長大成3倍，面積是3乘以3，等於9格。','邊長2倍 → 面積4倍　邊長3倍 → 面積9倍',r=>{grTo(r,2,700);grRow(r,2);later(()=>{grTo(r,3,1300);grRow(r,3)},2400)},4800],
+ ['面積的倍數，是倍數乘以倍數。所以不能直接把面積除以200，長要除以200，寬也要除以200。一定要先算出縮圖上的長和寬，再算面積。','先算長和寬，再算面積',r=>grHL(r,'a'),2000]])};
+PR.k25={fig:()=>unFig(),L:XS([
+ ['長方形有2條長、2條寬。把4條邊拉開，排成一條線，就是周長：長、寬、長、寬。','周長：長＋寬＋長＋寬',r=>unRoll(r),3000],
+ ['把這條線對折，分成一樣的兩半，每一半都是1條長加1條寬。','每一半：長＋寬',r=>unHalf(r),1800],
+ ['所以，長方形的周長除以2，就是長加寬。','周長÷2＝長＋寬',null,1400]])};
+
+/* 完整課程：對應角、周長和面積，也用同樣的原理動畫 */
+LSTEP.pa={f:S=>{S.stage(angFig(50));S.prob('三角形放大以後，邊變長了，角的大小會不會變呢？我們讓角的兩條邊長大看看。');const P=PA();lsRun(S,P.L.map(o=>({t:o.t,gap:o.gap,on:o.on})),()=>S.ready())}};
+LSTEP.pg={f:S=>{S.stage(grFig([1,2,3,4]));S.prob('正方形放大以後，周長和面積會變成幾倍呢？我們讓正方形長大看看。');const P=PG([1,2,3,4],'所以，邊長變幾倍，周長就變幾倍；面積要乘兩次，是倍數乘以倍數。');lsRun(S,P.L,()=>S.ready())}};
+STEPNAME.pa='為什麼角不變';STEPNAME.pg='周長和面積的道理';
+LES_SET.e4=['s4','pa','s4q'];LES_SET.e6=['s6','pg','s6q'];
 
 TKW.length=0;TKW.push(
  {k:'要畫成',g:'邊長×倍數',c:'o',m:'問句問「長要畫成幾公分」，就是把原來的長，乘以放大或縮小的倍數。',e:'長7公分的長方形，畫2倍放大圖，長要畫成幾公分？',p:'7×2＝14'},
