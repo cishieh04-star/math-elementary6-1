@@ -4065,16 +4065,15 @@ Object.assign(LES_SET,{e4:['d1','d2','d3','d4','d5','d6'],e5:['f1','f2','f3','f4
 
 /* ===== 分頁：正負數原來如此（隨機出題，語音用錄好的片段拼起來） ===== */
 const SN=v=>v>0?'正'+v:v<0?'負'+(-v):'0',GG=n=>n+'格',YY=n=>n+'元',DG71=v=>v<0?'零下'+(-v)+'度':v+'度';
-const LB_FIX=['看這一題：','加','減','從原點往右走','從原點往左走','從這裡往右走','從這裡往左走','兩支箭頭方向一樣，接起來更長，一共','答案是','兩支箭頭方向相反，重疊的部分互相抵消。','兩支箭頭一樣長，剛好抵消，答案是0。','往右的箭頭比較長，多出','往左的箭頭比較長，多出',
- '把它想成溫度：原來是','最後是','從原來到最後，一格一格數，一共','所以減去負的數，等於加上正的數，答案是','遇到減號，向後轉，面向左邊。','面向左邊倒退，反而往右走，停在',
+const LB_FIX=['看這一題：','加','減','正的往右，從原點往右走','負的往左，從原點往左走','中間是加號，照原來的方向接上去。','正的往右，往右走','負的往左，往左走','兩支箭頭方向一樣，接起來更長，一共','答案是','兩支箭頭方向相反，重疊的部分互相抵消。','兩支箭頭一樣長，剛好抵消，答案是0。','往右的箭頭比較長，多出','往左的箭頭比較長，多出',
+ '中間是減號，箭頭轉向，變成往右。','從這裡往右接上去，停在','減去負的數，等於加上正的數。',
  '第一步，碰。減號碰到負的數，兩個符號一樣，變成正的。','第二步，分。存錢袋存','欠錢袋欠','第三步，抵。','還完還欠','還完還剩','剛好還清，',
  '選一種題型，或按換一題，我們一起看正負數是怎麼算的。'];
-const LB_ALL=(()=>{const a=[...LB_FIX];for(let v=-40;v<=40;v++)a.push(SN(v));for(let n=1;n<=20;n++)a.push(GG(n));for(let n=1;n<=40;n++){a.push(YY(n));a.push(String(n))}for(let v=-10;v<=10;v++)a.push(DG71(v));
-  for(let v=-5;v<=6;v++)a.push(`站在${SN(v)}，面向右邊。`);for(let b=1;b<=5;b++)a.push(`遇到負${b}，倒退走${b}格。`);return [...new Set(a)]})();
+const LB_ALL=(()=>{const a=[...LB_FIX];for(let v=-40;v<=40;v++)a.push(SN(v));for(let n=1;n<=20;n++)a.push(GG(n));for(let n=1;n<=40;n++){a.push(YY(n));a.push(String(n))}for(let b=1;b<=5;b++)a.push(`負${b}，負的往左，本來往左${b}格。`);return [...new Set(a)]})();
 const LB={m:1,p:null,g:0};
 const RN=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function lbNew(m){if(m===1){const a=RN(1,6)*(Math.random()<.5?-1:1);let b;const k=Math.random();if(k<.22)b=Math.sign(a)*RN(1,8-Math.abs(a)||1);else if(k<.32)b=-a;else b=-Math.sign(a)*RN(1,8);if(Math.abs(a+b)>8||b===0)b=-a;return[a,b]}
-  if(m===2)return[RN(-5,6),RN(1,5)];return[RN(2,20),RN(2,15),RN(2,30)]}
+  if(m===2){let a=0;while(!a)a=RN(-5,6);return[a,RN(1,5)]}return[RN(2,20),RN(2,15),RN(2,30)]}
 /* 一拍＝一句話：字幕、動畫、幾個語音片段 */
 function lbRun(beats){const g=++LB.g,items=[];
   beats.forEach(bt=>{const fr=bt.say.filter(x=>x!==''&&x!=null);fr.forEach((t,i)=>{items.push({t,gap:i===fr.length-1?650:40,on:()=>{if(g!==LB.g)return;
@@ -4083,23 +4082,21 @@ function lbRun(beats){const g=++LB.g,items=[];
   speakSeq(items,()=>{window.__holdOff=false})}
 function lbFig(h){const f=$('#lbFig');f.innerHTML=h;return f}
 function lbPlay(){const m=LB.m,P=LB.p;$$('#lbModes .btn').forEach(b=>b.classList.toggle('sel',+b.dataset.m===m));let B=[];
-  if(m===1){const[a,b]=P,s=a+b,r=lbFig(nlFig({min:Math.min(0,a,s)-1,max:Math.max(0,a,s)+1}));let A,Bw;$('#lbEq').innerHTML=tokH(P71(a)+'＋'+S71(b)+'＝？');
+  if(m===1){const[a,b]=P,s=a+b,r=lbFig(nlFigL({min:Math.min(0,a,s)-1,max:Math.max(0,a,s)+1}));let A,Bw;$('#lbEq').innerHTML=tokH(P71(a)+'＋'+S71(b)+'＝？');
     B.push({cap:P71(a)+'＋'+S71(b),say:['看這一題：',SN(a),'加',SN(b)]});
-    B.push({cap:S71(a)+'：從原點'+(a>0?'往右':'往左')+'走'+Math.abs(a)+'格',act:()=>{A=nlWalk(r,0,a,{lv:0,lab:S71(a)})},say:[SN(a),a>0?'從原點往右走':'從原點往左走',GG(Math.abs(a))]});
-    B.push({cap:S71(b)+'：從'+F71(a)+'開始，'+(b>0?'往右':'往左')+'走'+Math.abs(b)+'格',act:()=>{Bw=nlWalk(r,a,b,{lv:1,lab:S71(b)})},say:[SN(b),b>0?'從這裡往右走':'從這裡往左走',GG(Math.abs(b))]});
+    B.push({cap:S71(a)+'：從原點'+(a>0?'往右':'往左')+'走'+Math.abs(a)+'格',act:()=>{A=nlWalk(r,0,a,{lv:0,lab:S71(a)})},say:[SN(a),a>0?'正的往右，從原點往右走':'負的往左，從原點往左走',GG(Math.abs(a))]});
+    B.push({cap:S71(b)+'：從'+F71(a)+'開始，'+(b>0?'往右':'往左')+'走'+Math.abs(b)+'格',act:()=>{Bw=nlWalk(r,a,b,{lv:1,lab:S71(b)})},say:['中間是加號，照原來的方向接上去。',SN(b),b>0?'正的往右，往右走':'負的往左，往左走',GG(Math.abs(b))]});
     if(a*b>0)B.push({cap:'方向一樣，接起來更長：'+Math.abs(a)+'＋'+Math.abs(b)+'＝'+Math.abs(s)+'格，答案是'+F71(s),act:()=>{nlPt(r,s,F71(s),s>0?K9.b:K9.r);$('#lbEq').innerHTML=tokH(P71(a)+'＋'+S71(b)+'＝'+F71(s))},say:['兩支箭頭方向一樣，接起來更長，一共',GG(Math.abs(s)),'答案是',SN(s)]});
     else{const lo=Math.abs(b)>=Math.abs(a)?0:s;B.push({cap:'方向相反，重疊的'+Math.min(Math.abs(a),Math.abs(b))+'格互相抵消',act:()=>{animHold(2200);nlOv(r,lo,a,0,1);later(()=>{fadeTo(A,.15,1000);fadeTo(Bw,s?.3:.15,1000)},700)},say:['兩支箭頭方向相反，重疊的部分互相抵消。']});
       if(!s)B.push({cap:'一樣長，剛好抵消，答案是0',act:()=>{nlPt(r,0,'0',K9.v);$('#lbEq').innerHTML=tokH(P71(a)+'＋'+S71(b)+'＝0')},say:['兩支箭頭一樣長，剛好抵消，答案是0。']});
       else{const big=Math.max(Math.abs(a),Math.abs(b)),sm=Math.min(Math.abs(a),Math.abs(b));B.push({cap:(s>0?'往右':'往左')+'的箭頭比較長，多出'+big+'－'+sm+'＝'+Math.abs(s)+'格，答案是'+F71(s),act:()=>{nlWalk(r,0,s,{lv:2,lab:'多出'+Math.abs(s)+'格',col:s>0?K9.b:K9.r,cb:()=>nlPt(r,s,F71(s),s>0?K9.b:K9.r)});$('#lbEq').innerHTML=tokH(P71(a)+'＋'+S71(b)+'＝'+(s>0?'＋':'−')+'('+big+'－'+sm+')＝'+F71(s))},say:[s>0?'往右的箭頭比較長，多出':'往左的箭頭比較長，多出',GG(Math.abs(s)),'答案是',SN(s)]})}}}
-  else if(m===2){const[a,b]=P,s=a+b,r=lbFig(nlFig({min:Math.min(-b,0)-1,max:s+1}));$('#lbEq').innerHTML=tokH(P71(a)+'－(−'+b+')＝？');
+  else if(m===2){const[a,b]=P,s=a+b,r=lbFig(nlFigL({min:Math.min(0,a-b)-1,max:Math.max(0,s)+1}));let A,Bw;$('#lbEq').innerHTML=tokH(P71(a)+'－(−'+b+')＝？');
     B.push({cap:P71(a)+'－(−'+b+')',say:['看這一題：',SN(a),'減',SN(-b)]});
-    B.push({cap:'想成溫度：原來是'+DG71(-b)+'，最後是'+DG71(a),act:()=>{nlPt(r,-b,'原來',K9.r);nlPt(r,a,'最後',K9.b)},say:['把它想成溫度：原來是',DG71(-b),'最後是',DG71(a)]});
-    B.push({cap:'從'+F71(-b)+'到'+F71(a)+'，一格一格數，一共'+s+'格',act:()=>nlDist(r,-b,a,s+'格',K9.v),say:['從原來到最後，一格一格數，一共',GG(s)]});
-    B.push({cap:'所以 '+P71(a)+'－(−'+b+')＝'+P71(a)+'＋'+b+'＝'+F71(s),act:()=>{$('#lbEq').innerHTML=tokH(P71(a)+'－(−'+b+')＝'+P71(a)+'＋'+b+'＝'+F71(s))},say:['所以減去負的數，等於加上正的數，答案是',SN(s)]});
-    B.push({cap:'在數線上走路：站在'+F71(a)+'，面向右邊',act:()=>{nlClear(r);nlMan(r,a)},say:[`站在${SN(a)}，面向右邊。`]});
-    B.push({cap:'遇到減號：向後轉，面向左邊',act:()=>nlTurn(r),say:['遇到減號，向後轉，面向左邊。']});
-    B.push({cap:'遇到−'+b+'：倒退走'+b+'格',act:()=>nlStep(r,b,true),say:[`遇到負${b}，倒退走${b}格。`]});
-    B.push({cap:'面向左邊倒退，反而往右走，停在'+F71(s),act:()=>nlPt(r,s,F71(s),K9.b,1),say:['面向左邊倒退，反而往右走，停在',SN(s)]})}
+    B.push({cap:S71(a)+'：從原點'+(a>0?'往右':'往左')+'走'+Math.abs(a)+'格',act:()=>{A=arw(r,0,a,0,S71(a));A.grow()},say:[SN(a),a>0?'正的往右，從原點往右走':'負的往左，從原點往左走',GG(Math.abs(a))]});
+    B.push({cap:'−'+b+'：負的往左，本來往左'+b+'格',act:()=>{Bw=arw(r,a,-b,1,'−'+b);Bw.grow()},say:[`負${b}，負的往左，本來往左${b}格。`]});
+    B.push({cap:'中間是減號：箭頭轉向，變成往右'+b+'格',act:()=>Bw.flip(2600,'＋'+b),say:['中間是減號，箭頭轉向，變成往右。']});
+    B.push({cap:'從'+F71(a)+'往右接'+b+'格，停在'+F71(s),act:()=>{nlPt(r,s,F71(s),s>=0?K9.b:K9.r,1);$('#lbEq').innerHTML=tokH(P71(a)+'－(−'+b+')＝'+P71(a)+'＋'+b+'＝'+F71(s))},say:['從這裡往右接上去，停在',SN(s)]});
+    B.push({cap:'減去負的數，等於加上正的數',say:['減去負的數，等於加上正的數。']})}
   else{const[p,q,w]=P,s=w-p-q,r=lbFig(bagFig([`(−${p})－${q}`,'－(−',`${w})`],1));$('#lbEq').innerHTML=tokH(`(−${p})－${q}－(−${w})＝？`);
     B.push({cap:`(−${p})－${q}－(−${w})`,say:['看這一題：',SN(-p),'減',String(q),'減',SN(-w)]});
     B.push({cap:'碰：減號碰到負的數，相同變正',act:()=>{bgHL(r);later(()=>bgRow2(r,`＝ −${p} － ${q} ＋ ${w}`),900)},say:['第一步，碰。減號碰到負的數，兩個符號一樣，變成正的。']});
@@ -4140,6 +4137,122 @@ document.head.insertAdjacentHTML('beforeend',`<style>@media (max-width:620px) an
 document.head.insertAdjacentHTML('beforeend',`<style>#clsTabs .sh{display:none}@media (max-width:620px) and (orientation:portrait){
 #clsTabs{flex-wrap:wrap;gap:calc(var(--u)*.35)}#clsTabs .btn{flex:1 1 30%;min-width:0;white-space:nowrap;padding:.28em .2em!important;min-height:0!important;line-height:1.2;font-size:calc(var(--u)*.98)!important}
 #clsTabs .lf{display:none}#clsTabs .sh{display:inline}}</style>`);
+
+/* ===== 7-1 第三版：「−」就是轉向；正右負左、加號照走、減號轉向 ===== */
+function nlFigL(o){const y=o.y||110,H=o.h||(y+104);return nlFig(o).replace(/<\/svg>\s*$/,`<text x="372" y="${H-6}" text-anchor="end" font-size="11.5" font-weight="800" fill="#868e96">正→右　負→左｜加：照走　減：轉向</text></svg>`)}
+/* 可以轉向的箭頭：尾巴不動，頭轉到另一邊 */
+function arw(r,tail,len,lv,lab){const sv=nlSv(r);if(!sv)return null;const y=+sv.dataset.y-26-(lv||0)*30,ns='http://www.w3.org/2000/svg',G=document.createElementNS(ns,'g');sv.querySelector('.nlm').appendChild(G);
+  G.innerHTML=`<line y1="${y}" y2="${y}" stroke-width="5" stroke-linecap="round"/><path/><line class="dl" y1="${y}" y2="${+sv.dataset.y}" stroke-width="1.5" stroke-dasharray="3 3"/>`+tx(0,y-10,'',{fs:14,sw:3});
+  const ln=G.children[0],hd=G.children[1],dl=G.children[2],t=G.querySelector('text');
+  const A={G,tail,len,lab:lab||'',draw(L,lb){const x1=nlX(sv,tail),x2=nlX(sv,tail+L),d=L>=0?1:-1,c=L>=0?K9.b:K9.r;ln.setAttribute('x1',f1(x1));ln.setAttribute('x2',f1(x2-d*7));ln.setAttribute('stroke',c);
+      hd.setAttribute('d',Math.abs(x2-x1)>4?`M${f1(x2+d*3)} ${y} l${-d*13} -7 v14z`:'');hd.setAttribute('fill',c);dl.setAttribute('x1',f1(x2));dl.setAttribute('x2',f1(x2));dl.setAttribute('stroke',c);
+      t.setAttribute('x',f1((x1+x2)/2));t.setAttribute('fill',c);if(lb!=null)t.textContent=lb},
+    grow(ms,cb){const L=A.len;animHold((ms||Math.min(3800,600*Math.abs(L)+700))+200);anim(ms||Math.min(3800,600*Math.abs(L)+700),k=>A.draw(L*ease(k),String(Math.round(Math.abs(L)*ease(k)))),()=>{A.draw(L,A.lab);tap8();cb&&cb()})},
+    flip(ms,lb,cb){ms=ms||2400;const L=A.len,x1=nlX(sv,tail);t.textContent='';dl.setAttribute('opacity',0);animHold(ms+200);
+      const P=nlX(sv,tail+L)-x1;anim(ms,k=>{const th=Math.PI*ease(k),dx=P*Math.cos(th),dy=-Math.min(Math.abs(P)*.45,y-8)*Math.sin(th),x2=x1+dx,y2=y+dy,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,c=(dx>=0)===(L>=0)?(L>=0?K9.b:K9.r):(L>=0?K9.r:K9.b);ln.setAttribute('x2',f1(x2-ux*7));ln.setAttribute('y2',f1(y2-uy*7));ln.setAttribute('stroke',c);hd.setAttribute('fill',c);hd.setAttribute('d',`M${f1(x2+ux*3)} ${f1(y2+uy*3)} L${f1(x2-ux*10-uy*7)} ${f1(y2-uy*10+ux*7)} L${f1(x2-ux*10+uy*7)} ${f1(y2-uy*10-ux*7)}z`)},()=>{ln.setAttribute('y2',y);dl.setAttribute('opacity',1);A.len=-L;A.lab=lb!=null?lb:A.lab;A.draw(-L,A.lab);SFX&&SFX.tap&&SFX.tap();tap8();cb&&cb()})}};
+  A.draw(0,'');return A}
+const C71={};
+
+/* ---------- 第3段：相反數＝箭頭轉向；−(−4) ---------- */
+LS('c1','相反數','數線上，A(−4)、B(4)兩點，和原點有什麼關係？',()=>nlFigL({min:-6,max:6}),[
+ ['B點是4，就是從原點往右4格的箭頭。','',r=>{C71.b=arw(r,0,4,0,'B(4)');C71.b.grow()},900],
+ ['A點是負4，就是從原點往左4格的箭頭。','',r=>{C71.a=arw(r,0,-4,1,'A(−4)');C71.a.grow()},900],
+ ['兩支箭頭一樣長，都是4格，只是方向相反。在原點兩邊、和原點距離一樣的兩個數，叫做互為相反數。4的相反數是負4，負4的相反數是4。','4 和 −4 互為相反數',null,1300],
+ ['其實，負4就是把正4的箭頭轉向：箭頭的尾巴不動，頭轉到另一邊。','',r=>{fadeTo(C71.a.G,.2,600);C71.b.flip(2800,'−4')},1200],
+ ['所以，在一個數前面加上「−」，就是把箭頭轉向，得到它的相反數。','前面加「−」＝箭頭轉向＝相反數',null,1400],
+ ['0在原點，沒有箭頭，它的相反數就是0自己。','0的相反數是0',r=>nlPt(r,0,'0',K9.g),1300]]);
+LS('c4','負4前面再加負號','−(−4)等於多少？',()=>nlFigL({min:-6,max:6}),[
+ ['先看正4，從原點往右4格。','4：轉了0次，往右',r=>{C71.x=arw(r,0,4,0,'4');C71.x.grow()},900],
+ ['前面加一個「−」，轉向一次，變成往左4格，這是負4。','−4：轉了1次，往左',r=>C71.x.flip(2800,'−4'),1000],
+ ['再在負4前面加一個「−」，就再轉向一次。','',r=>C71.x.flip(2800,'−(−4)'),900],
+ ['轉回來了，又是往右4格。所以負4的相反數，是正4。','−(−4)：轉了2次，往右，＝4',r=>nlPt(r,4,'4',K9.b,1),1300],
+ ['就像向後轉：轉一次，面對後面；再轉一次，又面對前面。','',null,1200],
+ ['轉了雙數次，方向回到原來；轉了單數次，方向相反。','雙數次：回到原來　單數次：方向相反',null,1400],
+ ['要注意：只有寫在同一個數前面、碰在一起的「−」，才一起數。後面學減法時，我們會再看清楚。','',null,1300],
+ ...THINK('考考你：負7前面再加一個負號，等於多少？','負7已經轉過1次，再轉1次，一共轉2次，回到往右，等於正7。','−(−7)＝7')]);
+
+/* ---------- 第4段：規則卡＋每題先說符號、再說方向 ---------- */
+const AG3={};
+LS('d0','規則：正右負左','每一個數都是一支箭頭。先記住這個規則。',()=>patFig([['正的往右，負的往左',''],['沒寫符號的數，就是正的',''],['加號：照原來的方向，接上去',''],['減號：箭頭轉向（第5段會學）','']],{title:'口訣：正右負左；加號照走，減號轉向'}),[
+ ['每一個數，都是數線上的一支箭頭。先看數的符號：正的往右，負的往左。','',r=>patOn(r,0,1),1000],
+ ['像8這樣，沒寫符號的數，就是正的。','',r=>patOn(r,1,1),1000],
+ ['再看中間的加號：加號，照原來的方向接上去。','',r=>patOn(r,2,1),1000],
+ ['減號會讓箭頭轉向，第5段再仔細學。口訣是：正右負左，加號照走，減號轉向。','正右負左；加號照走，減號轉向',r=>patOn(r,3,1),1600]]);
+LS('d1','每個數都是一支箭頭','小臺管理冷凍櫃的溫度，以「＋」表示調高，以「−」表示調低。星期三：先調高4度，再調低2度。溫度總變化是多少？',()=>nlFigL({min:-6,max:6}),[
+ ['例如正3，正的往右，是從原點往右3格的箭頭。','＋3：往右3格',r=>nlWalk(r,0,3,{lv:0,lab:'＋3'}),900],
+ ['負5，負的往左，是從原點往左5格的箭頭。','−5：往左5格',r=>nlWalk(r,0,-5,{lv:1,lab:'−5'}),900],
+ ['箭頭有多長，就是這個數的絕對值；箭頭往哪一邊，就看正負號。','箭頭長度＝絕對值，箭頭方向＝正負號',null,1300],
+ ['加法，就是把箭頭一支接一支接起來，最後停在哪裡，就是答案。現在來看題目。','',r=>nlClear(r),1000],
+ ['調高4度，記成正4。正的往右，從原點往右4格。','＋4',r=>nlWalk(r,0,4,{lv:0,lab:'＋4'}),900],
+ ['中間是加號，照原來的方向接上去。調低2度，記成負2，負的往左，從正4的箭頭尖端往左接2格，停在2。','(＋4)＋(−2)',r=>nlWalk(r,4,-2,{lv:1,lab:'−2'}),1000],
+ ['往右4格，往左2格，往右比往左多4減2，等於2格。所以溫度總變化是正2，也就是上升2度。','(＋4)＋(−2)＝＋(4－2)＝＋2',r=>nlPt(r,2,'＋2',K9.b),1500]]);
+LS('d2','同號數相加','計算(−9)＋(−7)的值。',()=>nlFigL({min:-18,max:2}),[
+ ['負9，負的往左，從原點往左9格。','−9',r=>nlWalk(r,0,-9,{lv:0,lab:'−9'}),900],
+ ['中間是加號，照原來的方向接上去。負7，負的往左，再往左7格。','(−9)＋(−7)',r=>nlWalk(r,-9,-7,{lv:1,lab:'−7'}),1000],
+ ['兩支箭頭方向一樣，接起來就變得更長。9加7等於16格，方向還是往左，所以答案是負16。','(−9)＋(−7)＝−(9＋7)＝−16',r=>nlPt(r,-16,'−16',K9.r),1300],
+ ['用錢來想：欠9元，又欠7元，一共欠16元。','欠9元＋欠7元＝欠16元',null,1500]]);
+LS('d3','異號數相加','利用數線求2＋(−6)的值。',()=>nlFigL({min:-7,max:4}),[
+ ['2沒寫符號，是正的。正的往右，從原點往右2格。','＋2',r=>{AG3.a=nlWalk(r,0,2,{lv:0,lab:'＋2'})},900],
+ ['中間是加號，照原來的方向接上去。負6，負的往左，從2開始往左6格，停在負4。','2＋(−6)',r=>{AG3.b=nlWalk(r,2,-6,{lv:1,lab:'−6'})},1000],
+ ['兩支箭頭方向相反，重疊的2格互相抵消。','重疊的2格：抵消',r=>{animHold(2400);nlOv(r,0,2,0,1);later(()=>{fadeTo(AG3.a,.15,1200);fadeTo(AG3.b,.3,1200)},900)},1300],
+ ['往左的箭頭比較長，多出6減2，等於4格，所以答案是負4。','2＋(−6)＝−(6－2)＝−4',r=>nlWalk(r,0,-4,{lv:2,lab:'多出4格',col:K9.r,cb:()=>nlPt(r,-4,'−4',K9.r)}),1300],
+ ['用錢來想：存2元，欠6元，還完還欠4元。','存2元，欠6元 → 欠4元',null,1500]]);
+LS('d4','往右的箭頭比較長','計算(−3)＋8的值。',()=>nlFigL({min:-5,max:7}),[
+ ['負3，負的往左，往左3格。中間是加號，照原來的方向接上去。8沒寫符號，是正的，往右8格。','(−3)＋8',r=>{animHold(9500);AG3.a=nlWalk(r,0,-3,{lv:0,lab:'−3',cb:()=>{AG3.b=nlWalk(r,-3,8,{lv:1,lab:'＋8'})}})},1000],
+ ['重疊的3格互相抵消。往右的箭頭比較長，多出8減3，等於5格，答案是正5。','(−3)＋8＝＋(8－3)＝5',r=>{animHold(6500);nlOv(r,-3,0,0,1);later(()=>{fadeTo(AG3.a,.15,1000);fadeTo(AG3.b,.3,1000)},800);later(()=>nlWalk(r,0,5,{lv:2,lab:'多出5格',col:K9.b,cb:()=>nlPt(r,5,'＋5',K9.b)}),1900)},1500]]);
+LS('d5','剛好抵消','計算5＋(−5)的值。',()=>nlFigL({min:-2,max:7}),[
+ ['5，正的往右5格。中間是加號，照原來的方向接上去。負5，負的往左5格。','5＋(−5)',r=>{animHold(8500);AG3.a=nlWalk(r,0,5,{lv:0,lab:'＋5',cb:()=>{AG3.b=nlWalk(r,5,-5,{lv:1,lab:'−5'})}})},1000],
+ ['兩支箭頭一樣長，全部抵消，回到原點，答案是0。相反數相加，等於0。','5＋(−5)＝0',r=>{animHold(3500);nlOv(r,0,5,0,1);later(()=>{fadeTo(AG3.a,.15,1000);fadeTo(AG3.b,.15,1000)},800);later(()=>nlPt(r,0,'0',K9.v),2000)},1600]]);
+LS('d6','對照課本：加法','我們的說法，和課本的說法，是同一件事。',()=>cmpFig([['同方向的箭頭接起來，變得更長','同號數相加：絕對值相加，符號不變'],['兩支箭頭重疊抵消，長的那一支贏，多出來的那一段就是答案','異號數相加：絕對值大的減小的，符號跟絕對值大的相同'],['一樣長的兩支箭頭，全部抵消','相反數相加等於0']]),[
+ ['課本說：同號數相加，絕對值相加，符號不變。就是同方向的箭頭接起來，變得更長。','',r=>cmpOn(r,0),1400],
+ ['課本說：異號數相加，絕對值大的減小的，符號跟絕對值大的相同。就是兩支箭頭重疊抵消，比較長的那一支贏，多出來的那一段就是答案。','',r=>cmpOn(r,1),1400],
+ ['一樣長的兩支箭頭全部抵消，所以相反數相加等於0。','',r=>cmpOn(r,2),1400],
+ ...THINK('考考你：負5加2，等於多少？','負5往左5格，正2往右2格，往左的比較長，多出3格，答案是負3。','(−5)＋2＝−(5－2)＝−3')]);
+
+/* ---------- 第5段：減號就是轉向 ---------- */
+const F71x={};
+LS('f5','減號就是轉向','用箭頭說明8－3和8－(−3)。',()=>nlFigL({min:-1,max:12}),[
+ ['先看8減3。8沒寫符號，是正的，從原點往右8格，停在8。','',r=>{F71x.e=arw(r,0,8,0,'8');F71x.e.grow()},900],
+ ['中間是減號。3是正的，本來往右3格；減號讓它轉向，變成往左3格。','',r=>{F71x.s=arw(r,8,3,1,'3');F71x.s.grow(1300,()=>F71x.s.flip(2600,'−3'))},1000],
+ ['從8往左接3格，停在5。','8－3＝8＋(−3)＝5',r=>nlPt(r,5,'5',K9.r,1),1300],
+ ['再看8減負3。負3，負的往左，本來是往左3格的箭頭，已經轉過1次。','',r=>{nlClear(r);F71x.e=arw(r,0,8,0,'8');F71x.e.draw(8,'8');F71x.s=arw(r,8,-3,1,'−3');F71x.s.grow()},1000],
+ ['中間是減號，再轉向1次，一共轉2次，變回往右3格。','',r=>F71x.s.flip(2800,'＋3'),1000],
+ ['從8往右接3格，停在11。和溫度計數出來的11格，答案一樣。','8－(−3)＝8＋3＝11',r=>nlPt(r,11,'11',K9.b,1),1300],
+ ['2減6也一樣：6轉向，變成負6。所以2減6和2加負6，是同一支箭頭、同一個答案，都是負4。','2－6＝2＋(−6)＝−4',null,1400],
+ ['轉向後的箭頭，長度一樣、方向相反，就是相反數。所以課本說：減去一個數，等於加上它的相反數。','a－b＝a＋(−b)',null,1600]]);
+LS('f4','對照課本：減法','我們的說法，和課本的說法，是同一件事。',()=>cmpFig([['溫度從−3升到8，一格一格數，一共11格','溫度變化＝最後溫度－原來溫度'],['接龍：減掉的數少1，答案就多1','8－(−3)＝11'],['減號讓箭頭轉向，轉向後就是相反數','減去一個數，等於加上它的相反數']]),[
+ ['溫度計上數格子，就是課本說的：溫度變化，等於最後溫度減原來溫度。','',r=>cmpOn(r,0),1300],
+ ['接龍一路推下去，也得到8減負3等於11。','',r=>cmpOn(r,1),1200],
+ ['減號讓箭頭轉向，轉向後的箭頭就是相反數。這就是課本說的：減去一個數，等於加上它的相反數。','8－(−3)＝8＋3　5－8＝5＋(−8)',r=>cmpOn(r,2),1400],
+ ...THINK('考考你：3減負5，等於多少？','負5往左，減號再轉向1次，變成往右5格，3加5等於8。','3－(−5)＝3＋5＝8')]);
+
+/* ---------- 第6段：碰＝數轉幾次；小心各轉各的 ---------- */
+LS('g1','碰、分、抵','計算(−60)－(−42)＋18的值。',()=>bagFig(['(−60)','－(−','42)＋18'],1),[
+ ['題目一長，正負號一多，很多人就亂掉了。我們只用三個步驟：碰、分、抵，每一題都照這個順序做。','碰 → 分 → 抵',null,1000],
+ ['第一步，碰。為什麼兩個符號一樣會變正？減號碰到負42，兩個「−」都在42前面，就是42這支箭頭轉了2次，轉回往右，所以變成正42。','相同變正：轉2次，回到原來',r=>bgHL(r),1000],
+ ['如果只有一個「−」，像加上負3、減去正3，就只轉1次，變成負的。所以：相同變正，不同變負。','＝(−60)＋42＋18',r=>bgRow2(r,'＝ −60 ＋ 42 ＋ 18'),1000],
+ ['第二步，分。每個數帶著自己的符號，正的放進存錢袋，負的放進欠錢袋。','',r=>bgFlyAll(r,[['＋42','s',0,42],['＋18','s',42,60],['−60','q',0,60]]),1000],
+ ['存錢袋：42加18，存60元。欠錢袋：欠60元。','存60元，欠60元',null,1000],
+ ['第三步，抵。存60元，欠60元，剛好還清，答案是0。','(−60)＋60＝0',r=>bgCancel(r,60,()=>bgRes(r,'＝ 0',K9.v)),1600]]);
+const G71x={};
+LS('g5','小心：哪些符號可以一起數','比較：−(−3) 和 −3－5。',()=>nlFigL({min:-9,max:4}),[
+ ['負3前面再加負號：兩個「−」都在3前面，碰在一起，3轉了2次，等於正3。','−(−3)＝3',r=>{G71x.a=arw(r,0,3,2,'−(−3)＝3');G71x.a.grow()},1200],
+ ['負3減5就不一樣：第一個「−」屬於3，第二個「−」屬於5，它們各轉各的。','',r=>fadeTo(G71x.a.G,.2,800),1200],
+ ['負3，負的往左，從原點往左3格。','',r=>{G71x.b=arw(r,0,-3,0,'−3');G71x.b.grow()},900],
+ ['減5：5本來往右，減號讓它轉向，變成往左5格。兩支箭頭都往左，接起來是往左8格。','−3－5＝(−3)＋(−5)＝−8',r=>{animHold(5200);G71x.c=arw(r,-3,5,1,'5');G71x.c.grow(1200,()=>G71x.c.flip(2400,'−5',()=>nlPt(r,-8,'−8',K9.r,1)))},1300],
+ ['用錢檢查：欠3元，又欠5元，一共欠8元。','欠3元＋欠5元＝欠8元',null,1200],
+ ['所以，只有黏在同一個數前面、碰在一起的符號，才一起數。','',null,1300],
+ ...THINK('考考你：負4減6，等於多少？','兩個「−」各轉各的，兩支箭頭都往左，4加6等於10，答案是負10，不是10。','−4－6＝(−4)＋(−6)＝−10')]);
+
+/* ---------- 為什麼錯：−3－5 ---------- */
+const W71x={};
+LS('w12','負號被數錯','有同學算：−3－5＝8。這樣對嗎？',()=>nlFigL({min:-9,max:3}),[
+ ['有同學看到兩個「−」，就以為負負得正，答案是8。','✗ −3－5＝8',null,1300],
+ ['其實這兩個「−」不在同一個數前面：一個屬於3，一個屬於5。負3往左3格，減5也是往左5格。','',r=>{animHold(5000);W71x.a=arw(r,0,-3,0,'−3');W71x.a.grow(1300,()=>{W71x.b=arw(r,-3,-5,1,'−5');W71x.b.grow()})},1300],
+ ['欠3元，又欠5元，一共欠8元，所以負3減5等於負8。','✓ −3－5＝−8',r=>nlPt(r,-8,'−8',K9.r,1),1400],
+ ['只有碰在一起的符號，像負3前面再加負號，才可以一起數。',null,null,1500]]);
+{const e=LES_SET.err,i=e.indexOf('w02');if(e.indexOf('w12')<0)e.splice(i+1,0,'w12')}
+Object.assign(LES_SET,{e3:['c1','c4','c2','c3'],e4:['d0','d1','d2','d3','d4','d5','d6'],e5:['f1','f5','f2','f4'],e6:['g1','g2','g5','g3','g4']});
 
 /* ===== 7-1 END ===== */
 init();
