@@ -4129,6 +4129,17 @@ renderClass=function(){clsUnpause();LB.g++;window.__holdOff=false;$$('#clsTabs .
   const st=$('#clsStage');st.classList.remove('free');const c=CLS.scene;
   if(c===0)clsLesson(st);else if(c===1)clsLab(st);else if(c===2)clsSet71(st,'kw');else if(c===3)clsSet71(st,'err');else if(c===4)clsSet71(st,'rv');else clsTkw(st)};
 HM71.splice(1,0,['➕','正負數原來如此','隨機出題，看箭頭、走路、存錢袋怎麼算']);
+/* 手機直式：讓圖形區大一點 */
+document.head.insertAdjacentHTML('beforeend',`<style>@media (max-width:620px) and (orientation:portrait){
+.eqlog .eql:not(.cur){display:none}.eqlog{max-height:none}.les-eq{min-height:0!important}
+.scr-how{display:none}.les-scrubbox .scr-help{min-height:0}
+.les-say{font-size:calc(var(--u)*1.02)!important;line-height:1.3}
+.les-stage .lprob{font-size:.92em}
+}</style>`);
+(()=>{const SH=['完整課程','原來如此','找線索','為什麼錯','考前5分鐘','關鍵字'];$$('#clsTabs .btn').forEach((b,i)=>{const t=b.textContent;b.innerHTML=`<span class="lf">${t}</span><span class="sh">${SH[i]||t}</span>`})})();
+document.head.insertAdjacentHTML('beforeend',`<style>#clsTabs .sh{display:none}@media (max-width:620px) and (orientation:portrait){
+#clsTabs{flex-wrap:wrap;gap:calc(var(--u)*.35)}#clsTabs .btn{flex:1 1 30%;min-width:0;white-space:nowrap;padding:.28em .2em!important;min-height:0!important;line-height:1.2;font-size:calc(var(--u)*.98)!important}
+#clsTabs .lf{display:none}#clsTabs .sh{display:inline}}</style>`);
 
 /* ===== 7-1 END ===== */
 init();
