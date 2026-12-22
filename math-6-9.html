@@ -3948,6 +3948,172 @@ s6:{f:S=>{
 STEPNAME.s1='哪一張最像';STEPNAME.s2='反過來是縮圖';STEPNAME.s6='面積變幾倍';
 
 /* ===== 2026-12 看懂題目 6-9 END ===== */
+/* ===== 2026-12 6-9 加強 START ===== */
+const K6=K9;
+const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function an9(ms,f,done){animHold(ms+250);const n=Math.max(1,Math.round(ms/33));for(let i=1;i<=n;i++)later(()=>{f(ez(i/n));if(i===n&&done)done()},i*33)}
+const POP9=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.35)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)',transformOrigin:'center',transformBox:'fill-box'}],{duration:700})};
+const ARC=[['#d3f9d8','#2f9e44'],['#fff3bf','#f08c00'],['#d0ebff','#1c7ed6'],['#ffdeeb','#c2255c'],['#e5dbff','#7048e8'],['#ffe3e3','#e03131'],['#f1f3f5','#868e96']];
+const AR={};let ARID=0;
+/* 圖：o={view:[x0,y0,x1,y1](單位，y 往下), shapes:[{id,p,c,op,dash,hide}], grid:bool, H:像素高} */
+function arFig(o){const [x0,y0,x1,y1]=o.view,W=420,Hm=o.H||290,u=Math.min((W-30)/(x1-x0),(Hm-20)/(y1-y0)),H=(y1-y0)*u+20,ox=(W-(x1-x0)*u)/2,oy=10,id=++ARID;
+  const D={u,ox,oy,x0,y0,sh:{},W,H};AR[id]=D;let s='';
+  if(o.grid){for(let x=Math.ceil(x0);x<=x1;x++)s+=`<line x1="${f1(ox+(x-x0)*u)}" y1="${oy}" x2="${f1(ox+(x-x0)*u)}" y2="${f1(oy+(y1-y0)*u)}" stroke="#dee2e6" stroke-width="1"/>`;for(let y=Math.ceil(y0);y<=y1;y++)s+=`<line x1="${ox}" y1="${f1(oy+(y-y0)*u)}" x2="${f1(ox+(x1-x0)*u)}" y2="${f1(oy+(y-y0)*u)}" stroke="#dee2e6" stroke-width="1"/>`}
+  let sb='',ss='',st='';(o.shapes||[]).forEach(sh=>{const [fc,sc]=sh.col||ARC[sh.c||0];const pg=`<polygon data-k="${sh.id}" points="${ptsStr(D,sh.p)}" fill="${sh.white?'#fff':fc}" stroke="${sc}" stroke-width="${sh.thin?1.6:3}" stroke-linejoin="round"${sh.dash?' stroke-dasharray="7 5"':''} opacity="${sh.hide?0:(sh.op==null?1:sh.op)}"/>`;if(sh.back)sb+=pg;else ss+=pg;
+    D.sh[sh.id]={p:sh.p.map(q=>q.slice()),el:null,lab:null,labT:sh.lab,labC:sc};
+    if(sh.lab){const c=sh.p.reduce((a,q)=>[a[0]+q[0]/sh.p.length,a[1]+q[1]/sh.p.length],[0,0]);st+=tx(PX(D,c[0]),PY(D,c[1])+6,sh.lab,{fs:17,col:sc,sw:3,cls:'arsl',data:` data-k="${sh.id}"`,op:sh.hide?0:1})}});
+  s+=`<g class="arb">${sb}</g><g class="ars">${ss}</g><g class="arl"></g><g class="art">${st}</g>`;
+  const sv=`<svg class="ag ar9" viewBox="0 0 ${W} ${f1(H+30)}" data-id="${id}">${s}<text class="arn" x="${W/2}" y="${f1(H+22)}" text-anchor="middle" font-size="19" font-weight="900" fill="#e03131" paint-order="stroke" stroke="#fff" stroke-width="4"></text></svg>`;
+  return sv}
+const arSv=r=>r&&(r.matches&&r.matches('svg.ar9')?r:r.querySelector('svg.ar9'));
+const arD=r=>{const sv=arSv(r);if(!sv)return null;const D=AR[sv.dataset.id];if(D)Object.keys(D.sh).forEach(k=>{const S=D.sh[k];if(!S.el){S.el=sv.querySelector(`polygon[data-k="${k}"]`);S.lab=sv.querySelector(`.arsl[data-k="${k}"]`)}});return D};
+const PX=(D,x)=>D.ox+(x-D.x0)*D.u,PY=(D,y)=>D.oy+(y-D.y0)*D.u;
+const ptsStr=(D,p)=>p.map(([x,y])=>`${f1(PX(D,x))},${f1(PY(D,y))}`).join(' ');
+function arAdd(sv,s){const D=AR[sv.dataset.id];const [fc,sc]=s.col||ARC[s.c||0];const g=sv.querySelector(s.back?'.arb':'.ars');
+  g.insertAdjacentHTML('beforeend',`<polygon data-k="${s.id}" points="${ptsStr(D,s.p)}" fill="${s.white?'#fff':fc}" stroke="${sc}" stroke-width="${s.thin?1.6:3}" stroke-linejoin="round"${s.dash?' stroke-dasharray="7 5"':''} opacity="${s.hide?0:(s.op==null?1:s.op)}"/>`);
+  D.sh[s.id]={p:s.p.map(q=>q.slice()),el:g.lastElementChild,lab:null};if(s.lab)arShapeLab(sv,s.id,s.lab,sc)}
+function arShapeLab(sv,k,t,col){const D=AR[sv.dataset.id],S=D.sh[k];const c=S.p.reduce((a,q)=>[a[0]+q[0]/S.p.length,a[1]+q[1]/S.p.length],[0,0]);
+  sv.querySelector('.art').insertAdjacentHTML('beforeend',tx(PX(D,c[0]),PY(D,c[1])+6,t,{fs:17,col:col||K6.ink,sw:3,cls:'arsl',data:` data-k="${k}"`}));S.lab=sv.querySelector('.art').lastElementChild}
+function arSetP(D,k,p){const S=D.sh[k];S.p=p;S.el.setAttribute('points',ptsStr(D,p));if(S.lab){const c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);S.lab.setAttribute('x',f1(PX(D,c[0])));S.lab.setAttribute('y',f1(PY(D,c[1])+6))}}
+/* 新增一塊 */
+function arNew(r,s,ms){const sv=arSv(r);if(!sv)return;arD(r);s=Object.assign({hide:true},s);arAdd(sv,s);const S=AR[sv.dataset.id].sh[s.id];an9(ms||800,t=>S.el.setAttribute('opacity',(t*(s.op==null?1:s.op)).toFixed(2)));tap8()}
+function arOp(r,k,to,ms){const D=arD(r);if(!D||!D.sh[k])return;const e=D.sh[k].el,o0=+(e.getAttribute('opacity')||1);an9(ms||800,t=>{e.setAttribute('opacity',(o0+(to-o0)*t).toFixed(2));if(D.sh[k].lab)D.sh[k].lab.setAttribute('opacity',(o0+(to-o0)*t).toFixed(2))})}
+/* 變形：每一個點慢慢移到新的位置 */
+function arMorph(r,k,to,ms){const D=arD(r);if(!D||!D.sh[k])return;const a=D.sh[k].p.map(q=>q.slice());an9(ms||2200,t=>arSetP(D,k,a.map((q,i)=>[q[0]+(to[i][0]-q[0])*t,q[1]+(to[i][1]-q[1])*t])))}
+function arMove(r,k,dx,dy,ms){const D=arD(r);if(!D||!D.sh[k])return;arMorph(r,k,D.sh[k].p.map(q=>[q[0]+dx,q[1]+(dy||0)]),ms||2600);tap8()}
+/* 繞著一個點轉 deg 度（慢慢轉） */
+function arRot(r,k,cx,cy,deg,ms){const D=arD(r);if(!D||!D.sh[k])return;const a=D.sh[k].p.map(q=>q.slice());an9(ms||3000,t=>{const th=deg*t*Math.PI/180,c=Math.cos(th),s=Math.sin(th);arSetP(D,k,a.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]))});tap8()}
+/* 線：k、兩點，慢慢畫出來 */
+function arLine(r,k,p,q,o){o=o||{};const D=arD(r);if(!D)return;const sv=arSv(r);const col=o.col||K6.h;sv.querySelector('.arl').insertAdjacentHTML('beforeend',`<line data-k="${k}" x1="${f1(PX(D,p[0]))}" y1="${f1(PY(D,p[1]))}" x2="${f1(PX(D,p[0]))}" y2="${f1(PY(D,p[1]))}" stroke="${col}" stroke-width="${o.w||3}"${o.dash===false?'':' stroke-dasharray="7 5"'} stroke-linecap="round"/>`);
+  const e=sv.querySelector('.arl').lastElementChild;an9(o.ms||1400,t=>{e.setAttribute('x2',f1(PX(D,p[0]+(q[0]-p[0])*t)));e.setAttribute('y2',f1(PY(D,p[1]+(q[1]-p[1])*t)))},()=>{if(o.sq){const x=PX(D,q[0]),y=PY(D,q[1]),d=o.sq;sv.querySelector('.arl').insertAdjacentHTML('beforeend',`<path data-k="${k}" d="M${f1(x+10*d)} ${f1(y)} v-10 h${-10*d}" fill="none" stroke="${col}" stroke-width="2"/>`)}if(o.t)arText(r,k,(p[0]+q[0])/2+(o.tx||0),(p[1]+q[1])/2+(o.ty||0),o.t,{col,a:o.a})});tap8()}
+/* 高：從頂點慢慢往下畫，畫完加直角記號 */
+const arHt=(r,k,top,foot,t,o)=>arLine(r,k,top,foot,Object.assign({sq:1,t,tx:.15,a:'start',ms:1600},o||{}));
+function arText(r,k,x,y,t,o){o=o||{};const D=arD(r);if(!D)return;const sv=arSv(r);sv.querySelector('.art').insertAdjacentHTML('beforeend',tx(PX(D,x),PY(D,y)+6,t,{fs:o.fs||17,col:o.col||K6.ink,sw:3,a:o.a,cls:'arx',data:` data-k="${k}"`}));const e=sv.querySelector('.art').lastElementChild;e.setAttribute('opacity','0');an9(500,v=>e.setAttribute('opacity',v.toFixed(2)))}
+function arSetText(r,k,t,col){const sv=arSv(r);if(!sv)return;sv.querySelectorAll(`.art [data-k="${k}"]`).forEach(e=>{e.textContent=t;if(col)e.setAttribute('fill',col)})}
+function arDel(r,k){const sv=arSv(r);if(!sv)return;sv.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{const o0=+(e.getAttribute('opacity')||1);an9(500,t=>e.setAttribute('opacity',(o0*(1-t)).toFixed(2)),()=>e.remove())});const D=AR[sv.dataset.id];if(D)delete D.sh[k]}
+function arNote(r,t,col){const sv=arSv(r);if(!sv)return;const e=sv.querySelector('.arn');e.textContent=t;e.setAttribute('fill',col||'#e03131');POP9(e);animHold(500)}
+/* 一格一格塗：x0,y0 開始 w×h 格，一排一排，標上編號 */
+function arFill(r,x0,y0,w,h,o){o=o||{};const D=arD(r);if(!D)return;const sv=arSv(r),g=sv.querySelector('.arb'),u=D.u,per=o.per||220;let n=0;const st0=o.start||0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=++n;later(()=>{const kk=k+st0;g.insertAdjacentHTML('beforeend',`<g><rect x="${f1(PX(D,x0+i)+2)}" y="${f1(PY(D,y0+j)+2)}" width="${f1(u-4)}" height="${f1(u-4)}" rx="4" fill="${o.col||'#b2f2bb'}"/>${o.num===false?'':tx(PX(D,x0+i+.5),PY(D,y0+j+.5)+6,String(kk),{fs:Math.min(18,u*.4),col:'#2b8a3e',sw:0})}</g>`);tap8()},k*per)}
+  animHold(n*per+400)}
+/* 數字慢慢變：k 的文字，從 a 變到 b（例如面積） */
+function arCount(r,k,fmt,a,b,ms){an9(ms||1500,t=>arSetText(r,k,fmt(Math.round(a+(b-a)*t))))}
+
+/* ===== 6-9 加強：乘以幾變長變短、Scaled Copy、轉了半圈的對應點、慢慢放大、梯形先畫哪幾邊 ===== */
+const L6=(t,e,f,g)=>({t,gap:g==null?1100:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e))}});
+const LS6=(id,name,prob,fig,lines)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.stage(fig());if(prob)S.prob(prob);lsRun(S,lines.map(x=>Array.isArray(x)?L6(...x):x),()=>S.ready())}}};
+const nf6=v=>Math.abs(v-Math.round(v))<1e-6?String(Math.round(v)):v.toFixed(1);
+/* 多邊形一邊變、頂點的字一邊跟著走 */
+function polyGo(r,k,fn,ms,labs,after){const D=arD(r);if(!D||!D.sh[k])return;const sv=arSv(r);an9(ms,t=>{const p=fn(t);arSetP(D,k,p);if(labs){const c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);labs.forEach((lk,i)=>{if(!lk)return;const e=sv.querySelector(`.art [data-k="${lk}"]`);if(!e)return;const v=p[i],dx=v[0]-c[0],dy=v[1]-c[1],d=Math.hypot(dx,dy)||1;e.setAttribute('x',f1(PX(D,v[0]+dx/d*.45)));e.setAttribute('y',f1(PY(D,v[1]+dy/d*.45)+6))})}after&&after(t,p)})}
+const lerpP=(a,b,t)=>a.map((q,i)=>[q[0]+(b[i][0]-q[0])*t,q[1]+(b[i][1]-q[1])*t]);
+const rotP=(a,cx,cy,deg)=>{const th=deg*Math.PI/180,c=Math.cos(th),s=Math.sin(th);return a.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c])};
+function vLabs(r,p,keys,col){const c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);keys.forEach((k,i)=>{const v=p[i],dx=v[0]-c[0],dy=v[1]-c[1],d=Math.hypot(dx,dy)||1;arText(r,k,v[0]+dx/d*.45,v[1]+dy/d*.45,k.slice(1),{col:col||K9.ink,fs:18})})}
+const cd69=rows=>`<div class="cd69">${rows.map((x,i)=>`<div data-i="${i}">${tokH(x)}</div>`).join('')}</div>`;
+function cdOn69(r,i){const e=r&&r.querySelector(`.cd69 div[data-i="${i}"]`);if(e){e.classList.add('on');tap8()}animHold(600)}
+const TH6=(q,a,e)=>[[q,null,null,600],['想一想……',null,null,2600],[a,e,null,1400]];
+
+/* ---------- z1：乘以幾，變長還是變短 ---------- */
+const BAR=(L)=>[[0,.8],[L,.8],[L,1.8],[0,1.8]];
+function barTo(r,a,b,ms,lab){polyGo(r,'B',t=>BAR(a+(b-a)*t),ms,null,(t)=>{const v=a+(b-a)*t;arSetText(r,'n',`${nf6(Math.round(v*10)/10)}公分`);const sv=arSv(r),D=arD(r),e=sv.querySelector('.art [data-k="n"]');if(e)e.setAttribute('x',f1(PX(D,v/2)))});if(lab)later(()=>arSetText(r,'m',lab),ms)}
+LS6('zx1','乘以幾，會變長還是變短','一條6公分的線，乘以[3/2]，會變長還是變短？乘以[2/3]呢？',()=>arFig({view:[-.3,-1,9.6,3.2],shapes:[{id:'B',p:BAR(6),c:2},{id:'G',p:BAR(6),col:['none','#495057'],dash:true,thin:true}]}),[
+ ['先不畫圖形，只看一條線。這條線長6公分。','',r=>{arText(r,'n',3,1.3,'6公分',{fs:20});arText(r,'m',4.8,-.4,'',{fs:19,col:K9.r})},1300],
+ ['想一想：乘以二分之三，會變長，還是變短？','×[3/2]：變長？變短？',null,900],
+ ['想一想……',null,null,2600],
+ ['二分之三比1大。我們慢慢看：線一邊變長，數字一邊變。','[3/2]＞1',r=>barTo(r,6,9,3600,'×3/2：變長了'),4000],
+ ['6乘以二分之三，等於9公分，變長了。','6×[3/2]＝9（公分）',null,1400],
+ ['再回到6公分。這次乘以三分之二呢？','×[2/3]：變長？變短？',r=>barTo(r,9,6,1600,''),2000],
+ ['想一想……',null,null,2600],
+ ['三分之二比1小，在0和1中間。慢慢看，線變短了。','[2/3]＜1',r=>barTo(r,6,4,3600,'×2/3：變短了'),4000],
+ ['6乘以三分之二，等於4公分。','6×[2/3]＝4（公分）',null,1400],
+ ['乘以1呢？6乘以1還是6，不變。','6×1＝6',r=>barTo(r,4,6,1600,'×1：不變'),2000],
+ ['所以要先抓準：乘以比1大的數，會放大；乘以0和1中間的數，會縮小；乘以1，大小不變。','乘＞1：放大　乘0～1：縮小　乘1：不變',null,2200],
+ ...TH6('想一想：一條線乘以1.5，會變長還是變短？','答案是：變長。1.5比1大，所以是放大。','1.5＞1 → 放大')]);
+/* ---------- z2：Scaled Copy：形狀有沒有走樣 ---------- */
+const RC=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
+function rcTo(r,w0,h0,w1,h1,ms,note){polyGo(r,'R',t=>RC(w0+(w1-w0)*t,h0+(h1-h0)*t),ms,null,t=>{const w=w0+(w1-w0)*t,h=h0+(h1-h0)*t;arSetText(r,'w',`長 ${nf6(Math.round(w*10)/10)}格　寬 ${nf6(Math.round(h*10)/10)}格`)});if(note)later(()=>arSetText(r,'s',note[0],note[1]),ms)}
+LS6('zx2','先看形狀有沒有走樣','原圖長3格、寬2格。下面哪一個才是放大圖？',()=>arFig({view:[-.5,-1.6,8.5,5],grid:true,shapes:[{id:'R',p:RC(3,2),c:1},{id:'O',p:RC(3,2),col:['none','#495057'],dash:true,thin:true}]}),[
+ ['看圖形放大、縮小以前，先看一件事：形狀有沒有走樣。','先看：形狀有沒有走樣',r=>{arText(r,'w',4,-1.1,'長 3格　寬 2格',{fs:18});arText(r,'s',4,-.35,'',{fs:18})},1500],
+ ['只把長拉長成2倍，寬不變。慢慢看。','長×2，寬×1',r=>rcTo(r,3,2,6,2,3400,['胖胖的，走樣了 ✘',K9.r]),3800],
+ ['長方形變得胖胖的，形狀走樣了，不是放大圖。','走樣 ✘',r=>rcTo(r,6,2,3,2,1600),2000],
+ ['只把寬拉長成2倍，長不變。','長×1，寬×2',r=>{arSetText(r,'s','');rcTo(r,3,2,3,4,3400,['瘦瘦的，走樣了 ✘',K9.r])},3800],
+ ['變得瘦瘦的，也走樣了。','走樣 ✘',r=>rcTo(r,3,4,3,2,1600),2000],
+ ['這次，長和寬一起，都乘以2。慢慢看。','長×2，寬×2',r=>{arSetText(r,'s','');rcTo(r,3,2,6,4,4000,['形狀一樣，沒有走樣 ✔',K9.g])},4400],
+ ['形狀和原圖一樣，只是變大了，沒有走樣。這才是2倍放大圖。','不走樣 ✔ → 放大圖',null,1600],
+ ['美國小學的教法，把這種不走樣的放大圖、縮圖，叫做Scaled Copy，意思是「按照同一個倍數複製出來的圖」。','Scaled Copy：按同一個倍數複製的圖',null,2200],
+ ['所以判斷的順序是：第一，先看形狀有沒有走樣；第二，再看每一條邊乘以幾倍。','① 形狀不走樣　② 每邊乘同一個倍數',null,1800]]);
+/* ---------- 對應點：放大圖轉了半圈 ---------- */
+const T0=[[0,3],[2,3],[2,1.5]];
+const D0=[[4,7],[8,7],[8,4]],GC=[20/3,6],DR=rotP(D0,GC[0],GC[1],180);
+LS6('rot3','放大圖轉了半圈，怎麼找對應點','三角形DEF是三角形ABC的2倍放大圖，可是它轉了半圈。點A、點B、點C各對應哪一個點？',()=>arFig({view:[-.6,.4,10.2,8.8],shapes:[{id:'T',p:T0,c:0},{id:'D',p:DR,c:1}]}),[
+ ['如果放大圖轉了半圈，倒過來放，還找得到對應點嗎？','',r=>{vLabs(r,T0,['lA','lB','lC'],K9.a);vLabs(r,DR,['lD','lE','lF'],K9.b)},1500],
+ ['這時候，不能再看「左下角對左下角」了，因為圖形已經轉過來了。','✘ 不能只看紙上的位置',null,1500],
+ ['方法一：比邊的長短。三角形ABC：AB是4公分，BC是3公分，AC是5公分。','AB 4　BC 3　AC 5',r=>{arText(r,'sAB',1,3.45,'4',{col:K9.a});arText(r,'sBC',2.35,2.25,'3',{col:K9.a,a:'start'});arText(r,'sAC',.75,2,'5',{col:K9.a,a:'end'})},1800],
+ ['三角形DEF：DE是8公分，EF是6公分，DF是10公分。','DE 8　EF 6　DF 10',r=>{const m=(a,b)=>[(DR[a][0]+DR[b][0])/2,(DR[a][1]+DR[b][1])/2];const q=m(0,1),w=m(1,2),z=m(0,2);arText(r,'sDE',q[0],q[1]-.35,'8',{col:K9.b});arText(r,'sEF',w[0]-.35,w[1],'6',{col:K9.b,a:'end'});arText(r,'sDF',z[0]+.4,z[1]+.2,'10',{col:K9.b,a:'start'})},1800],
+ ['最長的邊對最長的邊：AC對DF。最短的邊對最短的邊：BC對EF。剩下的AB對DE。','AC↔DF　BC↔EF　AB↔DE',r=>{arLine(r,'e1',T0[0],T0[2],{col:K9.r,dash:false,w:5});arLine(r,'e2',DR[0],DR[2],{col:K9.r,dash:false,w:5});later(()=>{arLine(r,'e3',T0[1],T0[2],{col:K9.g,dash:false,w:5});arLine(r,'e4',DR[1],DR[2],{col:K9.g,dash:false,w:5})},1500)},3600],
+ ['兩條對應邊相交的點，就是對應點：點A對點D，點B對點E，點C對點F。','A↔D　B↔E　C↔F',null,1800],
+ ['角也可以幫忙：點B是直角，它的對應點也一定是直角，就是點E。','直角B ↔ 直角E',null,1600],
+ ['方法二：把放大圖慢慢轉回來。','',r=>{['e1','e2','e3','e4','sDE','sEF','sDF'].forEach(k=>arDel(r,k))},1200],
+ ['轉了半圈，轉回原來的方向。','',r=>polyGo(r,'D',t=>rotP(DR,GC[0],GC[1],180*t),4600,['lD','lE','lF']),5000],
+ ['轉回來以後，左下角的點A對左下角的點D，右下角的點B對點E，上面的點C對點F。和方法一一樣！','轉回來 → 位置一樣',null,2000],
+ ['所以，對應點不是看它在紙上的哪裡，而是看它在圖形裡的位置。圖形轉了，可以比邊的長短、角的大小，或是把它轉回來看。','對應：比長短、比角，或轉回來',null,2400]]);
+/* ---------- 對應邊：慢慢放大，數字跟著變 ---------- */
+const TA=[[0,3],[2,3],[.9,1.2]];
+LS6('gr4','慢慢放大：邊變長，角不變','三角形ABC慢慢放大成2倍，AB和∠A會怎麼變？',()=>arFig({view:[-.6,-2.4,5,3.8],shapes:[{id:'T',p:TA,c:0}]}),[
+ ['三角形ABC，邊AB是2公分，∠A是63度。','AB＝2公分　∠A＝63°',r=>{vLabs(r,TA,['lA','lB','lC'],K9.a);arText(r,'ab',1,3.5,'AB 2公分',{col:K9.r});arText(r,'ang',.25,2.55,'63°',{col:K9.v,a:'start',fs:15})},1500],
+ ['我們讓它從點A慢慢長大，看數字怎麼變。','',null,900],
+ ['長大成1.5倍：AB變成3公分。','AB：2 → 3',r=>polyGo(r,'T',t=>TA.map(([x,y])=>[x*(1+.5*t),3+(y-3)*(1+.5*t)]),3000,['lA','lB','lC'],t=>{const k=1+.5*t;arSetText(r,'ab',`AB ${nf6(Math.round(2*k*10)/10)}公分`)}),3400],
+ ['再長大成2倍：AB變成4公分。','AB：3 → 4',r=>polyGo(r,'T',t=>TA.map(([x,y])=>[x*(1.5+.5*t),3+(y-3)*(1.5+.5*t)]),3000,['lA','lB','lC'],t=>{const k=1.5+.5*t;arSetText(r,'ab',`AB ${nf6(Math.round(2*k*10)/10)}公分`)}),3400],
+ ['邊一直變長，可是∠A一直都是63度，沒有變。','∠A：一直是63°',r=>arSetText(r,'ang','63°',K9.r),1600],
+ ['所以，放大縮小，對應邊乘以倍數，對應角的大小不變。','邊×倍數　角不變',null,1500]]);
+/* ---------- 周長和面積：慢慢放大 ---------- */
+LS6('gr6','慢慢放大：周長、面積怎麼變','長方形長3公分、寬2公分，慢慢放大成2倍，周長和面積各變成幾倍？',()=>arFig({view:[-.5,-2.6,7,4.6],grid:true,shapes:[{id:'R',p:RC(3,2),c:1,op:.85}]}),[
+ ['長方形長3公分、寬2公分，周長10公分，面積6平方公分。','周長10　面積6',r=>{arText(r,'a',3.2,-2,'長 3　寬 2',{fs:18});arText(r,'b',3.2,-1.2,'周長 10　面積 6',{fs:18,col:K9.r})},1600],
+ ['讓它慢慢長大成2倍，看數字一起變。','',r=>polyGo(r,'R',t=>RC(3*(1+t),2*(1+t)),5200,null,t=>{const k=1+t,L=3*k,W=2*k;arSetText(r,'a',`長 ${nf6(Math.round(L*10)/10)}　寬 ${nf6(Math.round(W*10)/10)}`);arSetText(r,'b',`周長 ${nf6(Math.round((L+W)*2*10)/10)}　面積 ${nf6(Math.round(L*W*10)/10)}`)}),5600],
+ ['長變成6，寬變成4。周長從10變成20，是2倍。','周長：10 → 20（2倍）',null,1600],
+ ['面積從6變成24。24除以6，等於4，是4倍。因為長變2倍，寬也變2倍，面積是2乘以2，等於4倍。','面積：6 → 24（2×2＝4倍）',null,2200]]);
+/* ---------- 方格紙畫放大圖：先畫哪幾條邊 ---------- */
+const ZP=[[0,0],[2,0],[3,2],[0,2]],ZB=ZP.map(([x,y])=>[x*2+5.2,y*2]);
+LS6('tz7','畫放大圖：先畫哪幾條邊','在方格紙上，畫梯形ABCD的2倍放大圖。要先畫哪幾條邊？',()=>arFig({view:[-.6,-.8,11.8,4.8],grid:true,shapes:[{id:'Z',p:ZP,c:0}]}),[
+ ['畫放大圖以前，先想一想：哪些邊可以直接數格子？','',r=>vLabs(r,ZP,['lA','lB','lC','lD'],K9.a),1300],
+ ['橫的邊和直的邊，剛好沿著格線，可以數：AB有2格，AD有2格，DC有3格。','AB 2格　AD 2格　DC 3格',r=>{arLine(r,'g1',ZP[0],ZP[1],{col:K9.g,dash:false,w:5});arLine(r,'g2',ZP[0],ZP[3],{col:K9.g,dash:false,w:5});arLine(r,'g3',ZP[3],ZP[2],{col:K9.g,dash:false,w:5})},2000],
+ ['斜的邊BC，斜斜的穿過格子，不能直接數長度。所以先不要畫它，留到最後。','斜邊 BC：最後畫',r=>arLine(r,'r1',ZP[1],ZP[2],{col:K9.r,dash:false,w:5}),1800],
+ ['規則是：第一，先畫橫的、直的邊，格數乘以2；第二，斜的邊，等兩端的點都找到了，再連起來。','① 先畫橫、直的邊　② 斜邊最後連',null,2200],
+ ['從點E開始。邊EF：2格乘以2，向右畫4格。','EF＝2×2＝4（格）',r=>{arText(r,'lE',ZB[0][0]-.3,ZB[0][1]-.3,'E',{col:K9.b});arLine(r,'b1',ZB[0],ZB[1],{col:K9.b,dash:false,w:5,ms:2400,t:'4格',ty:-.4});later(()=>arText(r,'lF',ZB[1][0]+.3,ZB[1][1]-.3,'F',{col:K9.b}),2400)},2800],
+ ['邊EH：2格乘以2，向下畫4格。','EH＝2×2＝4（格）',r=>{arLine(r,'b2',ZB[0],ZB[3],{col:K9.b,dash:false,w:5,ms:2400,t:'4格',tx:.25,a:'start'});later(()=>arText(r,'lH',ZB[3][0]-.3,ZB[3][1]+.4,'H',{col:K9.b}),2400)},2800],
+ ['邊HG：3格乘以2，向右畫6格。','HG＝3×2＝6（格）',r=>{arLine(r,'b3',ZB[3],ZB[2],{col:K9.b,dash:false,w:5,ms:2800,t:'6格',ty:.5});later(()=>arText(r,'lG',ZB[2][0]+.3,ZB[2][1]+.4,'G',{col:K9.b}),2800)},3200],
+ ['點F和點G都找到了，最後把F和G連起來。','連起 FG',r=>arLine(r,'b4',ZB[1],ZB[2],{col:K9.r,dash:false,w:5,ms:1800}),2200],
+ ['檢查斜邊：原圖從B到C，是往右1格、往下2格；放大圖從F到G，要往右2格、往下4格，都乘以2。','B→C：右1下2　F→G：右2下4',r=>{arLine(r,'c1',ZB[1],[ZB[1][0]+2,ZB[1][1]],{col:K9.v,ms:1400});later(()=>arLine(r,'c2',[ZB[1][0]+2,ZB[1][1]],ZB[2],{col:K9.v,ms:1600}),1500)},3400],
+ ['所以，先畫能數格子的橫邊、直邊，斜邊最後連；斜邊的兩端，也可以用「往右幾格、往下幾格」乘以倍數來找。',null,null,2000]]);
+/* 放進完整課程 */
+Object.assign(LES_NAME,{z1:'乘以幾，變長還是變短',z2:'先看形狀有沒有走樣'});
+Object.assign(LES_SET,{z1:['zx1'],z2:['zx2']});
+LES_SET.e3=(LES_SET.e3||['s3']).concat(['rot3']);
+LES_SET.e4=['gr4'].concat(LES_SET.e4||[]);
+LES_SET.e6=['gr6'].concat(LES_SET.e6||[]);
+LES_SET.e7=['tz7'];
+CLS_CH.splice(0,0,'z1','z2');
+document.head.insertAdjacentHTML('beforeend',`<style id="css69b">
+.cd69{display:flex;flex-direction:column;gap:.4em;font-size:calc(var(--u)*1.2);font-weight:900;width:100%;align-items:center}
+.cd69 div{background:#fff;border:2px solid #ced4da;border-radius:.6em;padding:.2em .8em;opacity:.12;transition:opacity .5s}.cd69 div.on{opacity:1;border-color:#1971c2}
+.les-stage svg.ar9{width:100%;height:100%;max-height:100%}
+</style>`);
+/* ---------- 比例尺：兩條數線（圖上 ↔ 實際），小數字、生活例子 ---------- */
+const DX=i=>.6+i*1.8;
+function dnTicks(r,top,n,col){for(let i=0;i<=n;i++)later(()=>{arLine(r,'tb'+i,[DX(i),3.55],[DX(i),3.85],{col:K9.b,dash:false,w:3,ms:200});arText(r,'nb'+i,DX(i),4.45,i+'公分',{col:K9.b,fs:15});arLine(r,'tt'+i,[DX(i),.95],[DX(i),1.25],{col:K9.a,dash:false,w:3,ms:200});arText(r,'nt'+i,DX(i),.5,top(i),{col:K9.a,fs:15});if(i)arLine(r,'lk'+i,[DX(i),1.35],[DX(i),3.45],{col:'#ced4da',ms:400})},i*650);animHold(n*650+600)}
+function dnPtr(r,i,ms){const D=arD(r);if(!D)return;const x0=D.sh.P?D.sh.P.p[0][0]:DX(0);const x1=DX(i)-.08;arMorph(r,'P',[[x1,.75],[x1+.16,.75],[x1+.16,4.05],[x1,4.05]],ms||1800)}
+LS6('dn8','比例尺：兩條數線一起看','教室的平面圖上，1公分代表實際的1公尺。',()=>arFig({view:[-.2,-.1,10.4,4.8],shapes:[{id:'P',p:[[.52,.75],[.68,.75],[.68,4.05],[.52,4.05]],col:['#ff8787','#e03131'],op:0}]}),[
+ ['畫教室的平面圖時，不可能畫得和教室一樣大，要縮小畫在紙上。','',null,1300],
+ ['我們用兩條數線一起看：下面是圖上的長度，用公分；上面是實際的長度，用公尺。','下：圖上（公分）　上：實際（公尺）',r=>{arLine(r,'LB',[.6,3.7],[10,3.7],{col:K9.b,dash:false,w:4,ms:1200});arLine(r,'LT',[.6,1.1],[10,1.1],{col:K9.a,dash:false,w:4,ms:1200});arText(r,'tB',9.9,3.3,'圖上',{col:K9.b,a:'end',fs:16});arText(r,'tT',9.9,1.65,'實際',{col:K9.a,a:'end',fs:16})},2200],
+ ['兩條線都從0開始，對齊。圖上1公分，對著實際1公尺；2公分對2公尺；3公分對3公尺。','1公分 ↔ 1公尺',r=>dnTicks(r,i=>i+'公尺',5),4400],
+ ['同一條直的虛線上，就是同一段長度：一個是畫在紙上的，一個是真正的。','同一條虛線：同一段長度',null,1600],
+ ['教室長5公尺，在圖上要畫幾公分？找到上面的5公尺，往下看，是5公分。','實際5公尺 → 圖上5公分',r=>{arOp(r,'P',1,400);dnPtr(r,5,2600)},3200],
+ ['如果紙比較小，要畫得更小：圖上1公分，代表實際2公尺。上面的數字一起變。','1公分 ↔ 2公尺',r=>{dnPtr(r,1,1400);for(let i=0;i<=5;i++)later(()=>{arSetText(r,'nt'+i,(i*2)+'公尺',K9.r)},i*500)},3600],
+ ['圖上每多1公分，實際就多2公尺：2、4、6、8、10。','每1公分：多2公尺',null,1600],
+ ['圖上3公分，實際是幾公尺？從下面的3公分，往上看，是6公尺。','圖上3公分 → 實際6公尺',r=>dnPtr(r,3,2200),2800],
+ ['所以，兩條數線一起看：上面和下面，在同一條線上的，就是一樣長的同一段。要找實際，就往上看；要找圖上，就往下看。','往上看：實際　往下看：圖上',null,2200]]);
+LES_SET.e8=['dn8'].concat(LES_SET.e8||['s8']);
+
+/* ===== 2026-12 6-9 加強 END ===== */
 init();
 
 /* ================= 點數、角色、獎勵商店（三個數學遊戲共用同一份點數） ================= */
