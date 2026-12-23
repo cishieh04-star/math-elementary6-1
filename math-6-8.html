@@ -4068,5 +4068,81 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 })();
 </script>
 
+
+<script>/* ===== SENTNAV START ===== */
+/* ===== SENTNAV：名師教室「上一句／下一句／句子清單」（共用） ===== */
+(function(){
+if(window.__SNAV||typeof runLesson!=='function'||typeof speakSeq!=='function'||typeof LES!=='object'||typeof lessonStart!=='function')return;window.__SNAV=1;
+const W={on:false,vt:0,off:0,q:[],id:1e9,map:{}};
+const RST=window.setTimeout.bind(window),RCT=window.clearTimeout.bind(window),RRAF=window.requestAnimationFrame.bind(window),RCAF=window.cancelAnimationFrame.bind(window),RPN=performance.now.bind(performance);
+const now=()=>W.on?W.vt:RPN()+W.off;
+try{performance.now=now}catch(e){}
+window.requestAnimationFrame=f=>{if(W.on){const id=W.id++;W.q.push({id,due:W.vt+16,f,raf:1});return id}return RRAF(t=>f(t+W.off))};
+window.cancelAnimationFrame=id=>{if(id>=1e9){W.q=W.q.filter(x=>x.id!==id);if(W.map[id]!=null)RCAF(W.map[id])}else RCAF(id)};
+window.setTimeout=function(f,ms,...a){if(W.on&&typeof f==='function'){const id=W.id++;W.q.push({id,due:W.vt+Math.max(0,+ms||0),f,a});return id}return RST(f,ms,...a)};
+window.clearTimeout=id=>{if(id>=1e9){W.q=W.q.filter(x=>x.id!==id);if(W.map[id]!=null)RCT(W.map[id])}else RCT(id)};
+function warpOn(){if(W.on)return;W.vt=RPN()+W.off;W.on=true}
+function warpOff(keep){if(!W.on)return;const vt=W.vt;W.on=false;W.off=vt-RPN();const q=W.q;W.q=[];
+  if(keep)q.forEach(x=>{W.map[x.id]=x.raf?RRAF(t=>x.f(t+W.off)):RST(()=>x.f(...(x.a||[])),Math.max(0,x.due-vt))});
+  window.ANIM_END=0;window.__labEnd=0}
+function drain(cap){let n=0;const lim=W.vt+cap;
+  while(W.on&&W.q.length&&n<400000){n++;let k=0;for(let j=1;j<W.q.length;j++)if(W.q[j].due<W.q[k].due)k=j;const x=W.q.splice(k,1)[0];if(x.due>lim){W.q.push(x);break}W.vt=Math.max(W.vt,x.due);
+    try{x.raf?x.f(W.vt):x.f(...(x.a||[]))}catch(e){}}}
+/* 語音：快轉時不出聲、不出音效 */
+if(typeof TTS==='object'){const one=TTS.one.bind(TTS);TTS.one=function(text,gen,done){if(W.on){setTimeout(()=>{if(gen===TTS.gen)done&&done()},1);return}return one(text,gen,done)}}
+if(typeof SFX==='object')Object.keys(SFX).forEach(k=>{const f=SFX[k];if(typeof f==='function')SFX[k]=function(){if(W.on)return;return f.apply(this,arguments)}});
+if(typeof confetti==='function'){const c=confetti;window.confetti=function(){if(W.on)return;return c.apply(this,arguments)}}
+/* 數句子 */
+LES.sn=0;LES.si=0;LES.skip=0;LES.rec=[];LES.cache={};
+const SQ=speakSeq;
+speakSeq=function(items,onAll,gap){
+  if(LES.host&&LES.opt&&(LES.opt.watch||LES.opt.cls)&&LES.host.isConnected&&Array.isArray(items))items=items.map(it=>{const o=typeof it==='string'?{t:it}:Object.assign({},it),on=o.on,t=String(o.t||'').trim();
+    o.on=function(){if(t){const k=LES.sn++;if(W.on&&!LES.dry&&k>=LES.skip)warpOff(true);LES.rec[k]=t;if(!W.on){LES.si=k;mark()}}return on&&on.apply(this,arguments)};return o});
+  return SQ(items,onAll,gap)};
+window.speakSeq=speakSeq;
+const RL=runLesson;
+runLesson=function(i){LES.sn=0;LES.rec=[];LES.si=0;LES.stepIdx=i;const r=RL(i);return r};
+window.runLesson=runLesson;
+function unpause(){try{if(window.SP2&&SP2.paused){const b=document.querySelector('.psbtn');b&&b.click()}}catch(e){}try{if(CLK.paused)setPaused(false)}catch(e){}}
+function dry(i){if(LES.cache[i])return LES.cache[i];const sv=[LES.cur,LES.si,LES.sn,LES.rec];const go=LES.go;LES.go=()=>{};LES.dry=true;LES.skip=1e9;warpOn();
+  try{runLesson(i);drain(15*60000)}catch(e){}const t=LES.rec.slice();W.q=[];warpOff(false);LES.dry=false;LES.go=go;LES.tok++;try{TTS.stop()}catch(e){}LES.cache[i]=t;[LES.cur,LES.si,LES.sn,LES.rec]=sv;return t}
+function seek(i,k){unpause();try{typeof stopSeq==='function'?stopSeq():TTS.stop()}catch(e){}if(typeof clearLater==='function')clearLater();
+  if(!k){LES.skip=0;runLesson(i);return}
+  LES.skip=k;warpOn();try{runLesson(i);drain(15*60000)}catch(e){}if(W.on)warpOff(true)}
+window.__snSeek=seek;window.__snDry=dry;
+function count(i){return dry(i).length}
+function prev(){const i=LES.cur;if(LES.si>0){seek(i,LES.si-1);return}if(i>0){const n=count(i-1);seek(i-1,Math.max(0,n-1))}else seek(0,0)}
+function next(){const i=LES.cur,n=count(i);if(LES.si+1<n)seek(i,LES.si+1);else if(i<LES.steps.length-1)seek(i+1,0)}
+function mark(){const b=LES.host&&LES.host.querySelector('#snNow');if(b)b.textContent=`第${LES.si+1}句`}
+function list(){const i0=LES.cur,si0=LES.si,opt=LES.opt;if(!opt.chaps)opt.chaps=[{at:0,name:''}];let a=0,b=LES.steps.length;(opt.chaps||[]).forEach((c,k)=>{if(c.at<=i0){a=c.at;const nx=opt.chaps[k+1];b=nx?nx.at:LES.steps.length}});
+  const ov=document.createElement('div');ov.className='snlist';ov.innerHTML='<div class="snbox"><div class="snhead"><b>句子清單</b><span>點一句，就從那一句開始</span><button class="btn" id="snClose">✕ 關閉</button></div><div class="snbody">準備中……</div></div>';document.body.appendChild(ov);
+  setTimeout(()=>{let h='';for(let i=a;i<b;i++){const t=dry(i);h+=`<div class="snstep">第${i-a+1}步</div>`+t.map((s,k)=>`<button class="snrow${i===i0&&k===si0?' cur':''}" data-i="${i}" data-k="${k}"><span>${k+1}</span>${typeof tokH==='function'?tokH(s):s}</button>`).join('')}
+    ov.querySelector('.snbody').innerHTML=h;const c=ov.querySelector('.snrow.cur');c&&c.scrollIntoView({block:'center'});
+    ov.querySelectorAll('.snrow').forEach(r=>r.onclick=()=>{ov.remove();seek(+r.dataset.i,+r.dataset.k)});
+    ov.querySelector('#snClose').onclick=()=>{ov.remove();seek(i0,si0)}},30)}
+const LSS=lessonStart;
+lessonStart=function(host,opt){const r=LSS.apply(this,arguments);try{
+  if(opt&&(opt.watch||opt.cls)&&host&&!host.querySelector('#snPrev')){LES.cache={};
+    const H='<div class="snav"><button class="btn" id="snPrev">⏪ 上一句</button><button class="btn" id="snList">📋 句子清單</button><button class="btn" id="snNext">下一句 ⏩</button></div>';
+    const sb=host.querySelector('.les-scrubbox'),bt=host.querySelector('.les-btns');
+    if(sb)sb.insertAdjacentHTML('beforeend',H);else if(bt)bt.insertAdjacentHTML('beforebegin',H);else host.insertAdjacentHTML('beforeend',H);
+    const q=s=>host.querySelector(s);let lt=0;const g=f=>()=>{const n=Date.now();if(n-lt<350)return;lt=n;f()};
+    q('#snPrev').onclick=g(prev);q('#snNext').onclick=g(next);q('#snList').onclick=g(list)}}catch(e){}return r};
+window.lessonStart=lessonStart;
+document.head.insertAdjacentHTML('beforeend',`<style>.snav{display:flex;gap:calc(var(--u,10px)*.4);margin-top:calc(var(--u,10px)*.35)}
+.snav .btn{flex:1 1 0;min-width:0;padding:.35em .2em;font-size:calc(var(--u,10px)*1.05);white-space:nowrap}
+.snav #snList small{opacity:.7;font-size:.8em}
+.snlist{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center}
+.snbox{background:#fff;border-radius:14px;width:min(94vw,760px);max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.snhead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid #eee;font-size:18px}
+.snhead span{flex:1;color:#868e96;font-size:14px}
+.snbody{overflow:auto;padding:8px 12px 14px}
+.snstep{margin:10px 0 4px;color:#e8590c;font-weight:900}
+.snrow{white-space:normal!important;word-break:break-word;color:#212529!important;font-weight:500!important;height:auto!important;min-height:0!important;box-shadow:none!important;align-items:flex-start;display:flex;gap:8px;width:100%;text-align:left;border:1px solid #e9ecef;background:#f8f9fa;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:16px;line-height:1.5;cursor:pointer}
+.snrow span{flex:0 0 auto;min-width:1.8em;color:#1971c2;font-weight:900}
+.snrow.cur{background:#fff3bf;border-color:#fab005}</style>`);
+})();
+
+/* ===== SENTNAV END ===== */</script>
 </body>
 </html>
