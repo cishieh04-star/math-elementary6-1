@@ -2905,12 +2905,12 @@ Object.assign(LSTEP,{
 s1:{f:S=>{
   S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(3,2),c:0,nm:'甲',show:true},{p:SHP.rect(6,4),off:[4,0],c:1,nm:'乙',show:false},{p:SHP.rect(6,2),off:[11,0],c:3,nm:'丙',show:false}],maxH:200}));
   S.prob('乙、丙兩個長方形，哪一個是甲長方形的2倍放大圖？');
-  lsRun(S,[{t:'看，方格紙上有一個甲長方形。',on:(r,eq)=>eq('甲長方形：橫的3格，直的2格')},
-    {t:'甲長方形，橫的邊有3格，直的邊有2格。',gap:900},
+  lsRun(S,[{t:'方格紙上，每一小格是一個單位正方形，它的邊長，就是1單位。',gap:1200},{t:'看，方格紙上有一個甲長方形。',on:(r,eq)=>eq('甲長方形：橫的3單位，直的2單位')},
+    {t:'甲長方形，橫的邊有3單位，直的邊有2單位。',gap:900},
     {t:'把甲長方形的每一條邊，都變成2倍，畫出乙長方形。',gap:4200,on:r=>shapeDraw(r,1,900)},
-    {t:'乙長方形：橫的邊是3乘以2，等於6格；直的邊是2乘以2，等於4格。',on:(r,eq)=>eq('乙：橫 3×2＝6格　直 2×2＝4格')},
-    {t:'再看丙長方形：橫的邊變成6格，可是直的邊還是2格。',gap:4200,on:r=>shapeDraw(r,2,900)},
-    {t:'丙長方形只有橫的邊變長，看起來扁扁的，和甲長方形的形狀不一樣。',on:(r,eq)=>eq('丙：橫 6格　直 2格（沒有變）✘')},
+    {t:'乙長方形：橫的邊是3乘以2，等於6單位；直的邊是2乘以2，等於4單位。',on:(r,eq)=>eq('乙：橫 3×2＝6單位　直 2×2＝4單位')},
+    {t:'再看丙長方形：橫的邊變成6單位，可是直的邊還是2單位。',gap:4200,on:r=>shapeDraw(r,2,900)},
+    {t:'丙長方形只有橫的邊變長，看起來扁扁的，和甲長方形的形狀不一樣。',on:(r,eq)=>eq('丙：橫 6單位　直 2單位（沒有變）✘')},
     {t:'乙長方形和甲長方形，形狀一樣，只是變大了。乙長方形，就是甲長方形的2倍放大圖。',on:(r,eq)=>eq('乙是甲的<b>2倍放大圖</b> ✔')},
     keyLine('same'),keyLine('all','還有：')],()=>S.ready());
 }},
@@ -2920,9 +2920,9 @@ s1q:qStep9(shapeFig({grid:true,shapes:[{p:SHP.rtri(2,2),c:0,nm:'甲',show:true},
 s2:{f:S=>{
   S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(4,2),c:0,nm:'甲',show:true},{p:SHP.rect(2,1),off:[6,0],c:1,nm:'乙',show:false}],maxH:180}));
   S.prob('把甲長方形縮小，每一條邊都變成一半。');
-  lsRun(S,[{t:'甲長方形，橫的邊4格，直的邊2格。',on:(r,eq)=>eq('甲長方形：橫4格　直2格')},
+  lsRun(S,[{t:'甲長方形，橫的邊4單位，直的邊2單位。',on:(r,eq)=>eq('甲長方形：橫4單位　直2單位')},
     {t:'每一條邊都變成一半，就是乘以二分之一。',on:(r,eq)=>EQ(eq,'每一條邊 ×[1/2]')},
-    {t:'橫的邊：4格的一半，是2格。直的邊：2格的一半，是1格。',gap:3800,on:(r,eq)=>{shapeDraw(r,1,900);EQ(eq,'橫 4×[1/2]＝2格　直 2×[1/2]＝1格')}},
+    {t:'橫的邊：4單位的一半，是2單位。直的邊：2單位的一半，是1單位。',gap:3800,on:(r,eq)=>{shapeDraw(r,1,900);EQ(eq,'橫 4×[1/2]＝2單位　直 2×[1/2]＝1單位')}},
     {t:'乙長方形和甲長方形形狀一樣，只是變小了。乙長方形，是甲長方形的二分之一倍縮圖。',on:(r,eq)=>EQ(eq,'乙是甲的<b>[1/2]倍縮圖</b>')},
     {t:'倒過來看，甲長方形就是乙長方形的2倍放大圖。',on:(r,eq)=>eq('甲是乙的<b>2倍放大圖</b>')},
     keyLine('back')],()=>S.ready());
@@ -2977,11 +2977,11 @@ s7:{f:S=>{
   S.stage(shapeFig({grid:true,shapes:[{p:SHP.trap(2,3,2,0),c:0,v:['A','B','C','D'],show:true},{p:SHP.trap(4,6,4,0),off:[5,0],c:1,v:['E','F','G','H'],show:false}],maxH:220}));
   S.prob('在方格紙上，畫梯形ABCD的2倍放大圖。');
   const L=r=>sp8(r,'shape');
-  lsRun(S,[{t:'梯形ABCD：上面的邊AB有2格，左邊的邊AD有2格，下面的邊DC有3格。',on:(r,eq)=>eq('AB 2格　AD 2格　DC 3格')},
-    {t:'2倍放大圖，每一條邊的格數都乘以2。',on:(r,eq)=>eq('格數×2')},
-    {t:'從點E開始。邊EF：2格乘以2，畫4格。',gap:1600,on:(r,eq)=>{const sv=L(r);sv.querySelectorAll('.vd[data-i="1"][data-k="0"],.vl[data-i="1"][data-k="0"],.vd[data-i="1"][data-k="1"],.vl[data-i="1"][data-k="1"]').forEach(e=>e.setAttribute('opacity',1));sv.querySelector('.se[data-i="1"][data-k="0"]').setAttribute('stroke-dashoffset',0);eq('EF：2×2＝4格')}},
-    {t:'斜的邊FG不容易數，我們先畫直的邊。邊EH：2格乘以2，向下畫4格。',gap:1600,on:(r,eq)=>{const sv=L(r);sv.querySelectorAll('.vd[data-i="1"][data-k="3"],.vl[data-i="1"][data-k="3"]').forEach(e=>e.setAttribute('opacity',1));sv.querySelector('.se[data-i="1"][data-k="3"]').setAttribute('stroke-dashoffset',0);eq('EH：2×2＝4格')}},
-    {t:'邊HG：3格乘以2，向右畫6格。',gap:1600,on:(r,eq)=>{const sv=L(r);sv.querySelectorAll('.vd[data-i="1"][data-k="2"],.vl[data-i="1"][data-k="2"]').forEach(e=>e.setAttribute('opacity',1));sv.querySelector('.se[data-i="1"][data-k="2"]').setAttribute('stroke-dashoffset',0);eq('HG：3×2＝6格')}},
+  lsRun(S,[{t:'梯形ABCD：上面的邊AB有2單位，左邊的邊AD有2單位，下面的邊DC有3單位。',on:(r,eq)=>eq('AB 2單位　AD 2單位　DC 3單位')},
+    {t:'2倍放大圖，每一條邊的長度都乘以2。',on:(r,eq)=>eq('每條邊的長度×2')},
+    {t:'從點E開始。邊EF：2單位乘以2，畫4單位。',gap:1600,on:(r,eq)=>{const sv=L(r);sv.querySelectorAll('.vd[data-i="1"][data-k="0"],.vl[data-i="1"][data-k="0"],.vd[data-i="1"][data-k="1"],.vl[data-i="1"][data-k="1"]').forEach(e=>e.setAttribute('opacity',1));sv.querySelector('.se[data-i="1"][data-k="0"]').setAttribute('stroke-dashoffset',0);eq('EF：2×2＝4單位')}},
+    {t:'斜的邊FG不容易數，我們先畫直的邊。邊EH：2單位乘以2，向下畫4單位。',gap:1600,on:(r,eq)=>{const sv=L(r);sv.querySelectorAll('.vd[data-i="1"][data-k="3"],.vl[data-i="1"][data-k="3"]').forEach(e=>e.setAttribute('opacity',1));sv.querySelector('.se[data-i="1"][data-k="3"]').setAttribute('stroke-dashoffset',0);eq('EH：2×2＝4單位')}},
+    {t:'邊HG：3單位乘以2，向右畫6單位。',gap:1600,on:(r,eq)=>{const sv=L(r);sv.querySelectorAll('.vd[data-i="1"][data-k="2"],.vl[data-i="1"][data-k="2"]').forEach(e=>e.setAttribute('opacity',1));sv.querySelector('.se[data-i="1"][data-k="2"]').setAttribute('stroke-dashoffset',0);eq('HG：3×2＝6單位')}},
     {t:'最後，把點F和點G連起來，2倍放大圖就畫好了。',gap:1600,on:(r,eq)=>{shapeShow(r,1);eq('連起FG，完成！')}},
     keyLine('grid')],()=>S.ready());
 }},
@@ -3063,11 +3063,11 @@ function clsZoom(st){
   const draw=show=>{const z=cur(),P=z.p,n=P.length,w=Math.max(...P.map(p=>p[0])),k=K(),kv=kVal(k);
     $('#mzNm').textContent=z.nm;$$('#mzK .btn').forEach((b,i)=>b.classList.toggle('sel',i===CMZ.k));
     $('#mzFig').innerHTML=shapeFig({grid:true,shapes:[{p:P,c:0,v:V(n),nm:'原圖',show:true},{p:SHP.scale(P,kv),off:[w+2,0],c:1,v:V2(n),nm:svT(kName(k)),nmFs:13,show:!!show}],maxH:260});
-    $('#mzEq').innerHTML='';$('#mzSay').innerHTML=tokH(`${z.nm}的${kName(k)}：每一條邊的格數都乘以${kTxt(k)}。按「畫畫看」。`)};
+    $('#mzEq').innerHTML='';$('#mzSay').innerHTML=tokH(`${z.nm}的${kName(k)}：每一條邊的長度都乘以${kTxt(k)}。按「畫畫看」。`)};
   const eq=h=>eqLog($('#mzEq'),tokH(h));
   const lines=()=>{const z=cur(),k=K(),kv=kVal(k),n=z.p.length,v1=V(n),v2=V2(n),E=edges();
-    const L=[`${z.nm}的${kName(k)}，每一條邊的格數，都要乘以${kTxt(k)}。`];
-    E.forEach(([i,l])=>L.push({t:`邊${v1[i]}${v1[(i+1)%n]}是${l}格，${kv>1?`乘以${k}`:`乘以${kTxt(k)}，就是除以${k[1]}`}，畫${nf(l*kv)}格。`,eq:`${v1[i]}${v1[(i+1)%n]}：${l}×${kTxt(k)}＝${nf(l*kv)}格`}));
+    const L=[`${z.nm}的${kName(k)}，每一條邊的長度，都要乘以${kTxt(k)}。`];
+    E.forEach(([i,l])=>L.push({t:`邊${v1[i]}${v1[(i+1)%n]}是${l}單位，${kv>1?`乘以${k}`:`乘以${kTxt(k)}，就是除以${k[1]}`}，畫${nf(l*kv)}單位。`,eq:`${v1[i]}${v1[(i+1)%n]}：${l}×${kTxt(k)}＝${nf(l*kv)}單位`}));
     L.push({t:'現在，從第一個點開始，一條邊一條邊，慢慢畫出來，看仔細喔。',draw:true},{t:`角度不變。周長變成${kTxt(k)}倍，面積變成${kTxt(k)}乘以${kTxt(k)}倍。`,eq:kv>1?`面積：${k}×${k}＝${k*k}倍`:`面積：${kTxt(k)}×${kTxt(k)}＝${fr(1,k[1]*k[1])}倍`});return L};
   $$('[data-s]',st).forEach(b=>b.onclick=()=>{if(!guard(200)||busy)return;CMZ.s=(CMZ.s+(+b.dataset.s)+MSH.length)%MSH.length;SFX.tap();TTS.stop();draw()});
   $$('#mzK .btn').forEach(b=>b.onclick=()=>{if(!guard(200)||busy)return;CMZ.k=+b.dataset.k;SFX.tap();TTS.stop();draw()});
@@ -3502,7 +3502,7 @@ P('k11','11 甲、乙、丙三個長方形','甲是一個長、寬分別是3公�
  ['丙是乙的3倍放大圖：長6乘以3，等於18公分；寬4乘以3，等於12公分。','丙：長6×3＝18　寬4×3＝12',r=>chainOn(r,2),2000],
  ['比丙和甲：丙的長18公分，是甲的3公分的6倍。也就是2乘以3，等於6倍。','丙的邊長是甲的 2×3＝6（倍）',null,1300,1],
  ['第1小題，周長：邊長變6倍，周長也變6倍。驗算：甲的周長10公分，丙的周長60公分，60除以10，等於6。','(1) 周長：6倍',null,1500,2],
- ['第2小題，面積：一排有6格，有6排，6乘以6，等於36倍。','(2) 面積：6×6＝36（倍）',r=>{kqSwap(r,sqFig(6,{n1:'甲',l1:'1格',n2:'丙',l2:'邊長6倍'}));later(()=>sqArea(r,70),500)},3800,3],
+ ['第2小題，面積：一排有6格，有6排，6乘以6，等於36倍。','(2) 面積：6×6＝36（倍）',r=>{kqSwap(r,sqFig(6,{n1:'甲',l1:'1單位',n2:'丙',l2:'邊長6倍'}));later(()=>sqArea(r,70),500)},3800,3],
  ['驗算：甲的面積是3乘以2，等於6平方公分；丙的面積是18乘以12，等於216平方公分；216除以6，等於36。答案是6倍和36倍。','216÷6＝36',null,1800,4]]),1);
 P('k12','12 每邊長放大5倍的面積','（　）把一個邊長5公分的正方形每邊長放大5倍，面積會變成多少平方公分？①25平方公分②100平方公分③125平方公分④625平方公分',
  ['原圖：邊長5公分','放大後邊長：5×5＝25（公分）','面積：25×25＝625（平方公分）','小心：25是原來的面積','答案：④'],
@@ -3911,24 +3911,24 @@ Object.assign(LSTEP,{
 s1:{f:S=>{
   S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(3,2),c:0,nm:'原圖',show:true},{p:SHP.rect(6,2),off:[4,0],c:3,nm:'甲圖',show:false},{p:SHP.rect(3,4),off:[0,3],c:2,nm:'乙圖',show:false},{p:SHP.rect(6,4),off:[4,3],c:1,nm:'丙圖',show:false}],maxH:240}));
   S.prob('豆豆在動物園買了一張企鵝的明信片（原圖）。說說看，甲圖和原圖有什麼關係？乙圖呢？丙圖呢？甲、乙、丙三張圖，哪一張和原圖最像？');
-  lsRun(S,[{t:'原圖的長有3格，寬有2格。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,3,K9.b);eq('原圖：長3格　寬2格')}},
-    {t:'甲圖的寬和原圖一樣，是2格；但是長放大為原圖的2倍，3乘以2，等於6格。所以甲圖看起來胖胖的。',gap:3600,on:(r,eq)=>{shapeGrow(r,1,0);eq('甲圖：長3×2＝6格　寬2格（沒變）')}},
-    {t:'乙圖的長和原圖一樣，是3格；但是寬放大為原圖的2倍，2乘以2，等於4格。所以乙圖看起來瘦瘦的。',gap:3600,on:(r,eq)=>{shapeGrow(r,2,0);eq('乙圖：長3格（沒變）　寬2×2＝4格')}},
-    {t:'丙圖的長和寬，都是原圖的2倍：長6格，寬4格。',gap:3600,on:(r,eq)=>{shapeGrow(r,3,0);eq('丙圖：長3×2＝6格　寬2×2＝4格')}},
+  lsRun(S,[{t:'方格紙上，每一小格是一個單位正方形，邊長是1單位。',gap:1200},{t:'原圖的長有3單位，寬有2單位。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,3,K9.b);eq('原圖：長3單位　寬2單位')}},
+    {t:'甲圖的寬和原圖一樣，是2單位；但是長放大為原圖的2倍，3乘以2，等於6單位。所以甲圖看起來胖胖的。',gap:3600,on:(r,eq)=>{shapeGrow(r,1,0);eq('甲圖：長3×2＝6單位　寬2單位（沒變）')}},
+    {t:'乙圖的長和原圖一樣，是3單位；但是寬放大為原圖的2倍，2乘以2，等於4單位。所以乙圖看起來瘦瘦的。',gap:3600,on:(r,eq)=>{shapeGrow(r,2,0);eq('乙圖：長3單位（沒變）　寬2×2＝4單位')}},
+    {t:'丙圖的長和寬，都是原圖的2倍：長6單位，寬4單位。',gap:3600,on:(r,eq)=>{shapeGrow(r,3,0);eq('丙圖：長3×2＝6單位　寬2×2＝4單位')}},
     {t:'丙圖和原圖的形狀一樣，只是變大了，所以丙圖和原圖最像。',on:(r,eq)=>EQ(eq,'丙圖和原圖最像 ✔')},
     {t:'像這樣，當丙圖的長和寬都是原圖的2倍時，我們說：丙圖是原圖的2倍放大圖。',on:(r,eq)=>eq('丙圖是原圖的<b>2倍放大圖</b>')},
     keyLine('same'),keyLine('all','還有：')],()=>S.ready());
 }},
 /* 考卷：哪一個圖是甲圖的放大圖 */
 s1q:qStep9(shapeFig({grid:true,shapes:[{p:SHP.rect(2,1),c:0,nm:'甲',show:true},{p:SHP.rect(4,1),off:[3,0],c:3,nm:'乙',show:true},{p:SHP.rect(3,3),off:[8,0],c:2,nm:'丙',show:true},{p:SHP.rect(4,2),off:[12,0],c:1,nm:'丁',show:true}],maxH:170}),'(1)哪一個圖是甲圖的放大圖？(2)接第(1)題，它是幾倍的放大圖？',
-  {say:'乙、丙、丁三個圖，哪一個圖是甲圖的放大圖？',opts:['丁','乙','丙'],hint:'長和寬都要變成同一個倍數，形狀才會一樣。',good:['對！甲圖長2格、寬1格。丁圖長4格、寬2格，長和寬都是甲圖的2倍，丁圖是甲圖的2倍放大圖。',{t:'乙圖只有長變長；丙圖的長變成1.5倍，寬變成3倍，倍數不一樣，形狀都和甲圖不一樣。',on:(r,eq)=>eq('(1) 丁圖　(2) 2倍')}]}),
+  {say:'乙、丙、丁三個圖，哪一個圖是甲圖的放大圖？',opts:['丁','乙','丙'],hint:'長和寬都要變成同一個倍數，形狀才會一樣。',good:['對！甲圖長2單位、寬1單位。丁圖長4單位、寬2單位，長和寬都是甲圖的2倍，丁圖是甲圖的2倍放大圖。',{t:'乙圖只有長變長；丙圖的長變成1.5倍，寬變成3倍，倍數不一樣，形狀都和甲圖不一樣。',on:(r,eq)=>eq('(1) 丁圖　(2) 2倍')}]}),
 /* 課本：反過來說，原圖是丙圖的二分之一倍縮圖 */
 s2:{f:S=>{
   S.stage(shapeFig({grid:true,shapes:[{p:SHP.rect(6,4),c:1,nm:'丙圖',show:true},{p:SHP.rect(3,2),off:[7,0],c:0,nm:'原圖',show:false}],maxH:200}));
   S.prob('丙圖的長和寬都是原圖的2倍，丙圖是原圖的2倍放大圖。反過來說，原圖是丙圖的幾倍縮圖？');
-  lsRun(S,[{t:'丙圖的長是6格，寬是4格。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b);eq('丙圖：長6格　寬4格')}},
-    {t:'原圖的長是3格。把丙圖的長平分成2份，原圖的長就是其中的1份，是二分之一。',gap:3400,on:(r,eq)=>{shapeGrow(r,1,0);edgeSplit(r,0,0,2,K9.a);EQ(eq,'長：6×[1/2]＝3格')}},
-    {t:'原圖的寬是2格，也是丙圖的寬4格的二分之一。',on:(r,eq)=>{edgeSplit(r,0,1,2,K9.g);EQ(eq,'寬：4×[1/2]＝2格')}},
+  lsRun(S,[{t:'丙圖的長是6單位，寬是4單位。',on:(r,eq)=>{edgeHL(r,0,0,K9.r);edgeHL(r,0,1,K9.b);eq('丙圖：長6單位　寬4單位')}},
+    {t:'原圖的長是3單位。把丙圖的長平分成2份，原圖的長就是其中的1份，是二分之一。',gap:3400,on:(r,eq)=>{shapeGrow(r,1,0);edgeSplit(r,0,0,2,K9.a);EQ(eq,'長：6×[1/2]＝3單位')}},
+    {t:'原圖的寬是2單位，也是丙圖的寬4單位的二分之一。',on:(r,eq)=>{edgeSplit(r,0,1,2,K9.g);EQ(eq,'寬：4×[1/2]＝2單位')}},
     {t:'原圖的長和寬，都是丙圖的二分之一，所以原圖是丙圖的二分之一倍縮圖。',on:(r,eq)=>EQ(eq,'原圖是丙圖的<b>[1/2]倍縮圖</b>')},
     {t:'放大圖和縮圖是倒過來的：丙圖是原圖的2倍放大圖，原圖就是丙圖的二分之一倍縮圖。',on:(r,eq)=>EQ(eq,'丙圖 ×[1/2] → 原圖　　原圖 ×2 → 丙圖')},
     keyLine('back')],()=>S.ready());
@@ -4030,9 +4030,9 @@ LS6('zx1','乘以幾，會變長還是變短','一條6公分的線，乘以[3/2]
  ...TH6('想一想：一條線乘以1.5，會變長還是變短？','答案是：變長。1.5比1大，所以是放大。','1.5＞1 → 放大')]);
 /* ---------- z2：Scaled Copy：形狀有沒有走樣 ---------- */
 const RC=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
-function rcTo(r,w0,h0,w1,h1,ms,note){polyGo(r,'R',t=>RC(w0+(w1-w0)*t,h0+(h1-h0)*t),ms,null,t=>{const w=w0+(w1-w0)*t,h=h0+(h1-h0)*t;arSetText(r,'w',`長 ${nf6(Math.round(w*10)/10)}格　寬 ${nf6(Math.round(h*10)/10)}格`)});if(note)later(()=>arSetText(r,'s',note[0],note[1]),ms)}
-LS6('zx2','先看形狀有沒有走樣','原圖長3格、寬2格。下面哪一個才是放大圖？',()=>arFig({view:[-.5,-1.6,8.5,5],grid:true,shapes:[{id:'R',p:RC(3,2),c:1},{id:'O',p:RC(3,2),col:['none','#495057'],dash:true,thin:true}]}),[
- ['看圖形放大、縮小以前，先看一件事：形狀有沒有走樣。','先看：形狀有沒有走樣',r=>{arText(r,'w',4,-1.1,'長 3格　寬 2格',{fs:18});arText(r,'s',4,-.35,'',{fs:18})},1500],
+function rcTo(r,w0,h0,w1,h1,ms,note){polyGo(r,'R',t=>RC(w0+(w1-w0)*t,h0+(h1-h0)*t),ms,null,t=>{const w=w0+(w1-w0)*t,h=h0+(h1-h0)*t;arSetText(r,'w',`長 ${nf6(Math.round(w*10)/10)}單位　寬 ${nf6(Math.round(h*10)/10)}單位`)});if(note)later(()=>arSetText(r,'s',note[0],note[1]),ms)}
+LS6('zx2','先看形狀有沒有走樣','原圖長3單位、寬2單位。下面哪一個才是放大圖？',()=>arFig({view:[-.5,-1.6,8.5,5],grid:true,shapes:[{id:'R',p:RC(3,2),c:1},{id:'O',p:RC(3,2),col:['none','#495057'],dash:true,thin:true}]}),[
+ ['看圖形放大、縮小以前，先看一件事：形狀有沒有走樣。','先看：形狀有沒有走樣',r=>{arText(r,'w',4,-1.1,'長 3單位　寬 2單位',{fs:18});arText(r,'s',4,-.35,'',{fs:18})},1500],
  ['只把長拉長成2倍，寬不變。慢慢看。','長×2，寬×1',r=>rcTo(r,3,2,6,2,3400,['胖胖的，走樣了 ✘',K9.r]),3800],
  ['長方形變得胖胖的，形狀走樣了，不是放大圖。','走樣 ✘',r=>rcTo(r,6,2,3,2,1600),2000],
  ['只把寬拉長成2倍，長不變。','長×1，寬×2',r=>{arSetText(r,'s','');rcTo(r,3,2,3,4,3400,['瘦瘦的，走樣了 ✘',K9.r])},3800],
@@ -4075,15 +4075,15 @@ LS6('gr6','慢慢放大：周長、面積怎麼變','長方形長3公分、寬2�
 const ZP=[[0,0],[2,0],[3,2],[0,2]],ZB=ZP.map(([x,y])=>[x*2+5.2,y*2]);
 LS6('tz7','畫放大圖：先畫哪幾條邊','在方格紙上，畫梯形ABCD的2倍放大圖。要先畫哪幾條邊？',()=>arFig({view:[-.6,-.8,11.8,4.8],grid:true,shapes:[{id:'Z',p:ZP,c:0}]}),[
  ['畫放大圖以前，先想一想：哪些邊可以直接數格子？','',r=>vLabs(r,ZP,['lA','lB','lC','lD'],K9.a),1300],
- ['橫的邊和直的邊，剛好沿著格線，可以數：AB有2格，AD有2格，DC有3格。','AB 2格　AD 2格　DC 3格',r=>{arLine(r,'g1',ZP[0],ZP[1],{col:K9.g,dash:false,w:5});arLine(r,'g2',ZP[0],ZP[3],{col:K9.g,dash:false,w:5});arLine(r,'g3',ZP[3],ZP[2],{col:K9.g,dash:false,w:5})},2000],
+ ['橫的邊和直的邊，剛好沿著格線，可以數：AB有2單位，AD有2單位，DC有3單位。','AB 2單位　AD 2單位　DC 3單位',r=>{arLine(r,'g1',ZP[0],ZP[1],{col:K9.g,dash:false,w:5});arLine(r,'g2',ZP[0],ZP[3],{col:K9.g,dash:false,w:5});arLine(r,'g3',ZP[3],ZP[2],{col:K9.g,dash:false,w:5})},2000],
  ['斜的邊BC，斜斜的穿過格子，不能直接數長度。所以先不要畫它，留到最後。','斜邊 BC：最後畫',r=>arLine(r,'r1',ZP[1],ZP[2],{col:K9.r,dash:false,w:5}),1800],
- ['規則是：第一，先畫橫的、直的邊，格數乘以2；第二，斜的邊，等兩端的點都找到了，再連起來。','① 先畫橫、直的邊　② 斜邊最後連',null,2200],
- ['從點E開始。邊EF：2格乘以2，向右畫4格。','EF＝2×2＝4（格）',r=>{arText(r,'lE',ZB[0][0]-.3,ZB[0][1]-.3,'E',{col:K9.b});arLine(r,'b1',ZB[0],ZB[1],{col:K9.b,dash:false,w:5,ms:2400,t:'4格',ty:-.4});later(()=>arText(r,'lF',ZB[1][0]+.3,ZB[1][1]-.3,'F',{col:K9.b}),2400)},2800],
- ['邊EH：2格乘以2，向下畫4格。','EH＝2×2＝4（格）',r=>{arLine(r,'b2',ZB[0],ZB[3],{col:K9.b,dash:false,w:5,ms:2400,t:'4格',tx:.25,a:'start'});later(()=>arText(r,'lH',ZB[3][0]-.3,ZB[3][1]+.4,'H',{col:K9.b}),2400)},2800],
- ['邊HG：3格乘以2，向右畫6格。','HG＝3×2＝6（格）',r=>{arLine(r,'b3',ZB[3],ZB[2],{col:K9.b,dash:false,w:5,ms:2800,t:'6格',ty:.5});later(()=>arText(r,'lG',ZB[2][0]+.3,ZB[2][1]+.4,'G',{col:K9.b}),2800)},3200],
+ ['規則是：第一，先畫橫的、直的邊，長度乘以2；第二，斜的邊，等兩端的點都找到了，再連起來。','① 先畫橫、直的邊　② 斜邊最後連',null,2200],
+ ['從點E開始。邊EF：2單位乘以2，向右畫4單位。','EF＝2×2＝4（單位）',r=>{arText(r,'lE',ZB[0][0]-.3,ZB[0][1]-.3,'E',{col:K9.b});arLine(r,'b1',ZB[0],ZB[1],{col:K9.b,dash:false,w:5,ms:2400,t:'4單位',ty:-.4});later(()=>arText(r,'lF',ZB[1][0]+.3,ZB[1][1]-.3,'F',{col:K9.b}),2400)},2800],
+ ['邊EH：2單位乘以2，向下畫4單位。','EH＝2×2＝4（單位）',r=>{arLine(r,'b2',ZB[0],ZB[3],{col:K9.b,dash:false,w:5,ms:2400,t:'4單位',tx:.25,a:'start'});later(()=>arText(r,'lH',ZB[3][0]-.3,ZB[3][1]+.4,'H',{col:K9.b}),2400)},2800],
+ ['邊HG：3單位乘以2，向右畫6單位。','HG＝3×2＝6（單位）',r=>{arLine(r,'b3',ZB[3],ZB[2],{col:K9.b,dash:false,w:5,ms:2800,t:'6單位',ty:.5});later(()=>arText(r,'lG',ZB[2][0]+.3,ZB[2][1]+.4,'G',{col:K9.b}),2800)},3200],
  ['點F和點G都找到了，最後把F和G連起來。','連起 FG',r=>arLine(r,'b4',ZB[1],ZB[2],{col:K9.r,dash:false,w:5,ms:1800}),2200],
- ['檢查斜邊：原圖從B到C，是往右1格、往下2格；放大圖從F到G，要往右2格、往下4格，都乘以2。','B→C：右1下2　F→G：右2下4',r=>{arLine(r,'c1',ZB[1],[ZB[1][0]+2,ZB[1][1]],{col:K9.v,ms:1400});later(()=>arLine(r,'c2',[ZB[1][0]+2,ZB[1][1]],ZB[2],{col:K9.v,ms:1600}),1500)},3400],
- ['所以，先畫能數格子的橫邊、直邊，斜邊最後連；斜邊的兩端，也可以用「往右幾格、往下幾格」乘以倍數來找。',null,null,2000]]);
+ ['檢查斜邊：原圖從B到C，是往右1單位、往下2單位；放大圖從F到G，要往右2單位、往下4單位，都乘以2。','B→C：右1下2　F→G：右2下4',r=>{arLine(r,'c1',ZB[1],[ZB[1][0]+2,ZB[1][1]],{col:K9.v,ms:1400});later(()=>arLine(r,'c2',[ZB[1][0]+2,ZB[1][1]],ZB[2],{col:K9.v,ms:1600}),1500)},3400],
+ ['所以，先畫能數格子的橫邊、直邊，斜邊最後連；斜邊的兩端，也可以用「往右幾單位、往下幾單位」乘以倍數來找。',null,null,2000]]);
 /* 放進完整課程 */
 Object.assign(LES_NAME,{z1:'乘以幾，變長還是變短',z2:'先看形狀有沒有走樣'});
 Object.assign(LES_SET,{z1:['zx1'],z2:['zx2']});
@@ -4114,6 +4114,7 @@ LS6('dn8','比例尺：兩條數線一起看','教室的平面圖上，1公分�
 LES_SET.e8=['dn8'].concat(LES_SET.e8||['s8']);
 
 /* ===== 2026-12 6-9 加強 END ===== */
+{const _sp69u=spoken;spoken=function(s){s=String(s).replace(/(\d)\s*單位(?!正方形)/g,'$1個單位').replace(/(拉|變|伸|越|更|多)長(?![大度])/g,'$1常');return _sp69u(s)}}
 init();
 
 /* ================= 點數、角色、獎勵商店（三個數學遊戲共用同一份點數） ================= */
