@@ -4579,6 +4579,7 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 </script>
 
 
+
 <script>/* ===== SENTNAV START ===== */
 /* ===== SENTNAV：名師教室「上一句／下一句／句子清單」（共用） ===== */
 (function(){
@@ -4599,7 +4600,7 @@ function drain(cap){let n=0;const lim=W.vt+cap;
   while(W.on&&W.q.length&&n<400000){n++;let k=0;for(let j=1;j<W.q.length;j++)if(W.q[j].due<W.q[k].due)k=j;const x=W.q.splice(k,1)[0];if(x.due>lim){W.q.push(x);break}W.vt=Math.max(W.vt,x.due);
     try{x.raf?x.f(W.vt):x.f(...(x.a||[]))}catch(e){}}}
 /* 語音：快轉時不出聲、不出音效 */
-if(typeof TTS==='object'){const one=TTS.one.bind(TTS);TTS.one=function(text,gen,done){if(W.on){setTimeout(()=>{if(gen===TTS.gen)done&&done()},1);return}return one(text,gen,done)}}
+if(typeof TTS==='object'){const one=TTS.one.bind(TTS);TTS.one=function(text,gen,done){if(W.on){let ms=1200;try{ms=TTS.est(typeof spoken==='function'?spoken(text):text)}catch(e){}setTimeout(()=>{if(gen===TTS.gen)done&&done()},ms);return}return one(text,gen,done)}}
 if(typeof SFX==='object')Object.keys(SFX).forEach(k=>{const f=SFX[k];if(typeof f==='function')SFX[k]=function(){if(W.on)return;return f.apply(this,arguments)}});
 if(typeof confetti==='function'){const c=confetti;window.confetti=function(){if(W.on)return;return c.apply(this,arguments)}}
 /* 數句子 */
