@@ -4276,6 +4276,15 @@ init();
   var NUM=new RegExp('(?:第)?'+N+'+(?:(?:點|分之)'+N+'+)*(?![角邊位面分])','g');
   var PUN=/([^，。？！、：；,.?!:;（）()「」『』…—～~\s]+)([，。？！、：；,.?!:;（）()「」『』…—～~\s]*)/g;
   var ok=function(s){return /[\u4e00-\u9fffA-Za-z0-9]/.test(s)};
+  /* 很大的數、小數、分數：拆成固定的幾種小塊（例如 三千、四百、五十六萬），才錄得完 */
+  var PIECE=/[一二三四五六七八九兩]千|[一二三四五六七八九兩]百|零|[一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九兩〇]/g;
+  function bigInt(t){if(!/[千萬億]/.test(t))return [t];var out=[],m,re=/([^萬億]*)([萬億]?)/g;
+    while((m=re.exec(t))&&m[0]){var g=m[1],u=m[2],ps=g.match(PIECE)||[];if(!ps.length){if(u&&out.length)out[out.length-1]+=u;continue}ps[ps.length-1]+=u;out=out.concat(ps)}return out}
+  function refine(t){
+    if(!new RegExp('^(?:第)?'+N).test(t))return [t];
+    var k=t.indexOf('分之');if(k>0){var f=refine(t.slice(0,k));f[f.length-1]+='分之';return f.concat(refine(t.slice(k+2)))}
+    k=t.indexOf('點');if(k>0){var a=t.slice(0,k),d=t.slice(k+1),r=refine(a);if(d.length<=2)return r.concat(['點'+d]);r[r.length-1]+='點';return r.concat(d.split(''))}
+    return bigInt(t)}
   /* 句子 → [{t:片段文字, g:接在後面的停頓毫秒}] */
   function split(s){
     var out=[],m;s=String(s);PUN.lastIndex=0;
@@ -4285,7 +4294,8 @@ init();
         if(n.index>pos)toks.push(cl.slice(pos,n.index));toks.push(t);pos=n.index+t.length}
       if(pos<cl.length)toks.push(cl.slice(pos));
       toks=toks.filter(ok);if(!toks.length)continue;
-      toks.forEach(function(t,i){out.push({t:t,g:i<toks.length-1?40:(/[。？！?!]/.test(p)?380:/[，、：；,:;…—]/.test(p)?230:p?120:0)})});
+      var tk=[];toks.forEach(function(t){var r=refine(t);r.forEach(function(x,i){tk.push({t:x,z:i<r.length-1})})});
+      tk.forEach(function(o,i){out.push({t:o.t,g:o.z?0:i<tk.length-1?40:(/[。？！?!]/.test(p)?380:/[，、：；,:;…—]/.test(p)?230:p?120:0)})});
     }
     return out;
   }

@@ -2677,6 +2677,79 @@ init();
   if(document.readyState==='complete')setTimeout(wire,0);else window.addEventListener('load',function(){setTimeout(wire,0)});
 })();
 </script>
+<script>
+/* 過關遊戲的 Google 語音：題目的數字每次都不一樣，所以把句子拆成「片段」和「數字」分別錄好，播放時接起來。
+   一句話裡只要有一段沒有錄音，整句就改用手機的聲音（不會一句話兩種聲音）。 */
+(function(){
+  var GV=window.GVmath;if(!GV||typeof TTS==='undefined'||!TTS.one)return;
+  var L={dir:'https://cishieh04-star.github.io/audio-math/audio/lv/',man:null,buf:{},url:null};
+  var N='[零〇一二兩三四五六七八九十百千萬億]';
+  var NUM=new RegExp('(?:第)?'+N+'+(?:(?:點|分之)'+N+'+)*(?![角邊位面分])','g');
+  var PUN=/([^，。？！、：；,.?!:;（）()「」『』…—～~\s]+)([，。？！、：；,.?!:;（）()「」『』…—～~\s]*)/g;
+  var ok=function(s){return /[\u4e00-\u9fffA-Za-z0-9]/.test(s)};
+  /* 很大的數、小數、分數：拆成固定的幾種小塊（例如 三千、四百、五十六萬），才錄得完 */
+  var PIECE=/[一二三四五六七八九兩]千|[一二三四五六七八九兩]百|零|[一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九兩〇]/g;
+  function bigInt(t){if(!/[千萬億]/.test(t))return [t];var out=[],m,re=/([^萬億]*)([萬億]?)/g;
+    while((m=re.exec(t))&&m[0]){var g=m[1],u=m[2],ps=g.match(PIECE)||[];if(!ps.length){if(u&&out.length)out[out.length-1]+=u;continue}ps[ps.length-1]+=u;out=out.concat(ps)}return out}
+  function refine(t){
+    if(!new RegExp('^(?:第)?'+N).test(t))return [t];
+    var k=t.indexOf('分之');if(k>0){var f=refine(t.slice(0,k));f[f.length-1]+='分之';return f.concat(refine(t.slice(k+2)))}
+    k=t.indexOf('點');if(k>0){var a=t.slice(0,k),d=t.slice(k+1),r=refine(a);if(d.length<=2)return r.concat(['點'+d]);r[r.length-1]+='點';return r.concat(d.split(''))}
+    return bigInt(t)}
+  /* 句子 → [{t:片段文字, g:接在後面的停頓毫秒}] */
+  function split(s){
+    var out=[],m;s=String(s);PUN.lastIndex=0;
+    while((m=PUN.exec(s))){
+      var cl=m[1],p=m[2],toks=[],pos=0,n;NUM.lastIndex=0;
+      while((n=NUM.exec(cl))){var t=n[0];if(t==='一'||t==='兩'||t==='第')continue;
+        if(n.index>pos)toks.push(cl.slice(pos,n.index));toks.push(t);pos=n.index+t.length}
+      if(pos<cl.length)toks.push(cl.slice(pos));
+      toks=toks.filter(ok);if(!toks.length)continue;
+      var tk=[];toks.forEach(function(t){var r=refine(t);r.forEach(function(x,i){tk.push({t:x,z:i<r.length-1})})});
+      tk.forEach(function(o,i){out.push({t:o.t,g:o.z?0:i<tk.length-1?40:(/[。？！?!]/.test(p)?380:/[，、：；,:;…—]/.test(p)?230:p?120:0)})});
+    }
+    return out;
+  }
+  L.split=split;window.LVV=L;
+  try{fetch(L.dir+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.keys){L.man={};j.keys.forEach(function(k){L.man[k]=1});if(!TTS.ok)TTS.ok=true}}).catch(function(){})}catch(e){}
+  function plan(t){if(!L.man)return null;var ps=split(t);if(!ps.length)return null;for(var i=0;i<ps.length;i++){ps[i].k=GV.key(ps[i].t);if(!L.man[ps[i].k])return null}return ps}
+  L.can=function(t){return !!plan(t)};
+  var CTX=null;
+  function decode(ab){return new Promise(function(res,rej){try{if(!CTX){var C=window.OfflineAudioContext||window.webkitOfflineAudioContext;CTX=new C(1,1,24000)}var p=CTX.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}})}
+  function trim(b){var d=b.getChannelData(0),n=d.length,th=0.012,a=0,z=n-1;while(a<n&&Math.abs(d[a])<th)a++;while(z>a&&Math.abs(d[z])<th)z--;var pad=Math.round(b.sampleRate*0.012);a=Math.max(0,a-pad);z=Math.min(n,z+pad);return {sr:b.sampleRate,d:d.slice(a,z)}}
+  function get(k){if(!L.buf[k])L.buf[k]=fetch(L.dir+k+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).then(trim).catch(function(e){delete L.buf[k];throw e});return L.buf[k]}
+  function wav(parts,ps){var sr=parts[0].sr,tot=0,i;for(i=0;i<parts.length;i++)tot+=parts[i].d.length+Math.round(sr*ps[i].g/1000);
+    var buf=new ArrayBuffer(44+tot*2),v=new DataView(buf),w=function(o,s){for(var j=0;j<s.length;j++)v.setUint8(o+j,s.charCodeAt(j))};
+    w(0,'RIFF');v.setUint32(4,36+tot*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,tot*2,true);
+    var o=44;for(i=0;i<parts.length;i++){var d=parts[i].d;for(var j=0;j<d.length;j++){var x=Math.max(-1,Math.min(1,d[j]));v.setInt16(o,x<0?x*0x8000:x*0x7fff,true);o+=2}o+=Math.round(sr*ps[i].g/1000)*2}
+    return new Blob([buf],{type:'audio/wav'})}
+  var prev=TTS.one;
+  TTS.one=function(text,gen,done){
+    if(gen!==TTS.gen)return;var t=String(text);
+    var ps=(GV.has(t)||!window.Promise||!window.Blob)?null:plan(t);
+    if(!ps)return prev.call(TTS,text,gen,done);
+    GV.stop(false);
+    var fin=false,started=false,tm=null,tw=null;
+    var end=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);if(GV.cb===end)GV.cb=null;GV.on=false;done&&done()};
+    var fall=function(){if(fin)return;fin=true;clearTimeout(tm);clearTimeout(tw);if(GV.cb===end)GV.cb=null;GV.stop(false);if(gen===TTS.gen)prev.call(TTS,text,gen,done)};
+    if(!GV.el)GV.el=new Audio();
+    var a=GV.el;GV.on=true;GV.paused=false;GV.cb=end;
+    tw=setTimeout(function(){if(!started&&!fin&&!GV.paused)fall()},7000);
+    Promise.all(ps.map(function(p){return get(p.k)})).then(function(parts){
+      if(fin||GV.cb!==end)return;
+      if(L.url){try{URL.revokeObjectURL(L.url)}catch(e){}}
+      L.url=URL.createObjectURL(wav(parts,ps));
+      a.muted=false;a.onplaying=function(){started=true};
+      a.onloadedmetadata=function(){var d=a.duration;if(d&&isFinite(d)){clearTimeout(tm);tm=setTimeout(function(){if(!GV.paused)end()},(d/.5)*1000+4000)}};
+      a.onended=end;a.onerror=fall;a.src=L.url;
+      var r=GV.rate();try{a.defaultPlaybackRate=r}catch(e){}a.playbackRate=r;
+      try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+      if(GV.paused)return;
+      try{var pr=a.play();if(pr&&pr.catch)pr.catch(fall)}catch(e){fall()}
+    },fall);
+  };
+})();
+</script>
 <!-- ===== 2026-12 計算機（過關遊戲用） ===== -->
 <style>
 #calcBox{position:fixed;z-index:60;right:calc(var(--u)*.8);top:calc(var(--u)*4.2);width:min(92vw,calc(var(--u)*15));background:#fff;border-radius:calc(var(--u)*1);box-shadow:0 .4em 1.2em #0004,0 0 0 .15em #ffb400;display:none;flex-direction:column;overflow:hidden;touch-action:none}
