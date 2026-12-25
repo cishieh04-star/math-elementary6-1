@@ -4741,5 +4741,120 @@ new MutationObserver(hook).observe(document.documentElement,{childList:true,subt
 addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
 })();</script>
 <!-- FITSAY END -->
+<!-- ANIMKIT START：算式會動、圖一步一步出現（名師教室共用） -->
+<style>
+.akt.tb{display:inline-block;white-space:pre}
+.akg{position:fixed;z-index:9990;pointer-events:none;white-space:pre;font-weight:900;line-height:1;margin:0}
+.les-chap{display:flex!important;flex-direction:row!important;gap:calc(var(--u,10px)*.4);align-items:stretch}.les-chap select{flex:1 1 0!important;min-width:0;width:auto!important}
+.sfxT{flex:none;min-height:0!important;padding:.15em .55em!important;font-size:calc(var(--u,10px)*.78)!important;line-height:1.25!important;white-space:nowrap;text-align:center;background:#fff}
+.sfxT i{font-style:normal;color:#adb5bd}.sfxT i.on{color:#2b8a3e;font-weight:900}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__AK||!document.body.animate)return;window.__AK=1;
+const A=new Set(),paused=()=>document.body.classList.contains('sp-paused')||(typeof CLK!=='undefined'&&CLK.paused);
+const go=(e,k,o)=>{const a=e.animate(k,Object.assign({fill:'backwards',easing:'ease-in-out'},o));A.add(a);const end=()=>A.delete(a);a.onfinish=end;a.oncancel=end;return a};
+/* 按暫停，動畫也停住 */
+let was=false;setInterval(()=>{const p=paused();if(p===was)return;was=p;A.forEach(a=>{try{p?a.pause():a.play()}catch(e){}})},120);
+const snd=(f,ms)=>{try{if(S.sfx)setTimeout(()=>{if(!paused())tone(f,0,.07,'triangle',.07)},ms)}catch(e){}};
+
+/* ---------- 算式：把每個數字、字母、符號分開，一個一個搬到新的位置 ---------- */
+const RE=/\d+(?:\.\d+)?|[A-Za-z]′?|[＋－−+\-×÷＝=≠≈：:·＜＞<>≤≥()（）\[\]√²³⁴±^→]|[\u3000-\u303f\uff0c\uff1b、，。\s]+|[\u4e00-\u9fff]+|./gu;
+const isB=t=>/^(\d|[A-Za-z]|[＋－−+\-×÷＝=≠≈：:·＜＞<>≤≥()（）√²³⁴±])/.test(t);
+function wrap(el){const T=[],w=document.createTreeWalker(el,4);let n;while(n=w.nextNode())if(n.nodeValue.trim()&&!n.parentNode.closest('svg,.akt,select,button'))T.push(n);
+  T.forEach(n=>{const f=document.createDocumentFragment();(n.nodeValue.match(RE)||[]).forEach(t=>{const s=document.createElement('span');s.className='akt'+(isB(t)?' tb':'');s.textContent=t;f.appendChild(s)});n.replaceWith(f)});
+  return [...el.querySelectorAll('.akt')]}
+const norm=t=>t.replace(/[−-]/,'－').replace('+','＋').replace('=','＝').trim();
+function snap(el){const b=el.getBoundingClientRect();return [...el.querySelectorAll('.akt')].filter(s=>s.textContent.trim()).map(s=>{const r=s.getBoundingClientRect(),c=getComputedStyle(s);return {t:norm(s.textContent),x:r.left,y:r.top,w:r.width,h:r.height,fs:c.fontSize,col:c.color,used:0}}).filter(o=>o.w&&o.h)}
+function ghost(o,to,dl,ms,fade){const g=document.createElement('div');g.className='akg';g.textContent=o.t;g.style.cssText=`left:${o.x}px;top:${o.y}px;font-size:${o.fs};color:#e8590c`;document.body.appendChild(g);
+  const a=go(g,to?[{transform:'none',opacity:1},{transform:`translate(${to.x+to.w/2-o.x-o.w/2}px,${to.y+to.h/2-o.y-o.h/2-18}px) scale(1.15)`,opacity:1,offset:.75},{transform:`translate(${to.x+to.w/2-o.x-o.w/2}px,${to.y+to.h/2-o.y-o.h/2}px) scale(.6)`,opacity:0}]:[{opacity:.7},{opacity:0,transform:'translateY(-14px)'}],{duration:ms,delay:dl,fill:'both'});
+  const rm=()=>{A.delete(a);g.remove()};a.onfinish=rm;a.oncancel=rm}
+const hold=ms=>{try{window.ANIM_END=Math.max(window.ANIM_END||0,performance.now()+ms)}catch(e){}};
+/* 舊的一行 → 新的一行 */
+function morph(old,el){const N=[...el.querySelectorAll('.akt')].filter(s=>s.textContent.trim());if(!N.length)return;const P=N.map(s=>{const r=s.getBoundingClientRect();return {s,t:norm(s.textContent),x:r.left,y:r.top,w:r.width,h:r.height,o:null}}).filter(p=>p.w);
+  const num=t=>/^\d/.test(t),big=t=>isB(t);
+  /* 先照順序找一樣的，再找位置最近的；用過的也可以再分出去（分配律：外面的數分給每一項） */
+  let j=0;P.forEach(p=>{if(!big(p.t))return;for(let k=j;k<old.length;k++)if(!old[k].used&&old[k].t===p.t){p.o=old[k];old[k].used=1;j=k+1;break}});
+  P.forEach(p=>{if(p.o||!big(p.t))return;const c=old.filter(o=>o.t===p.t);const f=c.find(o=>!o.used);if(f){p.o=f;f.used=1}else if(c.length&&/^[\dA-Za-z]/.test(p.t)){p.o=c[0];p.dup=1}});
+  const left=old.filter(o=>!o.used),eqX=old.filter(o=>o.t==='＝').map(o=>o.x)[0],eqN=P.filter(p=>p.t==='＝').map(p=>p.x)[0];
+  let dl=0;const ms=1700,step=Math.min(190,2600/Math.max(1,P.length));hold(ms+step*P.length*.75+300);
+  P.forEach((p,i)=>{dl=i*step;const hd=p.dup?0:1;
+    if(p.o){const dx=p.o.x+p.o.w/2-p.x-p.w/2,dy=p.o.y+p.o.h/2-p.y-p.h/2;if(!p.s.classList.contains('tb'))return;if(Math.hypot(dx,dy)<3)return;
+      const cross=eqX!=null&&eqN!=null&&(p.o.x<eqX)!==(p.x<eqN)&&p.t!=='＝',up=cross?-34:-Math.min(22,Math.abs(dx)*.12);
+      go(p.s,[{transform:`translate(${dx}px,${dy}px)`,opacity:hd,color:p.dup||cross?'#e8590c':undefined},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.08},{transform:`translate(${dx*.5}px,${dy*.5+up}px) scale(${cross?1.35:1.12})`,color:p.dup||cross?'#e8590c':'#1c7ed6',offset:.5},{transform:'none'}],{duration:cross?ms+500:ms,delay:dl*.75});return}
+    /* 新的數：看是不是由兩個舊的數算出來的，讓那兩個數飛過來合在一起 */
+    let src=null;if(num(p.t)){const v=+p.t,c=(left.length>1?left:old).filter(o=>num(o.t)).slice(0,14),e=1e-6;out:for(let a=0;a<c.length;a++)for(let b=0;b<c.length;b++){if(a===b)continue;const x=+c[a].t,y=+c[b].t;if((a<b&&(Math.abs(x+y-v)<e||(x!==1&&y!==1&&Math.abs(x*y-v)<e)))||Math.abs(x-y-v)<e||(y>1&&Math.abs(x/y-v)<e)){src=[c[a],c[b]];break out}}}
+    if(src){src.forEach((o,q)=>{o.gone=1;ghost(o,p,q*180,1500)});go(p.s,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.7)',color:'#e03131',offset:.6},{opacity:1,transform:'none'}],{duration:800,delay:1250});snd(880,1300)}
+    else if(p.s.classList.contains('tb'))go(p.s,[{opacity:0,transform:'translateY(8px) scale(.4)'},{opacity:1,transform:'scale(1.35)',color:'#1c7ed6',offset:.65},{opacity:1,transform:'none'}],{duration:620,delay:dl+(old.length?350:0)});
+    else go(p.s,[{opacity:0},{opacity:1}],{duration:500,delay:dl})});
+  /* 舊的一行多出來的：一樣的數合到新的那一個（提公因數）；其他的淡掉 */
+  left.forEach(o=>{if(o.gone||!big(o.t))return;const p=/^[\dA-Za-z]/.test(o.t)&&P.find(q=>q.t===o.t);ghost(o,p||null,0,p?1300:500)});snd(620,60)}
+const cur=box=>box.querySelector(':scope>.eql.cur')||box;
+const last=new WeakMap();
+function doEq(box){const el=cur(box),txt=el.textContent;let m=last.get(box);if(!txt.trim()){last.delete(box);return}if(m&&m.txt===txt)return;
+  /* 位置以算式框為準，重新算 */
+  const b=box.getBoundingClientRect();let old=m?m.o.map(o=>Object.assign({},o,{x:o.x-m.bx+b.left,y:o.y-m.by+b.top,used:0,gone:0})):[];
+  wrap(el);MO.takeRecords();const s=snap(el);morph(old,el);
+  last.set(box,{txt,o:s,bx:b.left,by:b.top})}
+
+/* ---------- 卡片、步驟：一行一行出現時，從上一行搬下來 ---------- */
+function doRow(e){if(e._ak)return;e._ak=1;if(!e.textContent.trim()||e.closest('svg'))return;const sib=[...e.parentNode.children],i=sib.indexOf(e);let pv=null;for(let k=i-1;k>=0;k--)if(sib[k].classList.contains('on')){pv=sib[k];break}
+  if(pv&&!pv.querySelector('.akt')){wrap(pv)}wrap(e);MO.takeRecords();morph(pv?snap(pv).map(o=>(o.used=0,o)):[],e)}
+
+/* ---------- 圖：第一次出現時，線慢慢畫出來，圖形一個一個跳出來 ---------- */
+/* 只在跳動的時候以圖形中心為準，跳完就還原，不影響原本的旋轉 */
+function box(e,ms){const b=e.style.transformBox,o=e.style.transformOrigin;if(b==='fill-box'&&e._bx)return;e._bx=1;e.style.transformBox='fill-box';e.style.transformOrigin='center';setTimeout(()=>{e.style.transformBox=b;e.style.transformOrigin=o;e._bx=0},ms||3200)}
+const SH='line,polyline,polygon,path,rect,circle,ellipse,text,image,use';
+function svgIn(sv){const L=[...sv.querySelectorAll(SH)].filter(e=>!e.closest('defs,clipPath,mask,pattern,marker'));if(!L.length||L.length>420)return;const T=Math.min(2000,350+L.length*70),st=T/L.length;L.forEach((e,i)=>shIn(e,i*st))}
+function shIn(e,dl){const c=getComputedStyle(e);if(c.opacity==='0'||c.visibility==='hidden')return;const tf=e.hasAttribute('transform')||c.transform!=='none',ln=/line|path/.test(e.tagName)&&(c.fill==='none'||e.tagName==='line')&&c.stroke!=='none'&&c.strokeDasharray==='none';
+  if(ln){let n=0;try{n=e.getTotalLength()}catch(x){}if(n>2){go(e,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],{duration:650,delay:dl});return}}
+  if(tf||e.tagName==='text'){go(e,[{opacity:0},{opacity:c.opacity}],{duration:380,delay:dl});return}
+  box(e);go(e,[{opacity:0,transform:'scale(.35)'},{opacity:c.opacity,transform:'scale(1.12)',offset:.7},{opacity:c.opacity,transform:'none'}],{duration:480,delay:dl})}
+function units(h){let L=[...h.children];for(let k=0;k<5&&L.length<4;k++){const n=L.flatMap(e=>e.children.length&&!/^(svg|TABLE|IMG)$/i.test(e.tagName)?[...e.children]:[e]);if(n.length===L.length&&n.every((e,i)=>e===L[i]))break;L=n}return L.slice(0,60)}
+function htmlIn(h){if(h.matches('.chapcard')){go(h,[{opacity:0},{opacity:1}],{duration:500});return}const L=units(h),st=Math.min(160,1500/Math.max(1,L.length));L.forEach((e,i)=>{if(/^svg$/i.test(e.tagName)){svgIn(e);return}const c=getComputedStyle(e);if(+c.opacity<.5||c.position==='absolute')return;go(e,[{opacity:0,transform:'translateY(10px) scale(.7)'},{opacity:1,transform:'scale(1.06)',offset:.7},{opacity:1,transform:'none'}],{duration:480,delay:i*st})})}
+const OWN='svg.gm92,.zm93,svg.ar9,.brpop,svg.br73';
+/* 後來才加進圖裡的東西；一直重畫的動畫不處理 */
+const hot=new WeakMap();
+function late(par,L){const n=performance.now(),h=hot.get(par)||0;hot.set(par,n);if(n-h<260||L.length>40)return;L.forEach((e,i)=>{if(e.closest('.gm92,.zm93,.ga,.brpop,.br73'))return;if(e.ownerSVGElement){(e.matches(SH)?[e]:[...e.querySelectorAll(SH)].slice(0,40)).forEach((x,q)=>{const c=getComputedStyle(x);if(x.tagName!=='text'&&c.opacity!=='0'&&!x.hasAttribute('transform')&&!(x.parentNode.hasAttribute&&x.parentNode.hasAttribute('transform')))go(x,[{opacity:.3},{opacity:c.opacity}],{duration:450,delay:(i+q)*60})})}
+  else if(getComputedStyle(e).position!=='absolute'&&!/^(BR|I|B)$/.test(e.tagName))go(e,[{opacity:.2,transform:'scale(.6)'},{opacity:1,transform:'scale(1.1)',offset:.7},{opacity:1,transform:'none'}],{duration:480,delay:Math.min(i*90,1500)})})}
+
+/* ---------- 說到哪裡，就指到哪裡：這一句圖沒有變化時，把句子裡提到的數字和名稱一個一個放大 ---------- */
+let stT=0,pT=0;
+function point(say){clearTimeout(pT);const t0=performance.now();pT=setTimeout(()=>{if(!say.isConnected||stT>t0-120)return;const les=say.closest('.les,.lesbox'),st=les&&les.querySelector('.les-stage');if(!st||st.querySelector('.chapcard'))return;
+  const txt=norm(say.textContent).replace(/\s/g,'');if(txt.length<3)return;const C=[...st.querySelectorAll('svg text,.akt,td,th,b,.num')].filter(e=>!e.closest('.lprob')&&!e.children.length);const seen={},H=[];
+  C.forEach(e=>{const t=norm(e.textContent).replace(/\s/g,'');if(!t||t.length>7||/^[\u3000-\u303f，、。＝：()（）·]$/.test(t)||seen[t]>1)return;const m=/^[\d.]+$/.test(t)?txt.search(new RegExp('(^|[^\\d.])'+t.replace('.','\\.')+'(?![\\d.])')):txt.indexOf(t);if(m<0||getComputedStyle(e).opacity<.4)return;seen[t]=(seen[t]||0)+1;H.push([m,e])});
+  H.sort((a,b)=>a[0]-b[0]);const est=Math.max(1500,txt.length*170);
+  H.slice(0,8).forEach(([m,e])=>{const svg=!!e.ownerSVGElement,dl=est*m/txt.length;if(svg){if(e.hasAttribute('transform')){go(e,[{opacity:1},{opacity:.25},{opacity:1}],{duration:700,delay:dl,fill:'none'});return}box(e,dl+1200)}else if(getComputedStyle(e).display==='inline')return;
+    go(e,[{transform:'none'},{transform:'scale(1.75)',color:'#e03131',offset:.45},{transform:'none'}],{duration:950,delay:dl,fill:'none'})});
+  if(!H.length){const f=[...st.children].find(e=>!e.matches('.lprob'));if(f&&!f.style.transform)go(f,[{filter:'none'},{filter:'brightness(1.08) drop-shadow(0 0 7px #ffb300)'},{filter:'none'}],{duration:1500,fill:'none'})}},380)}
+
+const MO=new MutationObserver(R=>{try{
+  const eq=new Set(),rows=new Set(),fresh=new Set(),add=new Map(),says=new Set();
+  R.forEach(r=>{const t=r.target.nodeType===1?r.target:r.target.parentNode;if(!t||!t.closest)return;if(!t.closest('.les,.lesbox'))return;
+    const sy=t.closest('.les-say');if(sy){if(r.type==='childList'||r.type==='characterData')says.add(sy);return}
+    if(t.closest('.les-stage'))stT=performance.now();
+    const b=t.closest('.les-eq');if(b){eq.add(b);return}
+    if(r.type==='attributes'){if(t.classList.contains('on')&&!(r.oldValue||'').split(/\s+/).includes('on')&&t.closest('.les-stage')&&!/^(BUTTON)$/.test(t.tagName))rows.add(t);return}
+    const st=t.closest('.les-stage');if(!st)return;const N=[...r.addedNodes].filter(n=>n.nodeType===1&&n.isConnected);if(!N.length)return;
+    if(t===st)N.forEach(n=>{if(!n.matches('.lprob,.brpop'))fresh.add(n)});
+    else if(!r.removedNodes.length||N.length<=3){const a=add.get(t)||[];add.set(t,a.concat(N))}});
+  const skip=fresh.size&&(rows.size>1||[...eq].some(b=>b.querySelectorAll('.eql').length>1)||[...add.values()].reduce((a,L)=>a+L.length,0)>12);
+  if(skip){rows.forEach(e=>{e._ak=1;if(e.isConnected&&!e.ownerSVGElement&&!e.closest('svg'))wrap(e)});eq.forEach(b=>{if(b.isConnected){const el=cur(b),q=b.getBoundingClientRect();wrap(el);last.set(b,{txt:el.textContent,o:snap(el),bx:q.left,by:q.top})}});says.forEach(e=>{e._t=e.textContent});MO.takeRecords();return}
+  fresh.forEach(n=>{if(!n.isConnected||n.matches(OWN)||n.querySelector(OWN))return;if(/^svg$/i.test(n.tagName))svgIn(n);else htmlIn(n)});
+  add.forEach((L,t)=>{if([...fresh].some(f=>f===t||f.contains(t)))return;late(t,L.filter(e=>e.isConnected))});
+  rows.forEach(e=>{if(e.isConnected&&!(e.ownerSVGElement))doRow(e)});
+  eq.forEach(b=>{if(b.isConnected)doEq(b)});
+  says.forEach(e=>{if(e._t!==e.textContent){e._t=e.textContent;point(e)}});
+}catch(e){window.__AKerr=(window.__AKerr||[]).concat(String(e.stack||e))}});
+MO.observe(document.getElementById('app')||document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+
+/* ---------- 音效開關：放在段落選單旁邊 ---------- */
+function tog(){if(typeof S==='undefined'||!('sfx' in S))return;document.querySelectorAll('.les-chap').forEach(c=>{if(c.querySelector('.sfxT')||document.querySelector('.lfxbtn'))return;const b=document.createElement('button');b.className='btn sfxT';b.setAttribute('aria-label','音效開或關');b.onclick=()=>{S.sfx=!S.sfx;sync();try{SFX.tap()}catch(e){}};c.appendChild(b);sync()})}
+function sync(){document.querySelectorAll('.sfxT').forEach(b=>b.innerHTML=`🔔 音效<br><i class="${S.sfx?'on':''}">開</i>／<i class="${S.sfx?'':'on'}">關</i>`)}
+if(typeof lessonStart==='function'){const L0=lessonStart;window.lessonStart=function(){const r=L0.apply(this,arguments);try{tog()}catch(e){}return r}}
+})();
+</script>
+<!-- ANIMKIT END -->
 </body>
 </html>
