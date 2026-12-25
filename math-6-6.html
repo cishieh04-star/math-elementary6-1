@@ -4864,6 +4864,11 @@ o8:{f:S=>{
   lsRun(S,[{t:'題目：圓周長是314公分，直徑和半徑是多少？',gap:2600,on:()=>{S.stage(RB(circFig({d:'？',show:'both',u:'公分',cTxt:'圓周長 314公分'})));cfTrace(lstg(),2200)}},
     {t:'還是那一句話：圓周長等於直徑乘以3.14。',gap:1800,on:(r,eq)=>{S.stage(RB(fillFig([])));eq('圓周長＝直徑×3.14')}},
     {t:'把知道的數字填進去：314等於□乘以3.14。□就是我們要找的直徑。',gap:2800,on:(r,eq)=>{S.stage(RB(fillFig(['314','＝','□','×','3.14'],{anim:[0],col:{0:'#1864ab'}})));eq('314＝□×3.14')}},
+    {t:'為什麼可以這樣算？用天平來看：左邊放□乘以3.14，右邊放314，天平是平的，兩邊一樣多。',gap:2000,on:(r,eq)=>{S.stage(balFig(['□','×3.14'],['314'],'□×3.14＝314'));eq('□×3.14＝314')}},
+    {t:'如果只有左邊除以3.14，左邊變少，天平就歪了。',gap:3400,on:()=>balOne(lstg(),'L','÷3.14')},
+    {t:'所以兩邊都要除以3.14，天平才會一樣平。',gap:2800,on:()=>balBoth(lstg(),'÷3.14')},
+    {t:'左邊：乘以3.14，再除以3.14，剛好抵銷，只剩下□。',gap:3800,on:()=>balCancel(lstg(),'L',1,2,'×3.14 和 ÷3.14 抵銷')},
+    {t:'右邊是314除以3.14。天平還是平的。',gap:1600,on:()=>balMsg(lstg(),'天平還是平的 ✔','#2f9e44')},
     {t:'什麼數乘以3.14，會等於314？用乘法想除法：□等於314除以3.14。',gap:2600,on:(r,eq)=>{S.stage(RB(eqCard(['□ ＝ 314 ÷ 3.14'],1)));eq('□＝314÷3.14')}},
     {t:'除數3.14的小數點後面有2位，就乘以100分之100，變成31400除以314。',gap:2800,on:(r,eq)=>{S.stage(RB(eqCard(['□ ＝ 314 ÷ 3.14','都乘以100','＝ 31400 ÷ 314'],3)));eq('314÷3.14＝31400÷314')}},
     {t:'因為314乘以100等於31400，所以答案是100。直徑是100公分。',gap:2600,on:(r,eq)=>{S.stage(RB(eqCard(['□ ＝ 314 ÷ 3.14','＝ 31400 ÷ 314','＝ 100'],3)));eq('直徑＝100公分')}},
@@ -6192,5 +6197,52 @@ new MutationObserver(hook).observe(document.documentElement,{childList:true,subt
 addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
 })();</script>
 <!-- FITSAY END -->
+<!-- BAL START：天平動畫（兩邊做一樣的事，還是平的） -->
+<script>
+(function(){
+const LT=(f,ms)=>(window.later||setTimeout)(f,ms);
+const AN=(ms,f,done)=>{const n=Math.max(1,Math.round(ms/33));for(let i=1;i<=n;i++)LT(()=>{f(i/n);if(i===n&&done)done()},i*33)};
+const EZ=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const ES=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const F1=v=>(Math.round(v*10)/10).toString();
+const HOLD=ms=>{try{if(typeof animHold==='function')animHold(ms)}catch(e){}};
+const ST=new WeakMap();let NID=0;
+const FS=s=>{const n=s.L.concat(s.R).reduce((a,t)=>Math.max(a,[...t.t].length),0);return n>7?19:24};
+const TW=(t,fs)=>[...String(t)].reduce((a,c)=>a+(/[\x00-\x7f]/.test(c)?fs*.62:fs),0)+14;
+const PX={L:112,R:308},BY=168;
+function lay(s){let fs=FS(s);const sw=(a,f)=>a.reduce((x,t)=>x+TW(t.t,f)+6,0)-6;while(fs>13&&Math.max(sw(s.L,fs),sw(s.R,fs))>196)fs--;['L','R'].forEach(sd=>{const a=s[sd];const w=a.reduce((x,t)=>x+TW(t.t,fs)+6,0)-6;let x=PX[sd]-w/2;a.forEach(t=>{const ww=TW(t.t,fs);t.nx=x+ww/2;x+=ww+6})});return fs}
+function tokIn(t,fs){const w=TW(t.t,fs),q=t.t==='□';return `<rect x="${F1(-w/2)}" y="${BY-50}" width="${F1(w)}" height="46" rx="8" fill="${q?'#fff3bf':'#e7f5ff'}" stroke="${q?'#f08c00':'#1c7ed6'}" stroke-width="3"/><text x="0" y="${BY-19}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#1d2b3a">${ES(t.t)}</text>`}
+function tokSVG(t,fs,op){return `<g class="bt" data-id="${t.id}" transform="translate(${F1(t.nx)},0)" opacity="${op==null?1:op}">${tokIn(t,fs)}</g>`}
+function eqTxt(s){return s.L.map(t=>t.t).join(' ')+'  ＝  '+s.R.map(t=>t.t).join(' ')}
+window.balFig=function(L,R,title){const s={L:L.map(t=>({t,id:++NID})),R:R.map(t=>({t,id:++NID}))};const fs=lay(s);const id='bal'+(++NID);
+  let h=`<svg class="bal8" id="${id}" viewBox="0 0 420 260" style="width:100%;height:100%;max-height:100%">`;
+  if(title)h+=`<text x="210" y="28" text-anchor="middle" font-size="19" font-weight="900" fill="#7048e8">${ES(title)}</text>`;
+  h+=`<text class="bmsg" x="210" y="62" text-anchor="middle" font-size="18" font-weight="900" fill="#e8590c"></text>`;
+  h+=`<path d="M210 ${BY+4} L190 ${BY+40} L230 ${BY+40} Z" fill="#868e96"/><g class="bbeam"><line x1="22" y1="${BY}" x2="398" y2="${BY}" stroke="#495057" stroke-width="7" stroke-linecap="round"/><g class="btoks">${s.L.concat(s.R).map(t=>tokSVG(t,fs)).join('')}</g></g>`;
+  h+=`<text x="${PX.L}" y="${BY+34}" text-anchor="middle" font-size="16" font-weight="900" fill="#868e96">左邊</text><text x="${PX.R}" y="${BY+34}" text-anchor="middle" font-size="16" font-weight="900" fill="#868e96">右邊</text>`;
+  h+=`<text class="beq" x="210" y="${BY+78}" text-anchor="middle" font-size="22" font-weight="900" fill="#1d2b3a">${ES(eqTxt(s))}</text></svg>`;
+  window.__balPend=window.__balPend||{};window.__balPend[id]=s;return h};
+const SV=el=>{let sv=el&&el.querySelector?el.querySelector('svg.bal8'):null;if(!sv){const a=document.querySelectorAll('svg.bal8');sv=a[a.length-1]||null}if(sv&&!ST.has(sv)&&window.__balPend&&window.__balPend[sv.id]){const s=window.__balPend[sv.id];s.L.concat(s.R).forEach(t=>t.x=t.nx);ST.set(sv,s)}return sv};
+function relay(sv,ms){const s=ST.get(sv);const fs=lay(s);s.L.concat(s.R).forEach(t=>{const g=sv.querySelector(`.bt[data-id="${t.id}"]`);if(!g)return;const x0=t.x;AN(ms||600,k=>g.setAttribute('transform',`translate(${F1(x0+(t.nx-x0)*EZ(k))},0)`),()=>t.x=t.nx);if(!g.querySelector('line'))g.innerHTML=tokIn(t,fs)});sv.querySelector('.beq').textContent=eqTxt(s)}
+function msg(sv,m,col){const e=sv.querySelector('.bmsg');e.textContent=m||'';if(col)e.setAttribute('fill',col)}
+function drop(sv,sd,tok){const s=ST.get(sv);const t={t:tok,id:++NID};s[sd].push(t);const fs=lay(s);t.x=t.nx;sv.querySelector('.btoks').insertAdjacentHTML('beforeend',tokSVG(t,fs,0));const g=sv.querySelector(`.bt[data-id="${t.id}"]`);
+  relay(sv,600);AN(900,k=>{g.setAttribute('opacity',Math.min(1,k*2).toFixed(2));g.setAttribute('transform',`translate(${F1(t.nx)},${F1(-80*(1-EZ(k)))})`)});return t}
+function tilt(sv,deg,ms){const b=sv.querySelector('.bbeam');const d0=+(b.dataset.d||0);b.dataset.d=deg;AN(ms||1000,k=>b.setAttribute('transform',`rotate(${F1(d0+(deg-d0)*EZ(k))} 210 ${BY})`))}
+/* 兩邊都做一樣的事：先左邊，再右邊 */
+window.balBoth=function(el,tok,m){const sv=SV(el);if(!sv)return;msg(sv,m||('兩邊都 '+tok));drop(sv,'L',tok);LT(()=>drop(sv,'R',tok),1500);HOLD(2800)};
+/* 只動一邊：天平會歪，再拿回來 */
+window.balOne=function(el,sd,tok,m){const sv=SV(el);if(!sv)return;msg(sv,m||'只動一邊，天平會歪！','#e03131');const t=drop(sv,sd,tok);const light=/^[－−÷]/.test(tok);const dir=(sd==='L')===light?1:-1;
+  LT(()=>tilt(sv,10*dir,1100),1000);LT(()=>{tilt(sv,0,900);const s=ST.get(sv);s[sd]=s[sd].filter(x=>x!==t);const g=sv.querySelector(`.bt[data-id="${t.id}"]`);AN(700,k=>g&&g.setAttribute('opacity',(1-k).toFixed(2)),()=>{g&&g.remove();relay(sv,500)})},3600);HOLD(5200)};
+/* 同一邊的兩個抵銷：畫線刪掉 */
+window.balCancel=function(el,sd,i,j,m){const sv=SV(el);if(!sv)return;const s=ST.get(sv);const a=s[sd][i],c=s[sd][j];if(!a||!c)return;msg(sv,m||(a.t+' 和 '+c.t+' 抵銷'),'#e8590c');
+  [a,c].forEach((t,k)=>LT(()=>{const g=sv.querySelector(`.bt[data-id="${t.id}"]`);if(!g)return;g.querySelector('rect').setAttribute('stroke','#e8590c');const r=g.querySelector('rect'),w=+r.getAttribute('width');g.insertAdjacentHTML('beforeend',`<line x1="${F1(-w/2+4)}" y1="${BY-26}" x2="${F1(-w/2+4)}" y2="${BY-26}" stroke="#e03131" stroke-width="4" stroke-linecap="round"/>`);const ln=g.lastElementChild;AN(800,q=>ln.setAttribute('x2',F1(-w/2+4+(w-8)*q)))},300+k*900));
+  LT(()=>{[a,c].forEach(t=>{const g=sv.querySelector(`.bt[data-id="${t.id}"]`);AN(700,k=>g&&g.setAttribute('opacity',(1-k).toFixed(2)),()=>g&&g.remove())});LT(()=>{s[sd]=s[sd].filter(x=>x!==a&&x!==c);relay(sv,700)},750)},2400);HOLD(4200)};
+/* 換成算好的結果 */
+window.balSet=function(el,sd,toks,m){const sv=SV(el);if(!sv)return;const s=ST.get(sv);if(m!=null)msg(sv,m,'#2f9e44');s[sd].forEach(t=>{const g=sv.querySelector(`.bt[data-id="${t.id}"]`);AN(500,k=>g&&g.setAttribute('opacity',(1-k).toFixed(2)),()=>g&&g.remove())});
+  LT(()=>{s[sd]=toks.map(t=>({t,id:++NID}));const fs=lay(s);s[sd].forEach(t=>{t.x=t.nx;sv.querySelector('.btoks').insertAdjacentHTML('beforeend',tokSVG(t,fs,0));const g=sv.querySelector(`.bt[data-id="${t.id}"]`);AN(600,k=>g.setAttribute('opacity',k.toFixed(2)))});relay(sv,500)},550);HOLD(1600)};
+window.balMsg=function(el,m,col){const sv=SV(el);if(sv)msg(sv,m,col)};
+})();
+</script>
+<!-- BAL END -->
 </body>
 </html>
