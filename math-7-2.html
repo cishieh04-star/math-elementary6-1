@@ -4433,7 +4433,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.snav{display:flex;gap:calc
 
 /* ===== SENTNAV END ===== */</script>
 <!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
-<style>.les-say{align-items:safe center!important}</style>
+<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
 <script>(function(){
 function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
   while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
