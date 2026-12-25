@@ -4492,19 +4492,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>.snav{display:flex;gap:calc
 })();
 
 /* ===== SENTNAV END ===== */</script>
-<!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
-<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
-<script>(function(){
-function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
-  while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
-var seen=new WeakSet(),q=[];
-function sched(e){if(q.indexOf(e)<0)q.push(e);requestAnimationFrame(function(){var a=q;q=[];a.forEach(fit)})}
-function hook(){document.querySelectorAll('.les-say').forEach(function(e){if(seen.has(e))return;seen.add(e);
-  new MutationObserver(function(){sched(e)}).observe(e,{childList:true,characterData:true,subtree:true});sched(e)})}
-new MutationObserver(hook).observe(document.documentElement,{childList:true,subtree:true});
-addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
-})();</script>
-<!-- FITSAY END -->
 <!-- ANIMKIT START：算式會動、圖一步一步出現（名師教室共用） -->
 <style>
 .akt.tb{display:inline-block;white-space:pre}
@@ -4620,5 +4607,18 @@ if(typeof lessonStart==='function'){const L0=lessonStart;window.lessonStart=func
 })();
 </script>
 <!-- ANIMKIT END -->
+<!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
+<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
+<script>(function(){
+function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
+  while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
+var seen=new WeakSet(),q=[];
+function sched(e){if(q.indexOf(e)<0)q.push(e);requestAnimationFrame(function(){var a=q;q=[];a.forEach(fit)})}
+function hook(){document.querySelectorAll('.les-say').forEach(function(e){if(seen.has(e))return;seen.add(e);
+  new MutationObserver(function(){sched(e)}).observe(e,{childList:true,characterData:true,subtree:true});sched(e)})}
+new MutationObserver(hook).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
+})();</script>
+<!-- FITSAY END -->
 </body>
 </html>

@@ -980,7 +980,7 @@ function zh(n){
 // 把一段文字裡的數字換成中文讀法，給語音用
 function zh2(n){n=+n;if(n<=10000)return zh(n);if(n<100000000){const w=Math.floor(n/10000),r=n%10000;return zh(w)+'萬'+(r?(r<1000?'零':'')+zh(r):'')}return String(n).split('').map(c=>DG[+c]).join('')}
 function spoken(s){
-  return fracSay(String(s)).replace(/(\d+)\.(\d+)/g,(m,a,b)=>zh2(a)+'點'+b.split('').map(c=>DG[+c]).join('')).replace(/°/g,'度').replace(/≈/g,'大約').replace(/數(?![字學量線])/g,(m,o,str)=>/[分整倍公因塊個單的總次質奇偶位約小示]/.test(str[o-1]||'')?m:'鼠').replace(/(^|[^\d第])2(?=(?:個|塊|小塊|杯|片|條|段|種|次|倍|顆|根|公|人|大|小))/g,'$1兩').replace(/\n/g,'，').replace(/cm²|cm2/g,'平方公分').replace(/cm/g,'公分').replace(/×/g,'乘以').replace(/≈/g,'大約').replace(/÷/g,'除以').replace(/[（(][\s　]*[）)]/g,'空格').replace(/＿+/g,'空格').replace(/□/g,'空格').replace(/(\d+)/g,(m)=>{
+  return fracSay(String(s)).replace(/(\d+)\.(\d+)/g,(m,a,b)=>zh2(a)+'點'+b.split('').map(c=>DG[+c]).join('')).replace(/°/g,'度').replace(/≈/g,'大約').replace(/數(?![字學量線])/g,(m,o,str)=>/[分整倍公因塊個單的總次質奇偶位約小示]/.test(str[o-1]||'')?m:'鼠').replace(/(^|[^\d第比])2(?=(?:個|塊|小塊|杯|片|條|段|種|次|倍|顆|根|公|人|大(?!於)|小(?!於)))/g,'$1兩').replace(/\n/g,'，').replace(/cm²|cm2/g,'平方公分').replace(/cm/g,'公分').replace(/×/g,'乘以').replace(/≈/g,'大約').replace(/÷/g,'除以').replace(/[（(][\s　]*[）)]/g,'空格').replace(/＿+/g,'空格').replace(/□/g,'空格').replace(/(\d+)/g,(m)=>{
     if(m.length>1&&m[0]==='0') return m.split('').map(c=>DG[+c]).join('');
     const n=+m; return zh2(n);
   }).replace(/[＋+]/g,'加').replace(/[－−]/g,'減').replace(/＝/g,'等於').replace(/＞/g,'大於').replace(/＜/g,'小於').replace(/[（）()]/g,'，').replace(/\s+/g,' ');
@@ -4218,19 +4218,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>.snav{display:flex;gap:calc
 })();
 
 /* ===== SENTNAV END ===== */</script>
-<!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
-<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
-<script>(function(){
-function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
-  while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
-var seen=new WeakSet(),q=[];
-function sched(e){if(q.indexOf(e)<0)q.push(e);requestAnimationFrame(function(){var a=q;q=[];a.forEach(fit)})}
-function hook(){document.querySelectorAll('.les-say').forEach(function(e){if(seen.has(e))return;seen.add(e);
-  new MutationObserver(function(){sched(e)}).observe(e,{childList:true,characterData:true,subtree:true});sched(e)})}
-new MutationObserver(hook).observe(document.documentElement,{childList:true,subtree:true});
-addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
-})();</script>
-<!-- FITSAY END -->
 <!-- ANIMKIT START：算式會動、圖一步一步出現（名師教室共用） -->
 <style>
 .akt.tb{display:inline-block;white-space:pre}
@@ -4346,5 +4333,18 @@ if(typeof lessonStart==='function'){const L0=lessonStart;window.lessonStart=func
 })();
 </script>
 <!-- ANIMKIT END -->
+<!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
+<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
+<script>(function(){
+function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
+  while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
+var seen=new WeakSet(),q=[];
+function sched(e){if(q.indexOf(e)<0)q.push(e);requestAnimationFrame(function(){var a=q;q=[];a.forEach(fit)})}
+function hook(){document.querySelectorAll('.les-say').forEach(function(e){if(seen.has(e))return;seen.add(e);
+  new MutationObserver(function(){sched(e)}).observe(e,{childList:true,characterData:true,subtree:true});sched(e)})}
+new MutationObserver(hook).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',function(){document.querySelectorAll('.les-say').forEach(sched)});hook();
+})();</script>
+<!-- FITSAY END -->
 </body>
 </html>
