@@ -5008,7 +5008,23 @@ if(typeof lessonStart==='function'){const L0=lessonStart;window.lessonStart=func
 </script>
 <!-- ANIMKIT END -->
 <!-- FITSAY START：說明文字太長時自動縮小字體，不會被遮住 -->
-<style>.les-say{align-items:safe center!important}#snList{display:none!important}</style>
+<style>.les-say{align-items:safe center!important}#snList{display:none!important}/*compact*/
+.bar .btn{padding:calc(var(--u)*.18) calc(var(--u)*.6)!important;font-size:calc(var(--u)*.72)!important;min-height:0!important;box-shadow:0 .15em 0 #c9d3e6!important}
+.bar{margin-bottom:calc(var(--u)*.15)!important}
+#clsTabs .btn{padding:calc(var(--u)*.16) calc(var(--u)*.2)!important;font-size:calc(var(--u)*.72)!important;min-height:0!important;box-shadow:0 .15em 0 #c9d3e6!important}
+#clsTabs .btn.sel{box-shadow:0 .15em 0 #d7a91c!important}
+#clsTabs{margin-bottom:calc(var(--u)*.15)!important}
+#lsChap{padding-top:calc(var(--u)*.12)!important;padding-bottom:calc(var(--u)*.12)!important;font-size:calc(var(--u)*.75)!important;min-height:0!important;height:auto!important}
+.les-chap .btn,.sfxT{padding:calc(var(--u)*.08) calc(var(--u)*.3)!important;font-size:calc(var(--u)*.62)!important;min-height:0!important}
+.les-scrubbox{padding:calc(var(--u)*.12) calc(var(--u)*.3)!important;gap:calc(var(--u)*.08)!important}
+.les-scrubbox .scr-help,.les-scrubbox .scr-help *{font-size:calc(var(--u)*.55)!important;line-height:1.15!important}
+.scr-row .scr-arr{min-height:calc(var(--u)*1.4)!important;min-width:calc(var(--u)*1.8)!important;font-size:calc(var(--u)*.75)!important}
+.les-scrubbox .les-scrub{margin-top:calc(var(--u)*.7)!important;height:calc(var(--u)*1.3)!important}
+.snav .btn,.spbar2 .btn{padding:calc(var(--u)*.12) calc(var(--u)*.4)!important;font-size:calc(var(--u)*.75)!important;min-height:calc(var(--u)*1.6)!important;box-shadow:0 .15em 0 #c9d3e6!important}
+.les-btns .btn{padding:calc(var(--u)*.15) calc(var(--u)*.4)!important;font-size:calc(var(--u)*.8)!important;min-height:calc(var(--u)*1.8)!important}
+.les-btns{row-gap:calc(var(--u)*.2)!important}
+/*endcompact*/
+</style>
 <script>(function(){
 function fit(e){if(!e||!e.clientHeight)return;e.style.fontSize='';var fs=parseFloat(getComputedStyle(e).fontSize),n=0;
   while(e.scrollHeight>e.clientHeight+2&&n<25&&fs>11){fs*=0.93;e.style.fontSize=fs+'px';n++}}
